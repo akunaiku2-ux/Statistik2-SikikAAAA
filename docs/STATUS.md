@@ -1,56 +1,68 @@
 # Status Repositori StatForge
 
-> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-18 04:52 UTC.
-> Snapshot branch: agent-platform/status-report (81b4525).
+> Snapshot diverifikasi oleh AGEN-3 PLATFORM pada 2026-12-18 06:15 UTC.
+> Main: `0d8b4c30aab67ca4b47783b4f75cecb24e15d833`.
+> Generator otomatis: `scripts/status.sh`; snapshot ini diperbarui setelah merge PR #43 dan akan disegarkan kembali oleh status monitor.
 
-## Ringkasan agen
+## Ringkasan agen dan integrasi
 
 ### CORE
-## Status saat ini
-- Fase aktif: C0 — audit awal; persiapan transisi ke C1 menunggu fondasi repo.
+- PR #6 `agent-core/c1-runtime` masih terbuka; belum di-merge.
+- CI Rust terakhir yang diperiksa: rustfmt, Clippy, dan 35 unit tests lulus; cargo-deny gagal karena deklarasi `GPL-3.0-only` ditolak oleh allowlist.
+- Enam operasi A.7.1 non-statistik masih dilaporkan sebagai production stubs pada Issue #40.
+- `rust-core/Cargo.lock` belum terkonfirmasi tersedia di `main`; native bridge dan QA runtime menunggu handoff ini (Issue #14).
 
 ### APP
-## Status saat ini
-- Fase aktif: **A0 selesai → A1 Walking Skeleton dimulai.**
+- PR #33 `agent-app/a1-skeleton` masih terbuka.
+- Branch memiliki Gradle settings dan `gradle-wrapper.properties`, tetapi tidak memiliki executable `android-app/gradlew`/wrapper JAR.
+- CI Android run #50237674514 melewati setup JDK/SDK/NDK, Gradle, tes JVM, lint, dan APK. Conclusion success hanya berarti conditional workflow selesai, bukan build Android lulus.
+- Issue #42 melacak wrapper; Issue #22 melacak laporan audit lisensi Gradle.
 
 ### PLATFORM
-## Status
-- Active phase: P7 status monitor; P3 native bridge and P5 runtime QA remain blocked by APP/CORE dependencies.
-## Open blockers / peer dependencies
+- PR #43 telah di-merge ke `main` (commit `0d8b4c3`): QA workspace, Oracle readiness harness, contract tests, 121-ID Charter registry, schema validation, dan CI gates tersedia.
+- CI Guard #50237471186, CI Rust #50237471169, CI Contract #50237471194, CI Oracle R #50237471158, dan CI Android #50237471222 selesai dengan conclusion success.
+- Runtime Oracle/Contract belum terbukti: CI mencoba resolusi lockfile dan melaporkan defer karena dependency baseline yanked; QA Clippy/tests juga menunggu lockfile. Oracle R fixtures dan laporan `deferred` berhasil diunggah.
+- Tidak ada APK, `libstatforge.so`, verifikasi ELF 16 KB, numeric Rust-vs-R conformance, E2E emulator, benchmark, atau release yang diklaim selesai.
+- Branch protection tetap belum terverifikasi melalui API integrasi (Issue #3).
 
 ## Oracle R terakhir
 
-- Run: [#50226755210](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/actions/runs/50226755210)
-- Status: completed / success
-- Dibuat: 2026-12-18T04:43:12Z
+- Run PR: [#50237471158](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/actions/runs/50237471158)
+- Status: completed / success untuk generator R dan validasi fixture/schema.
+- Artefak: `statforge-oracle-fixtures` dan `statforge-oracle-harness-report`.
+- Laporan harness: deferred; bukan perbandingan numerik Rust-vs-R.
 
 ## Katalog metode
 
-Katalog metode belum tersedia sebagai JSON yang dapat dihitung; jumlah implemented/planned tidak ditebak.
+- Frozen Charter A.8 registry: **121 ID unik** pada `contracts/v1/method-registry.json`.
+- Jumlah runtime `implemented`/ `planned`: belum dapat dihitung secara sah karena katalog CORE hidup belum tersedia di `main`. Registry ID bukan status implementasi.
 
 ## Issue terbuka
 
-- [#22](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/22) [APP] Expose Gradle dependency license report for release gate — label: enhancement
-- [#14](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/14) [CORE] Align stat-ffi cdylib artifact name with Charter bridge contract — label: bug
-- [#3](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3) [PLATFORM] Provision GitHub-hosted Rust, Android NDK, R, and GitHub CLI toolchains — label: tanpa label
-- [#2](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2) [PLATFORM] Review repository GPL-3.0 license against StatForge Charter — label: tanpa label
+- [#42](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/42) [APP] Commit executable Gradle wrapper to enable Android CI
+- [#40](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/40) [CORE] Implement Charter A.7.1 non-statistical bridge operations without production stubs
+- [#22](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/22) [APP] Expose Gradle dependency license report for release gate
+- [#14](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/14) [CORE] Align stat-ffi cdylib artifact name with Charter bridge contract / Cargo.lock handoff
+- [#3](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3) [PLATFORM] Provision GitHub-hosted Rust, Android NDK, R, and GitHub CLI toolchains
+- [#2](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2) [PLATFORM] Review repository GPL-3.0 license against StatForge Charter
 
-Label Charter yang belum tersedia: for:core, for:app, for:platform.
+## Pull request aktif
 
-## Pull request
+- [#6](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6) CORE: C1 session, dataset, and Job runtime — terbuka; dependency license gate gagal.
+- [#33](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/33) APP: Gradle skeleton — terbuka; wrapper belum tersedia sehingga Android build belum dijalankan.
 
-- [#6](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6) CORE: C1 session, dataset, and Job runtime — ready
+## Lima PR terakhir yang digabung
 
-Lima PR terakhir yang digabung:
-- [#24](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/24) PLATFORM: make status monitor resilient to GitHub Actions PR restrictions — 2026-12-18T04:51:58Z
-- [#23](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/23) PLATFORM: refresh automated repository status — 2026-12-18T04:51:18Z
-- [#21](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/21) PLATFORM: add automated repository status monitor — 2026-12-18T04:48:21Z
-- [#20](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/20) PLATFORM: add conditional Android CI and release workflows — 2026-12-18T04:47:17Z
-- [#18](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/18) Agent app/a0 design — 2026-12-18T04:44:58Z
+- [#43](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/43) PLATFORM: add independent QA harness and live contract readiness gates — 2026-12-18.
+- [#41](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/41) PLATFORM: decouple native bridge build from Gradle wrapper — 2026-12-18.
+- [#36](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/36) PLATFORM: require explicit license choice for Gradle dependencies — 2026-12-18.
+- [#35](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/35) PLATFORM: add conditional Android bridge scaffold — 2026-12-18.
+- [#32](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/32) PLATFORM: add R oracle fixture for descriptive statistics — 2026-12-18.
 
 ## Sumber dan batas interpretasi
 
-- Detail progres: docs/progress/{core,app,platform}.md.
-- Hasil oracle: run CI Oracle terbaru dan artefak run tersebut; fixture tidak dianggap sebagai hasil Rust.
-- Jumlah metode hanya dihitung dari katalog JSON yang benar-benar tersedia.
-- Status issue dibaca dari GitHub; label yang tidak tersedia ditampilkan sebagai kekurangan konfigurasi.
+- Progres PLATFORM dan bukti CI: `docs/progress/platform.md`, `docs/progress/platform-traceability.md`, `docs/blockers/platform.md`.
+- Status CORE/APP di atas diturunkan dari PR dan run GitHub yang diperiksa; log progres peer belum diperbarui oleh pemilik wilayah masing-masing.
+- Hasil Oracle R hanya mencakup generator/fixture/schema sampai runtime harness benar-benar berjalan.
+- Jumlah registry tidak disamakan dengan jumlah metode implemented/planned.
+- CI conditional skip tidak dihitung sebagai build/test runtime yang berhasil.
