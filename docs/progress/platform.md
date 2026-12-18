@@ -149,3 +149,10 @@
 
 - APP PR #53 now supplies an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and passed JDK setup, then failed at `Set up Android SDK`; the log identifies the exact cause: old `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current Google SDK repository returned `Failed to find package 'tools'`.
 - PLATFORM upgraded `actions/setup-java` to pinned v6.3.0 (Node 24) and `android-actions/setup-android` to pinned v4.0.4, explicitly requesting `platform-tools platforms;android-36`. CI and release workflows share the fix; Python regression tests assert these versions/packages. Validation is pending in this PR; no Gradle tests/license report/assemble result is claimed yet.
+
+
+## Android SDK setup hardening (2026-12-18)
+
+- Issue #54 records APP PR #53 failing at Set up Android SDK before Gradle tasks. PLATFORM workflow pins are upgraded to android-actions/setup-android v4.0.4 and actions/setup-java v6.3.0 by full commit SHA; the SDK package list explicitly requests platform-tools and avoids the removed tools package.
+- Always-run diagnostics report ANDROID_SDK_ROOT, ANDROID_HOME, JAVA_HOME, sdkmanager version, and Java version without masking the original setup failure.
+- The change is based on PR #61's reviewed patch. Its CI Guard passed, but its Android workflow was a conditional skip because that branch did not contain APP's Gradle wrapper; this is not proof the new SDK action has been exercised. APP PR #53 must be rerun against the merged workflow before Android build can be claimed.
