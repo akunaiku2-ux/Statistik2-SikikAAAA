@@ -23,6 +23,7 @@ pub struct DescriptiveSummary {
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineError {
     NoValidObservations,
+    NumericOverflow,
     LinearAlgebra(LinearAlgebraError),
 }
 
@@ -30,6 +31,7 @@ impl fmt::Display for EngineError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoValidObservations => write!(f, "no finite observations are available"),
+            Self::NumericOverflow => write!(f, "a descriptive statistic exceeds the finite f64 range"),
             Self::LinearAlgebra(error) => write!(f, "{error}"),
         }
     }
@@ -48,7 +50,13 @@ fn quantile(sorted: &[f64], probability: f64) -> f64 {
     let lower = position.floor() as usize;
     let upper = position.ceil() as usize;
     let weight = position - lower as f64;
-    sorted[lower] * (1.0 - weight) + sorted[upper] * weight
+    let left = sorted[lower];
+    let right = sorted[upper];
+    if left.is_sign_negative() != right.is_sign_negative() {
+        left * (1.0 - weight) + right * weight
+    } else {
+        left + (right - left) * weight
+    }
 }
 
 /// Summarize finite observations; null and non-finite values count as missing.
@@ -67,22 +75,37 @@ pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary,
     }
 
     let n = values.len();
-    let mean = values.iter().sum::<f64>() / n as f64;
-    let centered: Vec<f64> = values.iter().map(|value| value - mean).collect();
-    let m2 = centered.iter().map(|value| value.powi(2)).sum::<f64>() / n as f64;
-    let m3 = centered.iter().map(|value| value.powi(3)).sum::<f64>() / n as f64;
-    let m4 = centered.iter().map(|value| value.powi(4)).sum::<f64>() / n as f64;
+    let scale = values.iter().map(|value| value.abs()).fold(0.0, f64::max);
+    let normalized: Vec<f64> = values
+        .iter()
+        .map(|value| if scale == 0.0 { 0.0 } else { value / scale })
+        .collect();
+    let n_f64 = n as f64;
+    let mean_scaled = normalized.iter().sum::<f64>() / n_f64;
+    let mean = mean_scaled * scale;
+    let centered: Vec<f64> = normalized
+        .iter()
+        .map(|value| value - mean_scaled)
+        .collect();
+    let m2 = centered.iter().map(|value| value.powi(2)).sum::<f64>() / n_f64;
+    let m3 = centered.iter().map(|value| value.powi(3)).sum::<f64>() / n_f64;
+    let m4 = centered.iter().map(|value| value.powi(4)).sum::<f64>() / n_f64;
     let mut sorted = values;
     sorted.sort_by(f64::total_cmp);
     let median = quantile(&sorted, 0.5);
     let q1 = quantile(&sorted, 0.25);
     let q3 = quantile(&sorted, 0.75);
+    let iqr = q3 - q1;
     let standard_deviation = if n > 1 {
-        Some((m2 * n as f64 / (n - 1) as f64).sqrt())
+        let sd = scale * (m2 * n_f64 / (n_f64 - 1.0)).sqrt();
+        if !sd.is_finite() {
+            return Err(EngineError::NumericOverflow);
+        }
+        Some(sd)
     } else {
         None
     };
-    let standard_error = standard_deviation.map(|sd| sd / (n as f64).sqrt());
+    let standard_error = standard_deviation.map(|sd| sd / n_f64.sqrt());
     let skewness = if n >= 3 && m2 > 0.0 {
         Some(m3 / m2.powf(1.5))
     } else {
@@ -93,6 +116,17 @@ pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary,
     } else {
         None
     };
+    if !mean.is_finite()
+        || !median.is_finite()
+        || !q1.is_finite()
+        || !q3.is_finite()
+        || !iqr.is_finite()
+        || standard_error.is_some_and(|value| !value.is_finite())
+        || skewness.is_some_and(|value| !value.is_finite())
+        || excess_kurtosis.is_some_and(|value| !value.is_finite())
+    {
+        return Err(EngineError::NumericOverflow);
+    }
 
     Ok(DescriptiveSummary {
         n,
@@ -103,7 +137,7 @@ pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary,
         median,
         q1,
         q3,
-        iqr: q3 - q1,
+        iqr,
         skewness,
         excess_kurtosis,
     })
@@ -133,6 +167,45 @@ mod tests {
         assert!((summary.mean - 2.5).abs() < 1.0e-12);
         assert!((summary.median - 2.5).abs() < 1.0e-12);
         assert!((summary.iqr - 1.5).abs() < 1.0e-12);
+    }
+
+    #[test]
+    fn computes_large_finite_means_without_intermediate_overflow() {
+        let column = NumericColumn {
+            name: "large".into(),
+            values: vec![Some(1.0e308), Some(1.0e308)],
+        };
+        let summary = descriptive_summary(&column).expect("finite large observations");
+        assert_eq!(summary.mean, 1.0e308);
+        assert_eq!(summary.standard_deviation, Some(0.0));
+        assert_eq!(summary.iqr, 0.0);
+    }
+
+    #[test]
+    fn computes_symmetric_extreme_values_with_stable_moments() {
+        let column = NumericColumn {
+            name: "symmetric".into(),
+            values: vec![Some(-1.0e308), Some(1.0e308)],
+        };
+        let summary = descriptive_summary(&column).expect("finite symmetric observations");
+        assert!(summary.mean.abs() <= 1.0e-12);
+        assert!((summary.standard_deviation.expect("sd") / 1.4142135623730951e308 - 1.0).abs() < 1.0e-12);
+        assert!((summary.median).abs() <= 1.0e-12);
+        assert!((summary.iqr - 1.0e308).abs() <= 1.0e292);
+    }
+
+    #[test]
+    fn reports_unrepresentable_interquartile_range() {
+        let column = NumericColumn {
+            name: "range".into(),
+            values: vec![
+                Some(-1.7e308),
+                Some(-1.7e308),
+                Some(1.7e308),
+                Some(1.7e308),
+            ],
+        };
+        assert_eq!(descriptive_summary(&column), Err(super::EngineError::NumericOverflow));
     }
 
     #[test]
