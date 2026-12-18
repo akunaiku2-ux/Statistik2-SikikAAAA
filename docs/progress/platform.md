@@ -144,3 +144,8 @@
 - checker ELF diperbaiki untuk APK tanpa `.so`; mode executable untuk `build_android_engine.sh`, `status.sh`, dan `verify_elf_alignment.sh` diperbaiki. Tes lokal menggunakan ELF/APK sementara: aligned `0x4000` lulus, `0x1000` gagal, APK tanpa native library gagal.
 - Bukti lokal yang benar-benal dijalankan: 28 tes Python lulus, schema/meta-smoke lulus, YAML lulus, shell/Python syntax lulus, dan master prompt byte-identical. `actionlint` lokal tidak dijalankan karena sandbox tidak dapat mengakses release asset; actionlint tetap wajib pada CI Guard. R, Cargo, dan Gradle belum tersedia lokal, sehingga hasilnya diverifikasi melalui Actions, bukan diklaim lokal.
 - Blokade yang tetap nyata: Issue #2 (kebijakan GPL/workspace), #14 (Cargo.lock/native handoff), #22 (laporan lisensi Gradle), #40 (FFI stub CORE), dan #42 (wrapper APP). Tidak ada APK, NativeEngineGateway, E2E emulator, benchmark, atau release yang diklaim selesai.
+
+## Android SDK setup hardening — 2026-12-18
+
+- Issue #54 mencatat kegagalan `Set up Android SDK` pada APP PR #53 sebelum Gradle. Sumber action resmi menunjukkan `setup-android` v3 meminta paket `tools` yang sudah tidak disediakan Google; CI Android dan release kini memakai full-commit pin `setup-android` v4.0.4 serta `setup-java` v6.3.0, dengan `packages: 'platform-tools'` eksplisit.
+- Langkah diagnostik mencatat SDK/Java dan `sdkmanager --version` dengan `always()` agar error setup tetap terlihat tanpa menutupi kegagalan asli. Regresi workflow dan 34 tes Python lulus lokal; actionlint/YAML dijalankan oleh CI Guard. Belum ada klaim bahwa APP PR #53 atau build Android sudah lulus sampai run aktual berhasil.
