@@ -218,7 +218,7 @@ fn dataset_info(dataset: &Dataset) -> Value {
             "measure": "scale",
             "value_labels": {},
             "user_missing": [],
-            "n_missing": column.values.iter().filter(|value| match value { None => true, Some(number) => !number.is_finite() }).count()
+            "n_missing": column.values.iter().filter(|value| match **value { None => true, Some(number) => !number.is_finite() }).count()
         })).collect::<Vec<_>>()
     })
 }
@@ -882,11 +882,13 @@ mod tests {
     #[test]
     fn invalid_method_returns_a_human_readable_failed_job() {
         let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into());
+        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into()).expect("dataset create");
         let job=session.run_method(r#"{"contract":"1.0","method_id":"not.a.method","dataset_id":"d1"}"#.into());
-        let value:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        let mut value:Value=serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
             if value["state"]=="failed" {break;}
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            value=serde_json::from_str(&job.poll()).expect("JSON");
         }
         let result:Value=serde_json::from_str(&job.poll()).expect("JSON");
         assert_eq!(result["state"],"failed");
