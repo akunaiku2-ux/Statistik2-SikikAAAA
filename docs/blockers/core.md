@@ -2,33 +2,32 @@
 
 ## BCORE-0001: GitHub-hosted toolchain belum disediakan
 
-- Dampak: gerbang `cargo fmt`, `cargo clippy`, `cargo test`, build Android, UniFFI generation, benchmark, dan oracle R belum dapat dijalankan.
-- Bukti audit sandbox 2026-12-18: `rustc`, `cargo`, `cargo-ndk`, `ndk-build`, `adb`, `R`, dan `gh` tidak tersedia.
-- Keputusan pemilik: jangan memasang toolchain di sandbox; gunakan GitHub-hosted Actions runners.
-- Eskalasi resmi: Issue #3 https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3 dan request `docs/requests/from-core/20261218-to-platform-github-toolchains.md`.
-- Pemilik pekerjaan: PLATFORM menurut Charter A.2; CORE tidak mengubah `.github/**`, `tools/oracle_r/**`, atau `qa/**`.
-- Status: OPEN; belum ada workflow atau run yang membuktikan toolchain tersedia.
+- Dampak: Cargo fmt/clippy/test, UniFFI binding generation, Android arm64 build, benchmark, dan oracle R belum dapat dijalankan.
+- Bukti: GitHub contents API untuk `.github/workflows` mengembalikan HTTP 404; branch API melaporkan `main.protected=false` dan required checks off; status dan workflow run pada head C1 yang diperiksa kosong.
+- Arahan pemilik: build/test harus dilakukan di GitHub, bukan sandbox.
+- Eskalasi: Issue #3 https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3 dan request `docs/requests/from-core/20261218-to-platform-github-toolchains.md`.
+- Pemilik pekerjaan: PLATFORM; CORE tidak menulis `.github/**`, `tools/oracle_r/**`, atau `qa/**`.
+- Status: OPEN.
 
-## BCORE-0002: Akses registry/literatur dari sandbox
+## BCORE-0002: Audit dependency transitif dan Android belum lengkap
 
-- Dampak: versi crate, lisensi transitif, kompatibilitas Android, dan sumber literatur belum dapat diverifikasi melalui shell sandbox.
-- Tindakan: lakukan verifikasi melalui runner GitHub atau sumber eksternal yang dapat diakses; catat versi, lisensi, URL/DOI, dan hasil build secara reproducible.
+- Dampak: versi, lisensi transitif, kompatibilitas target Android, dan build aktual belum terbukti.
+- Tindakan: setelah runner tersedia, buat Cargo.lock, audit `cargo tree`/lisensi, compile target Android, dan catat bukti.
 - Status: OPEN.
 
 ## BCORE-0003: Konflik sinyal lisensi repository
 
-- Dampak: metadata dan file LICENSE menunjukkan GPL-3.0, sedangkan Charter A.9 melarang GPL/AGPL/LGPL sebagai dependensi APK dan mensyaratkan dependensi permisif.
-- Batas kepemilikan: CORE tidak boleh mengubah `LICENSE` (wilayah PLATFORM).
+- Dampak: repository berlisensi GPL-3.0, sedangkan Charter A.9 melarang GPL/AGPL/LGPL sebagai dependensi APK dan mensyaratkan dependensi permisif.
+- Batas kepemilikan: CORE tidak mengubah `LICENSE`.
 - Eskalasi: Issue #2 https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2.
 - Status: OPEN.
 
-Tidak ada blocker yang dinyatakan selesai dan tidak ada tes yang dinyatakan lulus tanpa bukti run aktual.
-
 ## BCORE-0004: PR merged without CI evidence
 
-- Fakta: GitHub melaporkan PR #1 merged ke `main` pada commit `81d6eed32c68f752e8a4a00a25c1ae8460013e0f`.
-- Pemeriksaan status pada head PR #1 menghasilkan daftar status kosong dan workflow runs kosong.
-- CORE tidak memanggil aksi merge.
-- Risiko: perubahan berikutnya dapat masuk tanpa Cargo/CI gates.
-- Eskalasi: Issue #3 meminta PLATFORM mengaktifkan workflow dan required status checks/branch protection.
-- Status: OPEN; PR #4 tetap draft dan tidak boleh digabung sebelum CI benar-benar lulus.
+- Fakta: PR #1 dan PR #4 dilaporkan merged oleh GitHub; CORE tidak memanggil aksi merge PR #1 maupun PR #4.
+- Merge commit PR #4: `fd135c82a83bc0853d82e73dacaddfb16b26eb9c`.
+- Pemeriksaan head PR #4: tidak ada status checks maupun workflow runs.
+- Branch API: `main.protected=false`, required checks off.
+- Risiko: perubahan dapat masuk ke main tanpa Cargo/Android/contract checks.
+- Eskalasi: Issue #3 meminta PLATFORM menyiapkan workflow dan required status checks/branch protection.
+- Status: OPEN; PR runtime berikutnya tetap draft sampai checks benar-benar tersedia dan lulus.
