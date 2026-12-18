@@ -1,0 +1,1033 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statforge.id/contracts/v1/statforge.schema.json",
+  "title": "StatForge Bridge Contract v1",
+  "description": "Derived from Charter v1.0.0 sections A.7.3-A.7.6. Additional properties remain allowed for additive forward compatibility.",
+  "$defs": {
+    "columnMeta": {
+      "type": "object",
+      "required": [
+        "index",
+        "name",
+        "dtype",
+        "measure"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "enum": [
+            "f64",
+            "i64",
+            "str",
+            "bool",
+            "date",
+            "datetime"
+          ]
+        },
+        "measure": {
+          "enum": [
+            "nominal",
+            "ordinal",
+            "scale"
+          ]
+        },
+        "value_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "user_missing": {
+          "type": "array"
+        },
+        "n_missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "datasetInfo": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "name",
+        "n_rows",
+        "n_cols",
+        "revision",
+        "can_undo",
+        "can_redo",
+        "filter_active",
+        "weight_col",
+        "split_cols",
+        "columns"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_cols": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "can_undo": {
+          "type": "boolean"
+        },
+        "can_redo": {
+          "type": "boolean"
+        },
+        "filter_active": {
+          "type": "boolean"
+        },
+        "weight_col": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "split_cols": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnMeta"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "rowsWindow": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "revision",
+        "offset",
+        "row_count",
+        "columns"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "index",
+              "name",
+              "values",
+              "user_missing_flags"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {}
+              },
+              "user_missing_flags": {
+                "type": "array",
+                "items": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "semModel": {
+      "type": "object",
+      "required": [
+        "constructs",
+        "paths",
+        "moderations",
+        "layout"
+      ],
+      "properties": {
+        "constructs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "mode",
+              "indicators"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "mode": {
+                "enum": [
+                  "reflective",
+                  "formative",
+                  "composite"
+                ]
+              },
+              "indicators": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "higher_order": {
+                "type": "object",
+                "required": [
+                  "lower",
+                  "approach"
+                ],
+                "properties": {
+                  "lower": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "approach": {
+                    "enum": [
+                      "repeated_indicators",
+                      "two_stage"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "moderations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "moderator",
+              "path_from",
+              "path_to",
+              "approach"
+            ],
+            "properties": {
+              "moderator": {
+                "type": "string"
+              },
+              "path_from": {
+                "type": "string"
+              },
+              "path_to": {
+                "type": "string"
+              },
+              "approach": {
+                "enum": [
+                  "two_stage",
+                  "product"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "contract",
+        "method_id",
+        "dataset_id",
+        "profile",
+        "roles",
+        "options",
+        "seed"
+      ],
+      "properties": {
+        "contract": {
+          "const": "1.0"
+        },
+        "method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "enum": [
+            "neutral",
+            "spss",
+            "stata",
+            "eviews",
+            "smartpls"
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "options": {
+          "type": "object"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709552000
+        },
+        "model": {
+          "$ref": "#/$defs/semModel"
+        }
+      },
+      "additionalProperties": true
+    },
+    "warning": {
+      "type": "object",
+      "required": [
+        "code",
+        "message_id",
+        "message_en"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "message_en": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "tableBlock": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "title",
+        "columns",
+        "rows",
+        "notes"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "label",
+              "align",
+              "format",
+              "decimals"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "align": {
+                "type": "string"
+              },
+              "format": {
+                "enum": [
+                  "num",
+                  "int",
+                  "p",
+                  "text"
+                ]
+              },
+              "decimals": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "chartBlock": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "chart_kind",
+        "title",
+        "x_axis",
+        "y_axis",
+        "series",
+        "annotations"
+      ],
+      "properties": {
+        "type": {
+          "const": "chart"
+        },
+        "id": {
+          "type": "string"
+        },
+        "chart_kind": {
+          "enum": [
+            "event_study",
+            "qq",
+            "scree",
+            "roc",
+            "km",
+            "irf",
+            "fevd",
+            "volatility",
+            "cusum",
+            "cusumsq",
+            "ipma",
+            "residuals",
+            "margins",
+            "rdd",
+            "forecast",
+            "dendrogram",
+            "generic"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "x_axis": {
+          "type": "object"
+        },
+        "y_axis": {
+          "type": "object"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind",
+              "x",
+              "y",
+              "lo",
+              "hi"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "line",
+                  "points",
+                  "band",
+                  "bars",
+                  "step"
+                ]
+              },
+              "x": {
+                "type": "array",
+                "items": {}
+              },
+              "y": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "lo": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "hi": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "annotations": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "resultBlock": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/tableBlock"
+        },
+        {
+          "$ref": "#/$defs/chartBlock"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id",
+            "markdown"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "id": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id",
+            "node_stats",
+            "edge_stats",
+            "flags"
+          ],
+          "properties": {
+            "type": {
+              "const": "model_result"
+            },
+            "id": {
+              "type": "string"
+            },
+            "node_stats": {
+              "type": "object"
+            },
+            "edge_stats": {
+              "type": "object"
+            },
+            "flags": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "id",
+        "citation_text",
+        "doi",
+        "url",
+        "why_id",
+        "why_en",
+        "verified"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "citation_text": {
+          "type": "string"
+        },
+        "doi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "why_id": {
+          "type": "string"
+        },
+        "why_en": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "contract",
+        "method_id",
+        "profile",
+        "seed",
+        "engine_version",
+        "options_effective",
+        "warnings",
+        "blocks",
+        "references"
+      ],
+      "properties": {
+        "contract": {
+          "const": "1.0"
+        },
+        "method_id": {
+          "type": "string"
+        },
+        "profile": {
+          "enum": [
+            "neutral",
+            "spss",
+            "stata",
+            "eviews",
+            "smartpls"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709552000
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "options_effective": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/warning"
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resultBlock"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "contract",
+        "methods"
+      ],
+      "properties": {
+        "contract": {
+          "const": "1.0"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "tier",
+              "family",
+              "title_id",
+              "title_en",
+              "description_id",
+              "description_en",
+              "status",
+              "profiles_supported",
+              "slots",
+              "options",
+              "references",
+              "supports_canvas"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tier": {
+                "enum": [
+                  "general",
+                  "econ",
+                  "causal",
+                  "sem",
+                  "script"
+                ]
+              },
+              "family": {
+                "type": "string"
+              },
+              "title_id": {
+                "type": "string"
+              },
+              "title_en": {
+                "type": "string"
+              },
+              "description_id": {
+                "type": "string"
+              },
+              "description_en": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "implemented",
+                  "planned"
+                ]
+              },
+              "profiles_supported": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "neutral",
+                    "spss",
+                    "stata",
+                    "eviews",
+                    "smartpls"
+                  ]
+                }
+              },
+              "slots": {
+                "type": "array"
+              },
+              "options": {
+                "type": "array"
+              },
+              "references": {
+                "type": "array"
+              },
+              "supports_canvas": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "validateResult": {
+      "type": "object",
+      "required": [
+        "ok",
+        "issues"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "severity",
+              "slot",
+              "column",
+              "code",
+              "message_id",
+              "message_en",
+              "fix"
+            ],
+            "properties": {
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "slot": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "column": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "code": {
+                "type": "string"
+              },
+              "message_id": {
+                "type": "string"
+              },
+              "message_en": {
+                "type": "string"
+              },
+              "fix": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "action_id",
+                      "label_id",
+                      "label_en",
+                      "payload"
+                    ],
+                    "properties": {
+                      "action_id": {
+                        "type": "string"
+                      },
+                      "label_id": {
+                        "type": "string"
+                      },
+                      "label_en": {
+                        "type": "string"
+                      },
+                      "payload": {}
+                    },
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message_id",
+        "message_en",
+        "suggested_actions",
+        "details",
+        "technical"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "E_INVALID_REQUEST",
+            "E_UNKNOWN_METHOD",
+            "E_METHOD_NOT_IMPLEMENTED",
+            "E_DATASET_NOT_FOUND",
+            "E_FILE_FORMAT_UNSUPPORTED",
+            "E_FILE_IO",
+            "E_TYPE_MISMATCH",
+            "E_ZERO_VARIANCE",
+            "E_SINGULAR_MATRIX",
+            "E_NOT_ENOUGH_OBS",
+            "E_NO_CONVERGENCE",
+            "E_CANCELLED",
+            "E_INTERNAL"
+          ]
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "message_en": {
+          "type": "string"
+        },
+        "suggested_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action_id",
+              "label_id",
+              "label_en",
+              "payload"
+            ],
+            "properties": {
+              "action_id": {
+                "type": "string"
+              },
+              "label_id": {
+                "type": "string"
+              },
+              "label_en": {
+                "type": "string"
+              },
+              "payload": {}
+            },
+            "additionalProperties": true
+          }
+        },
+        "details": {
+          "type": "object"
+        },
+        "technical": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "jobPoll": {
+      "type": "object",
+      "required": [
+        "state",
+        "progress",
+        "stage"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "stage": {
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/result"
+        },
+        "error": {
+          "$ref": "#/$defs/error"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
