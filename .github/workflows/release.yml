@@ -8,6 +8,8 @@ on:
       - "android-app/**"
       - "rust-core/**"
       - "scripts/build_android_engine.sh"
+      - "scripts/check_gradle_licenses.py"
+      - "scripts/tests/**"
       - "scripts/verify_elf_alignment.sh"
       - "scripts/build_android_engine.sh"
       - "deny.toml"
@@ -62,6 +64,16 @@ jobs:
           state=$(gh issue view 2 --json state --jq .state)
           if [[ "$state" == "OPEN" ]]; then
             echo "::error::Release blocked: Issue #2 (GPL-3.0 policy) is still open."
+            exit 1
+          fi
+      - name: Block release while APP license report contract remains open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 22 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #22 (Gradle dependency license report) is still open."
             exit 1
           fi
       - name: Block release while CORE bridge prerequisites remain open
@@ -123,6 +135,12 @@ jobs:
       - name: Set up Gradle and cache
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Generate and audit Gradle runtime license report
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: |
+          ./gradlew :app:generateThirdPartyLicenses
+          python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
       - name: Detect signing configuration
         if: steps.detect.outputs.available == 'true'
         id: signing
@@ -172,7 +190,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: statforge-${{ steps.signing.outputs.mode }}-${{ github.ref_name }}
-          path: android-app/app/build/outputs/apk/**/*.apk
+          path: |
+            android-app/app/build/outputs/apk/**/*.apk
+            android-app/app/build/outputs/THIRD_PARTY_LICENSES.json
+            android-app/app/build/outputs/THIRD_PARTY_LICENSES.md
           if-no-files-found: error
           retention-days: 7
       - name: Publish GitHub release (tag only)
@@ -183,7 +204,7 @@ jobs:
         run: |
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           if [[ "$SIGNING_MODE" == "release" ]]; then
-            gh release create "$GITHUB_REF_NAME" "$apk" --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json --generate-notes
           else
-            gh release create "$GITHUB_REF_NAME" "$apk" --prerelease --notes "DEBUG-SIGNED FALLBACK: not a production release. Configure the Android signing secrets before distributing a production APK."
+            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json --prerelease --notes "DEBUG-SIGNED FALLBACK: not a production release. Configure the Android signing secrets before distributing a production APK."
           fi
