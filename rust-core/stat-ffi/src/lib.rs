@@ -990,16 +990,32 @@ mod tests {
 
     #[test]
     fn job_cancellation_is_cooperative_and_persistent() {
-        let job=super::Job::spawn("test",|cancelled|{
-            for _ in 0..100 {
-                if cancelled.load(std::sync::atomic::Ordering::Acquire) {
-                    return Err(super::error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",serde_json::json!({})));
-                }
+        use std::sync::atomic::{AtomicBool,Ordering};
+        use std::sync::Arc;
+        let started=Arc::new(AtomicBool::new(false));
+        let release=Arc::new(AtomicBool::new(false));
+        let worker_started=Arc::clone(&started);
+        let worker_release=Arc::clone(&release);
+        let job=super::Job::spawn("test",move|cancelled|{
+            worker_started.store(true,Ordering::Release);
+            while !worker_release.load(Ordering::Acquire) {
                 std::thread::sleep(std::time::Duration::from_millis(1));
             }
-            Ok(serde_json::json!({"value":1}))
+            if cancelled.load(Ordering::Acquire) {
+                Err(super::error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",serde_json::json!({})))
+            } else {
+                Ok(serde_json::json!({"value":1}))
+            }
         });
+        for _ in 0..100 {
+            if started.load(Ordering::Acquire) {break;}
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        assert!(started.load(Ordering::Acquire));
         job.cancel();
+        let pending:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        assert_eq!(pending["state"],"running","cancel must request cancellation, not claim it completed");
+        release.store(true,Ordering::Release);
         let mut state:Value=serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
             if state["state"]=="cancelled" {break;}
