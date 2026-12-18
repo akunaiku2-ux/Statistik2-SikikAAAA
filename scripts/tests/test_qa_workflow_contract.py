@@ -28,6 +28,8 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("grep -qi yanked", self.oracle)
         self.assertIn("tools/oracle_r/*", self.oracle)
         self.assertIn("Upload oracle harness report", self.oracle)
+        self.assertIn('"status":"deferred"', self.oracle)
+        self.assertIn('"numeric_comparison_performed":false', self.oracle)
         self.assertIn("Upload oracle fixtures", self.oracle)
         self.assertIn("retention-days: 7", self.oracle)
         self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
