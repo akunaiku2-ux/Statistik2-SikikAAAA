@@ -48,10 +48,14 @@ impl CaseStatus {
         }
     }
 
-    /// Only malformed inputs fail the run. Absent capabilities are reported,
-    /// never disguised, and never disguised as failures either.
+    /// Planned methods and an unavailable runtime entry point are honest
+    /// capability states. A fixture whose method is absent from the frozen
+    /// catalog is a contract failure, as are malformed fixtures/catalogs.
     pub fn is_failure(self) -> bool {
-        matches!(self, Self::InvalidFixture | Self::InvalidCatalog)
+        matches!(
+            self,
+            Self::MissingFromCatalog | Self::InvalidFixture | Self::InvalidCatalog
+        )
     }
 }
 
@@ -271,7 +275,7 @@ pub fn classify(case: &FixtureCase, catalog: &BTreeMap<String, String>) -> CaseO
     match catalog.get(&case.method_id) {
         None => outcome(
             CaseStatus::MissingFromCatalog,
-            "method id absent from engine catalog; reported for CORE full-catalog C1 DoD"
+            "method id required by the fixture is absent from the frozen engine catalog"
                 .to_string(),
         ),
         Some(status) if status == "planned" => outcome(
@@ -333,6 +337,17 @@ pub fn run(options: &RunOptions) -> Report {
             };
         }
     };
+
+    if paths.is_empty() {
+        return Report {
+            fixtures_dir: display_dir,
+            engine: engine_value,
+            catalog_size,
+            cases: Vec::new(),
+            notes,
+            run_error: Some("fixture directory contains no JSON cases; zero-case runs are not valid oracle evidence".to_string()),
+        };
+    }
 
     let mut cases = Vec::new();
     for path in &paths {
@@ -552,15 +567,28 @@ mod tests {
     }
 
     #[test]
-    fn empty_fixtures_dir_is_an_honest_zero_case_pass() {
+    fn missing_catalog_method_is_a_contract_failure() {
+        let case = FixtureCase {
+            relative_path: "general/unknown.json".to_string(),
+            method_id: "general.unknown.method".to_string(),
+            profile: Some("neutral".to_string()),
+            seed: Some(0),
+            has_expected: true,
+        };
+        let outcome = classify(&case, &BTreeMap::new());
+        assert_eq!(outcome.status, CaseStatus::MissingFromCatalog);
+        assert!(outcome.status.is_failure());
+    }
+
+    #[test]
+    fn empty_fixtures_dir_is_a_run_failure() {
         let dir = temp_dir("empty");
         let report = run(&RunOptions {
             fixtures_dir: dir.clone(),
         });
-        assert!(report.run_error.is_none());
+        assert!(report.run_error.is_some());
         assert_eq!(report.cases.len(), 0);
-        assert_eq!(report.exit_code(), 0);
-        assert!(report.notes.iter().any(|n| n.contains("zero-case")));
+        assert_eq!(report.exit_code(), 1);
         fs::remove_dir_all(&dir).expect("cleanup");
     }
 }
