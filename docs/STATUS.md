@@ -1,37 +1,44 @@
 # Status Repositori StatForge
 
-Pembaruan: 2026-12-18. Ringkasan ini disusun dari bukti GitHub yang telah diperiksa; status otomatis akan dipelihara oleh scripts/status.sh setelah PR status monitor digabungkan.
+> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-18 04:48 UTC.
+> Snapshot branch: agent-platform/status-report (4c51a39).
 
-| Area | Status teramati | Bukti / catatan |
-|---|---|---|
-| CORE | Workspace Rust lima crate dan runtime C1 berada dalam PR terbuka | PR #6 masih draft; CI Rust pernah gagal pada rustfmt milik CORE; Issue #9 terbuka |
-| APP | Proyek Android belum ada di main | Belum ada android-app/gradlew atau engine-api; APK belum dapat dibangun |
-| PLATFORM CI | Rust CI dan CI Guard telah masuk main | PR #8 merged |
-| Ownership guard | Aktif dan diuji positif/negatif | CI Guard positif lulus; PR uji #10 gagal sesuai ekspektasi dan ditutup; PR #11 merged |
-| Contract schemas | Tersedia di main | PR #12 merged; schema CI dan smoke tests lulus; belum membuktikan runtime output |
-| Oracle R | Baseline tersedia dan dijalankan | PR #13 merged; CI Oracle run #10 sukses; NIST Longley OLS, one-sample t-test, dan one-way ANOVA fixtures dihasilkan dan divalidasi |
-| Native bridge preflight | Helper tersedia, belum dapat dieksekusi end-to-end | scripts/build_android_engine.sh menunggu Cargo.lock dan nama libstatforge.so dari CORE (Issue #14), serta Gradle/engine-api dari APP |
-| Android CI/release workflow | Merged | PR #20 merged; CI Guard passed; Android job skips with explicit notice until the APP Gradle project exists |
-| Release documentation | Tersedia | PR #15 merged; tidak ada APK yang diklaim atau dirilis |
-| Runtime QA/E2E/performance | Belum tersedia | qa/ dan Rust JSON runtime belum tersedia di main |
-| Lisensi | Konflik belum selesai | Issue #2: GPL-3.0-only versus kebijakan APK Charter A.9; rilis diblokir |
-| Toolchain/branch protection | Sebagian tersedia | Rust Actions aktif; Issue #3 terbuka; branch protection read menghasilkan 403 |
-| Status monitor | Dalam PR | Branch status-monitor menambahkan generator dan workflow harian yang membuat PR pembaruan status |
+## Ringkasan agen
 
-## Isu terbuka
-- [Issue #2 — Review lisensi GPL-3.0](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2)
-- [Issue #3 — Toolchain dan branch protection](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3)
-- [Issue #9 — Perbaikan rustfmt pada kode CORE](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/9)
-- [Issue #14 — Cargo.lock dan nama cdylib libstatforge.so](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/14)
+### CORE
+## Status saat ini
+- Fase aktif: C0 — audit awal; persiapan transisi ke C1 menunggu fondasi repo.
 
-## Pull request terkait
-- [PR #6 — CORE C1 runtime (draft)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6)
-- [PR #8 — PLATFORM CI bootstrap (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/8)
-- [PR #11 — PLATFORM evidence log (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/11)
-- [PR #12 — Contract schemas (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/12)
-- [PR #13 — R oracle baseline (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/13)
-- [PR #15 — Release documentation (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/15)
-- [PR #20 — Conditional Android CI/release (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/20)
+### APP
+## Status saat ini
+- Fase aktif: **A0 selesai → A1 Walking Skeleton dimulai.**
 
-## Catatan
-Jumlah metode implemented/planned belum ditampilkan karena katalog metode JSON belum tersedia pada main. Fixture R adalah nilai referensi independen, bukan bukti bahwa implementasi Rust sudah cocok. Tidak ada APK, E2E emulator, atau benchmark yang diklaim berhasil.
+### PLATFORM
+## Status
+- Active phase: P7 status monitor; P3 native bridge and P5 runtime QA remain blocked by APP/CORE dependencies.
+## Open blockers / peer dependencies
+
+## Oracle R terakhir
+
+- Run: [#50226755210](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/actions/runs/50226755210)
+- Status: completed / success
+- Dibuat: 2026-12-18T04:43:12Z
+
+## Katalog metode
+
+Katalog metode belum tersedia sebagai JSON yang dapat dihitung; jumlah implemented/planned tidak ditebak.
+
+## Issue terbuka
+
+- [#14](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/14) [CORE] Align stat-ffi cdylib artifact name with Charter bridge contract — label: bug
+- [#3](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3) [PLATFORM] Provision GitHub-hosted Rust, Android NDK, R, and GitHub CLI toolchains — label: tanpa label
+- [#2](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2) [PLATFORM] Review repository GPL-3.0 license against StatForge Charter — label: tanpa label
+
+Label Charter yang belum tersedia: for:core, for:app, for:platform.
+
+## Sumber dan batas interpretasi
+
+- Detail progres: docs/progress/{core,app,platform}.md.
+- Hasil oracle: run CI Oracle terbaru dan artefak run tersebut; fixture tidak dianggap sebagai hasil Rust.
+- Jumlah metode hanya dihitung dari katalog JSON yang benar-benar tersedia.
+- Status issue dibaca dari GitHub; label yang tidak tersedia ditampilkan sebagai kekurangan konfigurasi.
