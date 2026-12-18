@@ -41,7 +41,10 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertEqual(self.release.count('      - "scripts/build_android_engine.sh"'), 1)
         self.assertIn('tags: ["v*"]', self.release)
         self.assertIn("cancel-in-progress: false", self.release)
-        self.assertIn("gh issue view 40", self.release)
+        for issue_number in (2, 14, 22, 40):
+            self.assertIn(f"gh issue view {issue_number}", self.release)
+        self.assertIn("--prerelease", self.release)
+        self.assertIn("DEBUG-SIGNED", self.release)
         self.assertIn("docs/progress/core.md", self.release)
         self.assertIn("docs/progress/app.md", self.release)
         self.assertIn("docs/progress/platform.md", self.release)
