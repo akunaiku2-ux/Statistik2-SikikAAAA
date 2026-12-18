@@ -11,7 +11,7 @@ BINDINGS_OUT="$ROOT/android-app/engine-bridge/build/generated/uniffi"
 fail() { echo "ERROR: $*" >&2; exit 2; }
 
 [[ -f "$MANIFEST" ]] || fail "Rust workspace not found: $MANIFEST"
-[[ -f "$LOCK" ]] || fail "rust-core/Cargo.lock is required for reproducible UniFFI version resolution (CORE-owned; see Issue #3)."
+[[ -f "$LOCK" ]] || fail "rust-core/Cargo.lock is required for reproducible UniFFI version resolution (CORE-owned; see Issue #14)."
 command -v cargo >/dev/null 2>&1 || fail "cargo is required."
 command -v cargo-ndk >/dev/null 2>&1 || fail "cargo-ndk is required; install it in the CI/dev toolchain."
 CARGO_NDK_VERSION=$(cargo-ndk --version 2>&1)
