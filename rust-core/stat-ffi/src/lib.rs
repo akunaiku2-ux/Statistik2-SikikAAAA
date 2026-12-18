@@ -264,26 +264,42 @@ fn method_catalog() -> Value {
             ]),
             _ => json!([])
         };
-        let profiles = if tier == "sem" {
-            json!(["neutral","smartpls"])
-        } else {
-            json!(["neutral","spss","stata","eviews"])
-        };
+        let profiles = if implemented { json!(["neutral"]) } else { json!([]) };
         let title = id.replace('.', " ").replace('_', " ");
+        let (title_id,title_en,description_id,description_en) = match *id {
+            "general.descriptives.summary" => (
+                "Statistik deskriptif".to_string(),
+                "Descriptive statistics".to_string(),
+                "Ringkasan statistik untuk observasi numerik yang valid.".to_string(),
+                "Summary statistics for valid numeric observations.".to_string()
+            ),
+            "general.reg.ols" => (
+                "Regresi linear OLS".to_string(),
+                "Ordinary least squares regression".to_string(),
+                "Estimasi regresi linear dengan dekomposisi SVD dan pemeriksaan rank.".to_string(),
+                "Linear regression estimated with SVD and rank checks.".to_string()
+            ),
+            _ => (
+                format!("Metode {title}"),
+                format!("{title} method"),
+                "Metode terdaftar; spesifikasi slot, opsi, dan referensi belum difinalisasi.".to_string(),
+                "Registered method; slot, option, and reference metadata are not finalized.".to_string()
+            )
+        };
         json!({
             "id":id,
             "tier":tier,
             "family":family,
-            "title_id":format!("Metode {title}"),
-            "title_en":format!("{title} method"),
-            "description_id":format!("Metode {title}; status implementasi ditampilkan secara eksplisit."),
-            "description_en":format!("{title} statistical method; implementation status is explicit."),
+            "title_id":title_id,
+            "title_en":title_en,
+            "description_id":description_id,
+            "description_en":description_en,
             "status":if implemented {"implemented"} else {"planned"},
             "profiles_supported":profiles,
             "slots":slots,
             "options":[],
             "references":[],
-            "supports_canvas":*id == "general.reg.ols"
+            "supports_canvas":false
         })
     }).collect();
     json!({"contract":"1.0","methods":methods})
