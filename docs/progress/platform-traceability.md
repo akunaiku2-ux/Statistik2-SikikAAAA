@@ -18,7 +18,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | NIST reference | NIST StRD Longley | Official data downloaded during CI; R OLS fixture generated |
 | General-method references | R datasets::sleep and datasets::PlantGrowth | One-sample t-test and one-way ANOVA fixtures generated |
 | Oracle fixture schema | contracts/v1/oracle-fixture.schema.json | Generated fixtures passed JSON Schema validation in CI |
-| P4 Rust-vs-R harness | qa/oracle-harness/** | Blocked by absent QA harness and merged Rust JSON runtime entry point |
+| P4 Rust-vs-R harness | qa/oracle-harness/** | Harness merged via PR #43; R fixtures and schemas pass in CI, but runtime catalog comparison/numeric Rust-vs-R remains deferred by missing committed CORE lockfile and incomplete live run_method/Job path (Issue #14). |
 | P5 Charter schema | contracts/v1/statforge.schema.json | PR #12 merged; schema meta-validation and smoke examples passed |
 | P5 runtime contract tests | qa/contract-tests/** | Not implemented; live engine output not available |
 | P5 E2E/performance | qa/e2e/**, qa/perf/** | Blocked by absent Android app and QA project |
@@ -72,10 +72,17 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
 | P4 Oracle readiness harness | `qa/oracle-harness/**`, `ci-oracle.yml` | Added. Classifies R fixtures against live catalog; a fixture ID missing from catalog is a failure, while planned/pending interface statuses are reported honestly. Numeric comparison intentionally remains pending until run_method/Job is callable on main. CI runtime step is gated by committed Cargo.lock. |
-| P5 live contract tests | `qa/contract-tests/**`, `contracts/v1/statforge.schema.json`, `scripts/validate_engine_outputs.py`, `ci-contract.yml` | Added. Exercises actual engine_info/catalog/session FFI output, validates emitted JSON against schema, and asserts all 121 Charter A.8 IDs are present. CI runtime step is gated by committed Cargo.lock. |
-| P5 QA workspace build gates | `qa/Cargo.toml`, `ci-rust.yml` | Added separate workspace; fmt runs on QA changes, Clippy/tests only when rust-core/Cargo.lock exists; QA lockfile artifact retained 7 days. No cargo-deny on dev-only QA workspace. |
+| P5 live contract tests | `qa/contract-tests/**`, `contracts/v1/statforge.schema.json`, `scripts/validate_engine_outputs.py`, `ci-contract.yml` | Merged via PR #43. Code exercises actual engine_info/catalog/session FFI output, validates emitted JSON against schema, and asserts all 121 Charter A.8 IDs. CI run #50237471194 passed schema validation but deferred live FFI tests after lockfile resolution hit the known yanked dependency. |
+| P5 QA workspace build gates | `qa/Cargo.toml`, `ci-rust.yml` | Merged via PR #43. QA-only rustfmt passed in CI Rust #50237471169; Clippy/tests are deferred until CORE lockfile resolves. QA lockfile artifact retained 7 days; no cargo-deny on dev-only QA workspace. |
 | Oracle fixture-to-catalog classification | `qa/oracle-harness/src/lib.rs` | Statuses are explicit; `pending_engine_interface` is not reported as numeric pass. Runtime numeric comparison remains a DoD gap. |
 
 | Frozen method registry | `contracts/v1/method-registry.json`, `$defs/methodRegistry`, `qa/contract-tests` | 121 unique IDs derived directly from Charter A.8; read-only comparison with CORE PR #6 `METHOD_IDS` matched 121/121. JSON Schema validates format/uniqueness and live contract tests require every ID in the FFI catalog. Runtime assertion awaits committed CORE lockfile. |
 
 | Charter exact-copy requirement | `docs/CHARTER.md`, `scripts/tests/test_charter_copy.py` | Byte-for-byte comparison against Part A in `docs/agent-platform/MASTER-PROMPT.md` returned exact equality (24,899 characters); regression test added to CI Guard. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| QA harness and runtime readiness gates merged | PR #43, commit `0d8b4c30aab67ca4b47783b4f75cecb24e15d833` | CI Guard/Rust/Contract/Oracle/Android workflow conclusions all success; Oracle fixture + deferred harness report artifacts uploaded. This is not numeric conformance or APK build proof. |
+| Android wrapper readiness | Issue #42, APP PR #33 | PR #33 lacks executable `android-app/gradlew` and wrapper JAR; latest Android CI reports `available=false` and skips Gradle tasks. |
+| CORE dependency license policy | Issue #2, CORE PR #6 | CI Rust run #50229051599: fmt, Clippy, 35 tests passed; cargo-deny rejects GPL-3.0-only. No policy bypass. |
