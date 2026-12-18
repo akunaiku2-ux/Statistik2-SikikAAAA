@@ -15,6 +15,7 @@
 ## Pekerjaan yang telah masuk GitHub
 - PR #1 C0 telah merged.
 - PR #4 C1 workspace dasar juga sekarang berstatus merged, merge commit `fd135c82a83bc0853d82e73dacaddfb16b26eb9c`. CORE tidak memanggil aksi merge PR #4. Pada pemeriksaan, PR #4 tidak memiliki status checks/workflow run; `main` juga melaporkan `protected=false`. Risiko ini dicatat di BCORE-0004 dan Issue #3.
+- PR #6 `CORE: C1 session, dataset, and Job runtime` tersedia sebagai draft: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6. PR ini belum boleh digabung karena belum ada CI checks.
 - Master prompt lengkap disimpan dan diverifikasi di `docs/agent-core/MASTER-PROMPT.md`.
 - Issue #2: konflik kebijakan lisensi repository vs Charter A.9.
 - Issue #3: permintaan PLATFORM untuk GitHub-hosted Rust/Android/R/gh toolchains dan required checks.
