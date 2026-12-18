@@ -154,6 +154,34 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
     violations
 }
 
+/// Exact frozen method IDs derived from Charter A.8. CORE may add IDs,
+/// but the existing registry entries must remain present in the live catalog.
+pub fn method_registry_ids() -> BTreeSet<String> {
+    let value: Value = serde_json::from_str(include_str!("../../../contracts/v1/method-registry.json"))
+        .expect("Charter A.8 method registry must be valid JSON");
+    value["methods"]
+        .as_array()
+        .expect("method registry must contain a methods array")
+        .iter()
+        .map(|item| item.as_str().expect("registry IDs must be strings").to_string())
+        .collect()
+}
+
+/// Every frozen A.8 ID must be represented in the live engine catalog.
+pub fn registry_violations(catalog: &Value) -> Vec<String> {
+    let required = method_registry_ids();
+    let actual: BTreeSet<String> = catalog
+        .get("methods")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|method| method.get("id").and_then(Value::as_str).map(str::to_string))
+        .collect();
+    required
+        .difference(&actual)
+        .map(|id| format!("Charter A.8 method {id} is missing from the live catalog"))
+        .collect()
+}
 /// Invariants tying `engine_info()` to the catalog.
 pub fn engine_info_violations(info: &Value, catalog: &Value) -> Vec<String> {
     let mut violations = Vec::new();
@@ -255,6 +283,23 @@ mod tests {
         );
     }
 
+    #[test]
+    fn catalog_contains_every_frozen_charter_method_id() {
+        let violations = registry_violations(&catalog());
+        assert!(
+            violations.is_empty(),
+            "Charter A.8 registry violations:\n{}",
+            violations.join("\n")
+        );
+    }
+
+    #[test]
+    fn registry_checker_detects_a_missing_catalog_id() {
+        let id = method_registry_ids().into_iter().next().expect("non-empty registry");
+        let broken = serde_json::json!({"contract": "1.0", "methods": []});
+        let violations = registry_violations(&broken);
+        assert!(violations.iter().any(|v| v.contains(&id)), "{violations:?}");
+    }
     #[test]
     fn engine_info_matches_catalog_bidirectionally() {
         let info = engine_info();
