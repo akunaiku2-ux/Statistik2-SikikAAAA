@@ -14,6 +14,8 @@ fail() { echo "ERROR: $*" >&2; exit 2; }
 [[ -f "$LOCK" ]] || fail "rust-core/Cargo.lock is required for reproducible UniFFI version resolution (CORE-owned; see Issue #3)."
 command -v cargo >/dev/null 2>&1 || fail "cargo is required."
 command -v cargo-ndk >/dev/null 2>&1 || fail "cargo-ndk is required; install it in the CI/dev toolchain."
+CARGO_NDK_VERSION=$(cargo-ndk --version 2>&1)
+[[ "$CARGO_NDK_VERSION" == *"4.1.2"* ]] || fail "cargo-ndk version mismatch: $CARGO_NDK_VERSION (expected 4.1.2)."
 command -v uniffi-bindgen >/dev/null 2>&1 || fail "uniffi-bindgen 0.33.0 is required."
 command -v readelf >/dev/null 2>&1 || fail "readelf is required for ELF alignment verification."
 
