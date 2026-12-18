@@ -77,3 +77,5 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Oracle fixture-to-catalog classification | `qa/oracle-harness/src/lib.rs` | Statuses are explicit; `pending_engine_interface` is not reported as numeric pass. Runtime numeric comparison remains a DoD gap. |
 
 | Frozen method registry | `contracts/v1/method-registry.json`, `$defs/methodRegistry`, `qa/contract-tests` | 121 unique IDs derived directly from Charter A.8; read-only comparison with CORE PR #6 `METHOD_IDS` matched 121/121. JSON Schema validates format/uniqueness and live contract tests require every ID in the FFI catalog. Runtime assertion awaits committed CORE lockfile. |
+
+| Charter exact-copy requirement | `docs/CHARTER.md`, `scripts/tests/test_charter_copy.py` | Byte-for-byte comparison against Part A in `docs/agent-platform/MASTER-PROMPT.md` returned exact equality (24,899 characters); regression test added to CI Guard. |
