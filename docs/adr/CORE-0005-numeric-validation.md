@@ -23,7 +23,7 @@ The test uses explicit tolerances (intercept 1e-8, slope 1e-10, R-squared 1e-12)
 
 ## Property-based testing
 
-- Added `proptest = 1.12.0` as a workspace dependency and as a dev-dependency of `stat-linalg` only. It is not a normal/runtime dependency and is not intended to be packaged in the APK.
+- Added `proptest = 1.12.0` as a workspace dependency and as a dev-dependency of `stat-linalg` only, with default features disabled and only `std` enabled. This avoids optional fork/timeout/bit-set features. It is not a normal/runtime dependency and is not intended to be packaged in the APK.
 - Published crate documentation lists version 1.12.0 (2026-10-10) and MSRV 1.88; workspace MSRV is 1.89. The registry metadata listing reports dual license MIT OR Apache-2.0.
 - Property test uses fixed `RngSeed::Fixed(20261218)`, 128 cases, and disables failure persistence to make runs reproducible and avoid unreviewed generated files.
 - Property: for generated full-rank affine designs, OLS recovers the generating intercept/slope within tolerance and residuals are approximately orthogonal to the intercept and predictor columns.
