@@ -1536,12 +1536,16 @@ mod tests {
             )
             .expect("dataset create");
         let zero: Value = serde_json::from_str(
-            &session.dataset_column_profile("extreme".into(), 0).expect("zero profile"),
+            &session
+                .dataset_column_profile("extreme".into(), 0)
+                .expect("zero profile"),
         )
         .expect("zero profile JSON");
         assert_eq!(zero["n_unique"], 1);
         let wide: Value = serde_json::from_str(
-            &session.dataset_column_profile("extreme".into(), 1).expect("wide profile"),
+            &session
+                .dataset_column_profile("extreme".into(), 1)
+                .expect("wide profile"),
         )
         .expect("wide profile JSON");
         let bins = wide["sparkline_bins"].as_array().expect("sparkline bins");

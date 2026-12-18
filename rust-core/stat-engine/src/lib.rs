@@ -31,7 +31,9 @@ impl fmt::Display for EngineError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoValidObservations => write!(f, "no finite observations are available"),
-            Self::NumericOverflow => write!(f, "a descriptive statistic exceeds the finite f64 range"),
+            Self::NumericOverflow => {
+                write!(f, "a descriptive statistic exceeds the finite f64 range")
+            }
             Self::LinearAlgebra(error) => write!(f, "{error}"),
         }
     }
@@ -83,10 +85,7 @@ pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary,
     let n_f64 = n as f64;
     let mean_scaled = normalized.iter().sum::<f64>() / n_f64;
     let mean = mean_scaled * scale;
-    let centered: Vec<f64> = normalized
-        .iter()
-        .map(|value| value - mean_scaled)
-        .collect();
+    let centered: Vec<f64> = normalized.iter().map(|value| value - mean_scaled).collect();
     let m2 = centered.iter().map(|value| value.powi(2)).sum::<f64>() / n_f64;
     let m3 = centered.iter().map(|value| value.powi(3)).sum::<f64>() / n_f64;
     let m4 = centered.iter().map(|value| value.powi(4)).sum::<f64>() / n_f64;
@@ -189,7 +188,10 @@ mod tests {
         };
         let summary = descriptive_summary(&column).expect("finite symmetric observations");
         assert!(summary.mean.abs() <= 1.0e-12);
-        assert!((summary.standard_deviation.expect("sd") / 1.4142135623730951e308 - 1.0).abs() < 1.0e-12);
+        assert!(
+            (summary.standard_deviation.expect("sd") / 1.4142135623730951e308 - 1.0).abs()
+                < 1.0e-12
+        );
         assert!((summary.median).abs() <= 1.0e-12);
         assert!((summary.iqr - 1.0e308).abs() <= 1.0e292);
     }
@@ -198,12 +200,7 @@ mod tests {
     fn reports_unrepresentable_interquartile_range() {
         let column = NumericColumn {
             name: "range".into(),
-            values: vec![
-                Some(-1.7e308),
-                Some(-1.7e308),
-                Some(1.7e308),
-                Some(1.7e308),
-            ],
+            values: vec![Some(-1.7e308), Some(-1.7e308), Some(1.7e308), Some(1.7e308)],
         };
         assert!(matches!(
             descriptive_summary(&column),
