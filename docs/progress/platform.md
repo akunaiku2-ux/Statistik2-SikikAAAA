@@ -89,3 +89,19 @@
 - PR #34 ditutup sebagai branch usang dan digantikan PR #35.
 - Hambatan yang tetap terbuka: Issue #2 (GPL workspace/repository policy), #3 (branch protection tidak dapat diverifikasi), #14 (Cargo.lock dan handoff native CORE), #22 (APP belum menyediakan tugas/laporan lisensi Gradle). `android-app/` root Gradle, `:engine-api`, dan runtime QA harness masih belum ada di `main`.
 - Tidak ada APK, binary `libstatforge.so`, verifikasi ELF 16 KB, runtime Rust-vs-R conformance, E2E emulator, atau benchmark yang diklaim selesai.
+
+
+## P1/P3 CI refinement — native bridge independent of Gradle wrapper (2026-12-18)
+
+- Branch `agent-platform/ci-bridge-independent` changes `.github/workflows/ci-android.yml` to detect APP Gradle readiness, bridge module readiness, and native-build readiness independently.
+- When `:engine-bridge`, `:engine-api`, and committed `rust-core/Cargo.lock` exist, CI can build `libstatforge.so`, generate UniFFI Kotlin bindings, verify 16 KB ELF alignment, and upload the native/binding artifact even if APP has not yet committed `gradlew`. JVM/Gradle tests remain conditional on the wrapper.
+- Main-branch APK creation now fails closed if bridge modules or the committed lockfile are missing.
+- `.github/workflows/ci-rust.yml` adds `workflow_dispatch` so a manual run can generate/upload a lockfile against an agent branch. Default PR/push path filters remain unchanged.
+- CI Guard run #50234196149 passed: actionlint, shell syntax, PLATFORM Python tests (including the new workflow contract tests), YAML, ownership, and repository hygiene. Android run #50234196181 passed as a conditional skip; no NDK/Gradle/native build ran because the required bridge modules and committed lockfile are not present together on this PR. No native build is claimed.
+
+## Audit silang CORE/APP — 2026-12-18
+
+- CORE PR #6 now exposes the Charter session/Job FFI surface and sets the cdylib name to `statforge`; however, its current branch still has no committed `rust-core/Cargo.lock`. The earlier Rust run predates PR #31's artifact-upload change, so it does not produce the new lockfile artifact.
+- A read-only audit of CORE PR #6 found `dataset_open`, `run_script`, `model_import`, `project_save`, `project_open`, and `export_table` still unconditionally return `E_METHOD_NOT_IMPLEMENTED`. These are A.7.1 operations, not planned A.8 method IDs; Issue #40 was opened for CORE. No CORE source was modified.
+- APP PR #33 now contains the Charter `:engine-api` interfaces and settings file, but no executable Gradle wrapper yet; Android CI therefore skips Gradle/JVM tasks. Issue #42 records the wrapper handoff with the exact CI evidence.
+- Issue #14 was refreshed with the latest lockfile, artifact-name, and CI facts. The artifact is still not available and the native build/alignment has not run.

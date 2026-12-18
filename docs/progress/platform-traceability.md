@@ -55,3 +55,16 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | APP license-report contract | Issue #22 | Updated to require `selected_license` for multi-license metadata and explicit Apache-2.0 selection for JNA. APP report/task remains absent. |
 | Conditional Android bridge scaffold | `android-app/engine-bridge/**`, `docs/ci/engine-bridge.md` | PR #35 merged. CI Guard passed; Android workflow skipped because APP Gradle root/wrapper/settings are absent. No native build or APK proof. |
 | Descriptive statistics R oracle fixture | `tools/oracle_r/generate_fixtures.R` | PR #32 merged; Oracle R + CI Guard passed, four fixture files schema-validated, 3,395-byte artifact uploaded. No Rust runtime comparison. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Build native bridge before APP Gradle wrapper exists | `.github/workflows/ci-android.yml` | PR #41 CI Guard #50234196149 passed; Android run #50234196181 was a conditional skip. Native build detection is independent of Gradle wrapper; it requires both bridge modules and committed Cargo.lock, then uploads .so + generated bindings for 7 days. |
+| Manual Rust lockfile artifact run | `.github/workflows/ci-rust.yml` | PR #41 CI Guard #50234196149 passed. Adds workflow_dispatch; no dispatch was run in this cycle. |
+| Fail-closed main APK prerequisite | `.github/workflows/ci-android.yml` | PR #41 CI Guard #50234196149 passed. Main push fails before signing/build if bridge modules or committed Cargo.lock are missing. |
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| CORE FFI bridge surface audit | Read-only inspection of `agent-core/c1-runtime` `rust-core/stat-ffi/src/lib.rs` | Issue #40 records six A.7.1 operations that still always return `E_METHOD_NOT_IMPLEMENTED`; no CORE files changed. |
+| APP Engine API handoff | Read-only inspection of APP PR #33 `android-app/engine-api`; Issue #42 | Charter interfaces exist on APP branch; executable Gradle wrapper missing, so Android CI skips. Issue #42 records the wrapper handoff. |
+| Cargo.lock handoff | Issue #14; `.github/workflows/ci-rust.yml` | PR #31 upload step is merged, but CORE PR #6 has not yet been rerun against it; no artifact/committed lockfile confirmed. |
