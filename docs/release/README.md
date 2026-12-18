@@ -12,7 +12,7 @@ Pada push `main`, build release dilewati jika proyek Android belum tersedia. Pad
 - Build hanya berjalan ketika wrapper dan proyek Gradle APP terdeteksi serta modul `:engine-api` dan `:engine-bridge` tersedia.
 - Tag `v*` gagal jika Android Gradle project tidak tersedia; push `main` tanpa proyek APP hanya mencatat skip.
 - Gerbang rilis memblokir Issue #2 (kebijakan GPL), #14 (Cargo.lock dan kontrak `libstatforge.so`), #22 (laporan lisensi Gradle), dan #40 (stub operasi produksi CORE).
-- Audit Rust memakai `cargo-deny` dan lockfile yang dikomit; audit Gradle memakai `:app:generateThirdPartyLicenses` serta `scripts/check_gradle_licenses.py`.
+- Audit Rust memakai `cargo-deny` dan lockfile yang dikomit; audit Gradle memakai `:app:generateThirdPartyLicenses` serta `scripts/check_gradle_licenses.py`. SDK setup memakai `android-actions/setup-android@v4.0.4` (tanpa paket `tools` yang telah dihapus) dan JDK memakai `actions/setup-java@v6.3.0`.
 - Build utama hanya ABI `arm64-v8a`; APK final diperiksa dengan `scripts/verify_elf_alignment.sh`. Setiap segmen ELF `PT_LOAD` wajib memiliki alignment minimal `0x4000` (16 KB).
 - Workflow menghasilkan `THIRD_PARTY_LICENSES.json/.md`, `RELEASE_NOTES.md` dari tiga dokumen progres agen, dan `SHA256SUMS` untuk APK.
 - Artefak CI disimpan 7 hari. Tag `v*` menerbitkan GitHub Release setelah semua gerbang lulus. Rilis memakai `--verify-tag`; catatan rilis diambil dari file progres CORE, APP, dan PLATFORM.
