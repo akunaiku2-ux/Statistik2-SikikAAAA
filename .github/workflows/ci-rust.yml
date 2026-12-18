@@ -1,0 +1,49 @@
+name: CI Rust
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rust-core/**"
+      - "qa/**"
+  push:
+    branches: [main]
+    paths:
+      - "rust-core/**"
+      - "qa/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust format, lint, test, and dependency policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            rust-core -> rust-core/target
+      - name: Check formatting
+        run: cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
+      - name: Clippy
+        run: cargo clippy --manifest-path rust-core/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --manifest-path rust-core/Cargo.toml --workspace
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+      - name: Check dependency licenses and advisories
+        run: cargo deny --manifest-path rust-core/Cargo.toml check
