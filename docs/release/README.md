@@ -11,7 +11,7 @@ Pada push `main`, build release dilewati jika proyek Android belum tersedia. Pad
 - Pemicu: push ke `main`, tag `v*`, dan `workflow_dispatch`.
 - Build hanya berjalan ketika wrapper dan proyek Gradle APP terdeteksi serta modul `:engine-api` dan `:engine-bridge` tersedia.
 - Tag `v*` gagal jika Android Gradle project tidak tersedia; push `main` tanpa proyek APP hanya mencatat skip.
-- Gerbang rilis memblokir Issue #2 (kebijakan GPL), #14 (Cargo.lock dan kontrak `libstatforge.so`), #22 (laporan lisensi Gradle), dan #40 (stub operasi produksi CORE).
+- Gerbang rilis memblokir Issue #2 (kebijakan GPL), #14 (Cargo.lock dan kontrak `libstatforge.so`), #22 (laporan lisensi Gradle), #40 (stub operasi produksi CORE), dan #68 (konfigurasi Kotlin/AGP 9 APP).
 - Audit Rust memakai `cargo-deny` dan lockfile yang dikomit; audit Gradle memakai `:app:generateThirdPartyLicenses` serta `scripts/check_gradle_licenses.py`. SDK setup memakai `android-actions/setup-android@v4.0.4` (tanpa paket `tools` yang telah dihapus) dan JDK memakai `actions/setup-java@v6.3.0`.
 - Build utama hanya ABI `arm64-v8a`; APK final diperiksa dengan `scripts/verify_elf_alignment.sh`. Setiap segmen ELF `PT_LOAD` wajib memiliki alignment minimal `0x4000` (16 KB).
 - Workflow menghasilkan `THIRD_PARTY_LICENSES.json/.md`, `RELEASE_NOTES.md` dari tiga dokumen progres agen, dan `SHA256SUMS` untuk APK.
@@ -43,7 +43,7 @@ Pengisian dan rotasi secret keystore merupakan langkah satu kali yang memerlukan
 
 ## Gerbang lisensi
 
-Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; lockfile dan nama cdylib dilacak di Issue #14; laporan lisensi Gradle dilacak di Issue #22. Issue #40 melacak stub operasi produksi CORE yang belum boleh masuk rilis. Jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
+Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; lockfile dan nama cdylib dilacak di Issue #14; laporan lisensi Gradle dilacak di Issue #22. Issue #40 melacak stub operasi produksi CORE yang belum boleh masuk rilis; Issue #68 melacak kegagalan konfigurasi plugin Kotlin pada AGP 9. Jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
 
 ## Urutan rilis ketika APP tersedia
 
