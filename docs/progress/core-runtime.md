@@ -21,7 +21,7 @@
 File format adapters, broad dataset transformations, full Smart Variable Type Guard, model/project persistence, script interpreters, table export, and all C3-C7 statistical procedures remain for their designated phases. They return explicit not-implemented errors where surfaced. This is not a C1 completion claim.
 
 ## Verification
-- Source unit tests were added for data history/non-finite rejection, dataset paging, embedded samples, descriptive Job, OLS Job, BridgeError JSON, method registry, sample catalogue, request type guard, and cancellation.
+- Source tests now include data history/non-finite rejection, dataset paging, embedded samples, descriptive Job, OLS Job, BridgeError JSON, method registry, sample catalogue, request type guard, cancellation, NIST StRD Norris known-answer regression, and deterministic proptest (fixed seed 20261218, 128 cases). None has been run.
 - **No** `cargo fmt`, `cargo clippy`, `cargo test`, UniFFI binding generation, Android arm64 build, or ELF alignment check has run. No test is marked passed.
 - Inspection of GitHub Actions workflow directory returned 404; `main` reports `protected=false`, with no required checks. PLATFORM request remains open in Issue #3.
 - PR #4 is now merged on GitHub (merge commit `fd135c82a83bc0853d82e73dacaddfb16b26eb9c`); CORE did not invoke its merge action. The PR head had no status checks/workflow runs at the time checked. This is recorded as a governance risk in Issue #3.
