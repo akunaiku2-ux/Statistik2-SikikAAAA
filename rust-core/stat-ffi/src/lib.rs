@@ -268,7 +268,7 @@ fn method_catalog() -> Value {
             _ => json!([])
         };
         let profiles = if implemented { json!(["neutral"]) } else { json!([]) };
-        let title = id.replace('.', " ").replace('_', " ");
+        let title = id.replace(['.', '_'], " ");
         let (title_id,title_en,description_id,description_en) = match *id {
             "general.descriptives.summary" => (
                 "Statistik deskriptif".to_string(),
