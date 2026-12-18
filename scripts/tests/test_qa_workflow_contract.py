@@ -24,6 +24,8 @@ class QaWorkflowContractTests(unittest.TestCase):
     def test_oracle_workflow_runs_r_and_uploads_per_case_report(self):
         self.assertIn("Rscript tools/oracle_r/generate_fixtures.R", self.oracle)
         self.assertIn("Classify fixtures against live catalog", self.oracle)
+        self.assertIn("Resolve CORE and QA lockfiles", self.oracle)
+        self.assertIn("grep -qi yanked", self.oracle)
         self.assertIn("Upload oracle harness report", self.oracle)
         self.assertIn("Upload oracle fixtures", self.oracle)
         self.assertIn("retention-days: 7", self.oracle)
@@ -32,10 +34,12 @@ class QaWorkflowContractTests(unittest.TestCase):
     def test_contract_workflow_reacts_to_core_and_qa_changes(self):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
         self.assertIn("python scripts/check_contract_schema.py", self.contract)
+        self.assertIn("Resolve CORE and QA lockfiles", self.contract)
+        self.assertIn("grep -qi yanked", self.contract)
         self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
         self.assertIn("if [[ -f rust-core/Cargo.lock ]]", self.contract)
         self.assertIn("if: steps.runtime.outputs.ready == 'true'", self.contract)
-        self.assertIn("no live FFI output was tested", self.contract)
+        self.assertIn("No live FFI output was tested", self.contract)
 
 
 if __name__ == "__main__":
