@@ -79,16 +79,16 @@ jobs:
       - name: Build Rust bridge and generate Kotlin bindings
         if: steps.detect.outputs.bridge == 'true'
         run: scripts/build_android_engine.sh
+      - name: Verify Gradle wrapper
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: ./gradlew --version
       - name: Generate and audit Gradle runtime license report
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
         run: |
           ./gradlew :app:generateThirdPartyLicenses
           python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
-      - name: Verify Gradle wrapper
-        if: steps.detect.outputs.available == 'true'
-        working-directory: android-app
-        run: ./gradlew --version
       - name: Unit tests, lint, and debug APK (pull request)
         if: steps.detect.outputs.available == 'true' && github.event_name == 'pull_request'
         working-directory: android-app
