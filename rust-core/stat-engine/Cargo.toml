@@ -10,4 +10,3 @@ publish.workspace = true
 stat-data = { path = "../stat-data" }
 stat-linalg = { path = "../stat-linalg" }
 serde.workspace = true
-serde_json.workspace = true
