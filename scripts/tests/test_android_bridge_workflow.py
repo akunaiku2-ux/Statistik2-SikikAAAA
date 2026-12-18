@@ -17,6 +17,7 @@ class AndroidBridgeWorkflowContractTests(unittest.TestCase):
         self.assertIn('echo "native_ready=true" >> "$GITHUB_OUTPUT"', self.android)
         self.assertIn("if: steps.detect.outputs.native_ready == 'true'", self.android)
         self.assertIn("if: steps.detect.outputs.available == 'true'", self.android)
+        self.assertIn("if: steps.detect.outputs.native_ready == 'true' && steps.detect.outputs.available != 'true'", self.android)
 
     def test_gradle_tasks_remain_wrapper_gated(self):
         self.assertIn("- name: Verify Gradle wrapper", self.android)
