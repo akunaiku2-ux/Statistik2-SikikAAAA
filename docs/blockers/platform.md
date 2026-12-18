@@ -16,7 +16,7 @@
 
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
 - Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
-- Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
+- Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, so this will correctly fail once runtime QA is unblocked until CORE's full catalog lands. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
 - Action: run QA Rust crates only after a reproducible CORE lockfile is committed; activate numeric comparison only after the live `run_method`/Job API is available on main.
 - Status: PARTIALLY RESOLVED.
