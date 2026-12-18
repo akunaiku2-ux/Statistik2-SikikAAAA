@@ -31,14 +31,14 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.6 BridgeError/error codes | UniFFI `BridgeError::Failure { error_json }`, common JSON error shape | Partial; all codes and panic-boundary integration need compile/contract verification |
 | A.7.7 sample datasets | Four fixed IDs, deterministic embedded JSON fixtures loaded with `include_bytes!` | Partial; C2-quality benchmark samples not yet complete |
 | B.2 workspace | Five required crates | Implemented in source; uncompiled |
-| B.3 numerical foundation | SVD OLS and rank/finite/dimension guards; edge tests | Partial; QR/Cholesky/Eigen, proptest, residual tests, cluster/panel edge cases absent |
+| B.3 numerical foundation | SVD OLS; NIST StRD Norris certified coefficients/R² fixture; fixed-seed proptest affine recovery and residual orthogonality | Partial; tests not executed; QR/Cholesky/Eigen and broader edge suites absent |
 | B.4 data engine/I/O | Numeric Dataset, row pagination, basic edit, undo/redo | Partial; Polars/I/O/format adapters/transforms/labels/missing codes absent |
 | B.5 compatibility profiles | Profile names in catalogue and request validation | Not implemented; conventions absent |
 | B.6 general methods | Descriptives summary and OLS | Partial; all other general methods planned |
 | B.6 econometrics/causal/SEM | Registry entries only | Not implemented |
 | B.6 script | Three script IDs in registry | Not implemented |
 | B.7 journal research | No completed DOI-verified literature module notes | Not implemented |
-| B.8 internal gates | Test source added | Blocked; no cargo fmt/clippy/test execution |
+| B.8 internal gates | Unit tests, NIST StRD known-answer, deterministic proptest source added | Blocked; no cargo fmt/clippy/test execution |
 | B.9 fallback | C1 in-memory ingress and internal Rust tests are source-level fallbacks | Partial; still no compiler/test runner |
 | B.10 C0 | ADR/progress/blocker/PLATFORM request | Partial |
 | B.10 C1 | Workspace, FFI surface, initial dataset/job/method execution source | In progress; DoD not met |
