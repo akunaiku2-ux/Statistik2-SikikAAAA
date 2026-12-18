@@ -18,7 +18,7 @@ This increment advances the C1 Walking Skeleton from isolated statistical routin
 5. **Error boundary:** `BridgeError::Failure { error_json }` is a UniFFI error. String-returning Session operations use a common panic boundary; failures become structured A.7.6 JSON. Statistical job errors are retained inside `poll()`.
 6. **Method catalogue:** all 121 IDs parsed from A.8 are represented. Only descriptive summary and OLS are marked `implemented`; all other IDs remain `planned`.
 7. **In-memory fixture ingress:** `dataset_create_json` is an additive C1 convenience for deterministic tests and in-memory data creation. It does not replace any frozen A.7.1 method.
-8. **Samples:** the four fixed A.7.7 IDs have deterministic, small synthetic data and bilingual catalogue descriptions. These are smoke-test fixtures, not substitutes for the richer C2 benchmark/sample datasets.
+8. **Samples:** the four fixed A.7.7 IDs have deterministic JSON resources embedded with `include_bytes!` and bilingual catalogue descriptions. These are smoke-test fixtures, not substitutes for the richer C2 benchmark/sample datasets.
 
 ## Implemented in this increment
 
