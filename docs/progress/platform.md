@@ -98,3 +98,10 @@
 - Main-branch APK creation now fails closed if bridge modules or the committed lockfile are missing.
 - `.github/workflows/ci-rust.yml` adds `workflow_dispatch` so a manual run can generate/upload a lockfile against an agent branch. Default PR/push path filters remain unchanged.
 - This change is pending CI Guard; no native build is claimed until the committed lockfile and both bridge modules are present.
+
+## Audit silang CORE/APP — 2026-12-18
+
+- CORE PR #6 now exposes the Charter session/Job FFI surface and sets the cdylib name to `statforge`; however, its current branch still has no committed `rust-core/Cargo.lock`. The earlier Rust run predates PR #31's artifact-upload change, so it does not produce the new lockfile artifact.
+- A read-only audit of CORE PR #6 found `dataset_open`, `run_script`, `model_import`, `project_save`, `project_open`, and `export_table` still unconditionally return `E_METHOD_NOT_IMPLEMENTED`. These are A.7.1 operations, not planned A.8 method IDs; Issue #40 was opened for CORE. No CORE source was modified.
+- APP PR #33 now contains the Charter `:engine-api` interfaces and settings file, but no executable Gradle wrapper yet; Android CI therefore skips Gradle/JVM tasks.
+- Issue #14 was refreshed with the latest lockfile, artifact-name, and CI facts. The artifact is still not available and the native build/alignment has not run.
