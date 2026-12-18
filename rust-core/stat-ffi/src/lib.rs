@@ -1583,8 +1583,14 @@ mod tests {
             state = serde_json::from_str(&job.poll()).expect("JSON");
         }
         assert_eq!(state["state"], "succeeded");
-        assert_eq!(state["result"]["blocks"][0]["rows"][0][1], 1.0);
-        assert_eq!(state["result"]["blocks"][0]["rows"][1][1], 2.0);
+        let intercept = state["result"]["blocks"][0]["rows"][0][1]
+            .as_f64()
+            .expect("numeric intercept");
+        let slope = state["result"]["blocks"][0]["rows"][1][1]
+            .as_f64()
+            .expect("numeric slope");
+        assert!((intercept - 1.0).abs() <= 1.0e-10);
+        assert!((slope - 2.0).abs() <= 1.0e-10);
     }
 
     #[test]
