@@ -902,6 +902,13 @@ mod tests {
         let methods=value["methods"].as_array().expect("methods array");
         assert_eq!(methods.len(),METHOD_IDS.len());
         assert_eq!(methods.iter().filter(|method|method["status"]=="implemented").count(),2);
+        let descriptive=methods.iter().find(|method|method["id"]=="general.descriptives.summary").expect("descriptive method");
+        assert_eq!(descriptive["title_id"],"Statistik deskriptif");
+        let ols=methods.iter().find(|method|method["id"]=="general.reg.ols").expect("OLS method");
+        assert_eq!(ols["title_en"],"Ordinary least squares regression");
+        assert_eq!(ols["supports_canvas"],false);
+        let planned=methods.iter().find(|method|method["status"]=="planned").expect("planned method");
+        assert_eq!(planned["profiles_supported"].as_array().map(Vec::len),Some(0));
     }
 
     #[test]
