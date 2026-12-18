@@ -84,18 +84,8 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
       - name: Build Rust bridge and generate Kotlin bindings
-        if: steps.detect.outputs.native_ready == 'true'
+        if: steps.detect.outputs.native_ready == 'true' && steps.detect.outputs.available != 'true'
         run: scripts/build_android_engine.sh
-      - name: Upload native bridge and generated bindings
-        if: steps.detect.outputs.native_ready == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: statforge-engine-bridge-${{ github.sha }}
-          path: |
-            android-app/engine-bridge/build/native/jniLibs/arm64-v8a/libstatforge.so
-            android-app/engine-bridge/build/generated/uniffi/**
-          if-no-files-found: error
-          retention-days: 7
       - name: Verify Gradle wrapper
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
@@ -164,6 +154,16 @@ jobs:
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           [[ -n "$apk" ]] || { echo "No APK found after build." >&2; exit 1; }
           scripts/verify_elf_alignment.sh "$apk"
+      - name: Upload native bridge and generated bindings
+        if: steps.detect.outputs.native_ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-engine-bridge-${{ github.sha }}
+          path: |
+            android-app/engine-bridge/build/native/jniLibs/arm64-v8a/libstatforge.so
+            android-app/engine-bridge/build/generated/uniffi/**
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload main APK artifact
         if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
