@@ -8,14 +8,14 @@
 - Status: OPEN.
 
 ## BPLATFORM-0002: APP Gradle wrapper and engine API not yet on main
-- Evidence: PLATFORM's `android-app/engine-bridge/**` module is now on main (PR #35), but the APP-owned root Gradle wrapper/settings and `:engine-api` module are not on main. APP PR #33 contains the API/settings on its branch but has no executable `android-app/gradlew`.
+- Evidence: PLATFORM's `android-app/engine-bridge/**` module is on main (PR #35). APP PR #33 contains the root settings and `:engine-api`, but its latest head `fe66f37506186cb209a7a9e059f34d0861765c23` lacks executable `android-app/gradlew` and wrapper JAR. Android CI #50237674514 reports `available=false` and skips JDK/SDK/NDK, Gradle, JVM tests, lint, and APK steps.
 - Impact: Android/JVM tests, Gradle license report, APK assembly, and APK-level ELF alignment cannot yet run on main.
 - Tracking: Issue #42 (Gradle wrapper), Issue #22 (license report).
 - Action: keep Android CI conditional; do not fabricate an APK or claim a Gradle build pass. Once APP wrapper/API land, run debug tests and license audit.
 - Status: OPEN.
 
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
-- Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
+- Evidence: PR #43 merged the QA workspace, `qa/oracle-harness`, `qa/contract-tests`, validator, and 121-ID registry to main. CI Oracle #50237471158 generated and schema-validated four fixtures and uploaded fixture + deferred-report artifacts. CI Contract #50237471194 passed schema/registry checks but deferred live FFI tests because CORE lockfile resolution hit the known yanked baseline dependency.
 - Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
 - Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
@@ -54,4 +54,12 @@
 - Impact: `docs/STATUS.md` can be generated on the report branch but cannot be automatically proposed when no status PR is already open.
 - Tracking: `docs/ci/README.md` (operational note).
 - Action: keep the fallback and do not claim fully automatic status PR creation.
+- Status: OPEN.
+
+
+## BPLATFORM-0009: QA runtime has not yet been compiled or executed against main CORE
+- Evidence: PR #43 merged QA crates and CI gates. CI Oracle #50237471158 uploaded a deferred report; CI Contract #50237471194 passed schema validation but deferred live FFI tests after CORE lockfile resolution encountered the known yanked baseline dependency. CI Rust #50237471169 passed QA rustfmt but deferred QA Clippy/tests.
+- Impact: no Rust-vs-R numeric comparison, live FFI contract test, Job behavior, or runtime fixture/catalog classification is proven on main.
+- Tracking: Issue #14 and CORE PR #6.
+- Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
 - Status: OPEN.
