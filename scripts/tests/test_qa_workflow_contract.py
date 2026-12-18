@@ -11,6 +11,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         cls.rust = (ROOT / ".github/workflows/ci-rust.yml").read_text(encoding="utf-8")
         cls.oracle = (ROOT / ".github/workflows/ci-oracle.yml").read_text(encoding="utf-8")
         cls.contract = (ROOT / ".github/workflows/ci-contract.yml").read_text(encoding="utf-8")
+        cls.release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
 
     def test_rust_workflow_preserves_lockfile_handoff_and_manual_dispatch(self):
         self.assertIn("workflow_dispatch:", self.rust)
@@ -33,6 +34,13 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("Upload oracle fixtures", self.oracle)
         self.assertIn("retention-days: 7", self.oracle)
         self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
+
+    def test_release_workflow_does_not_run_for_generic_qa_tests(self):
+        self.assertNotIn('      - "scripts/tests/**"', self.release)
+        self.assertIn('      - "scripts/tests/test_check_gradle_licenses.py"', self.release)
+        self.assertEqual(self.release.count('      - "scripts/build_android_engine.sh"'), 1)
+        self.assertIn('tags: ["v*"]', self.release)
+        self.assertIn("cancel-in-progress: false", self.release)
 
     def test_contract_workflow_reacts_to_core_and_qa_changes(self):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
