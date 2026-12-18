@@ -1,0 +1,62 @@
+name: Repository Status Monitor
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs/progress/**"
+      - "docs/blockers/**"
+      - "contracts/v1/**"
+      - "tools/oracle_r/**"
+      - "rust-core/**"
+      - "android-app/**"
+      - "scripts/status.sh"
+
+permissions:
+  contents: write
+  issues: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: repository-status-monitor
+  cancel-in-progress: true
+
+jobs:
+  status:
+    name: Generate status and propose update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Generate docs/STATUS.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/status.sh
+      - name: Create or update status pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C automation/status-report
+          git add docs/STATUS.md
+          if git diff --cached --quiet; then
+            echo "Status report is unchanged."
+            exit 0
+          fi
+          git commit -m "docs: refresh automated repository status"
+          git push --force origin HEAD:refs/heads/automation/status-report
+          existing=$(gh pr list --state open --head automation/status-report --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh pr edit "$existing" --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
+          else
+            gh pr create --base main --head automation/status-report --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
+          fi
