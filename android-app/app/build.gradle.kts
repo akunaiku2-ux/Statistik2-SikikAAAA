@@ -50,8 +50,8 @@ dependencies {
 }
 
 licenseReport {
-    outputDir = layout.buildDirectory.dir("outputs").get().asFile
-    configurations = listOf("releaseRuntimeClasspath")
+    outputDir = layout.buildDirectory.dir("outputs").get().asFile.absolutePath
+    configurations = arrayOf("releaseRuntimeClasspath")
     renderers = arrayOf<ReportRenderer>(JsonReportRenderer("THIRD_PARTY_LICENSES.raw.json", false))
     filters = arrayOf<DependencyFilter>(SpdxLicenseBundleNormalizer())
 }
