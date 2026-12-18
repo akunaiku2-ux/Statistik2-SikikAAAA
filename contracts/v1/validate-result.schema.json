@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statforge.id/contracts/v1/validate-result.schema.json",
+  "title": "ValidateResult",
+  "type": "object",
+  "required": [
+    "ok",
+    "issues"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "slot",
+          "column",
+          "code",
+          "message_id",
+          "message_en",
+          "fix"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "slot": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "string"
+          },
+          "message_en": {
+            "type": "string"
+          },
+          "fix": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "action_id": {
+                "type": "string"
+              },
+              "label_id": {
+                "type": "string"
+              },
+              "label_en": {
+                "type": "string"
+              },
+              "payload": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
