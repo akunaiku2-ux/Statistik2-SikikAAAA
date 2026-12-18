@@ -36,16 +36,23 @@ jobs:
         run: |
           if [[ -x android-app/gradlew && ( -f android-app/settings.gradle.kts || -f android-app/settings.gradle ) ]]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
-            if [[ -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
-              echo "bridge=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "bridge=false" >> "$GITHUB_OUTPUT"
-              echo "::notice::Native bridge build deferred until both engine-bridge and engine-api modules exist."
-            fi
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Gradle tasks skipped: APP wrapper/settings are not present yet."
+          fi
+
+          if [[ -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
+            echo "bridge=true" >> "$GITHUB_OUTPUT"
+          else
             echo "bridge=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Android build skipped: APP Gradle wrapper/settings are not present yet."
+            echo "::notice::Native bridge build deferred until both engine-bridge and engine-api modules exist."
+          fi
+
+          if [[ -f rust-core/Cargo.lock && -d rust-core && -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
+            echo "native_ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "native_ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Native build skipped: bridge modules or committed rust-core/Cargo.lock are not available."
           fi
       - name: Set up JDK
         if: steps.detect.outputs.available == 'true'
@@ -54,16 +61,16 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Set up Android SDK
-        if: steps.detect.outputs.available == 'true'
+        if: steps.detect.outputs.available == 'true' || steps.detect.outputs.native_ready == 'true'
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
       - name: Install pinned Android NDK r30 LTS
-        if: steps.detect.outputs.available == 'true'
+        if: steps.detect.outputs.native_ready == 'true'
         shell: bash
         run: |
           sdkmanager --install "ndk;30.0.16248370"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - name: Set up Rust Android toolchain
-        if: steps.detect.outputs.bridge == 'true'
+        if: steps.detect.outputs.native_ready == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -79,6 +86,16 @@ jobs:
       - name: Build Rust bridge and generate Kotlin bindings
         if: steps.detect.outputs.bridge == 'true'
         run: scripts/build_android_engine.sh
+      - name: Upload native bridge and generated bindings
+        if: steps.detect.outputs.native_ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-engine-bridge-${{ github.sha }}
+          path: |
+            android-app/engine-bridge/build/native/jniLibs/arm64-v8a/libstatforge.so
+            android-app/engine-bridge/build/generated/uniffi/**
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify Gradle wrapper
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
@@ -97,6 +114,12 @@ jobs:
         if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
         working-directory: android-app
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug
+      - name: Require native bridge for main APK release
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
+        shell: bash
+        run: |
+          [[ "${{ steps.detect.outputs.bridge }}" == "true" ]] || { echo "::error::engine-bridge and engine-api modules are required for a main-branch APK release."; exit 1; }
+          [[ "${{ steps.detect.outputs.native_ready }}" == "true" ]] || { echo "::error::Committed rust-core/Cargo.lock is required for a main-branch APK release."; exit 1; }
       - name: Detect signing configuration
         if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
         id: signing
