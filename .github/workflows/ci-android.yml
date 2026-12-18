@@ -76,7 +76,7 @@ jobs:
           toolchain: stable
           targets: aarch64-linux-android
       - name: Install pinned cargo-ndk and UniFFI CLI
-        if: steps.detect.outputs.bridge == 'true'
+        if: steps.detect.outputs.native_ready == 'true'
         run: |
           cargo install cargo-ndk --version 4.1.2 --locked
           cargo install uniffi --version 0.33.0 --features cli --bin uniffi-bindgen --locked
@@ -84,7 +84,7 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
       - name: Build Rust bridge and generate Kotlin bindings
-        if: steps.detect.outputs.bridge == 'true'
+        if: steps.detect.outputs.native_ready == 'true'
         run: scripts/build_android_engine.sh
       - name: Upload native bridge and generated bindings
         if: steps.detect.outputs.native_ready == 'true'
