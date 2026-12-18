@@ -709,43 +709,81 @@ impl Session {
 
     pub fn validate_request(&self, request_json: String) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let request:Value=match serde_json::from_str(&request_json){Ok(value)=>value,Err(error)=>return json!({"ok":false,"issues":[{"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.","fix":null,"technical":error.to_string()}]})};
-            let mut issues=Vec::new();
-            let method=request.get("method_id").and_then(Value::as_str).unwrap_or_default();
+            let request: Value = match serde_json::from_str(&request_json) {
+                Ok(value) => value,
+                Err(error) => return json!({"ok":false,"issues":[{
+                    "severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST",
+                    "message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.",
+                    "fix":null,"technical":error.to_string()
+                }]}),
+            };
+            let mut issues = Vec::new();
+            let method = request.get("method_id").and_then(Value::as_str).unwrap_or_default();
             if request.get("contract").and_then(Value::as_str) != Some("1.0") {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Versi kontrak harus 1.0.","message_en":"Contract version must be 1.0.","fix":null}));
             }
-            let profile=request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
-            if !["neutral","spss","stata","eviews","smartpls"].contains(&profile) {
-                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas tidak dikenal.","message_en":"Unknown compatibility profile.","fix":null}));
+            let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
+            let profile_allowed = if method == "general.descriptives.summary" {
+                ["neutral","spss","stata","eviews","smartpls"].contains(&profile)
+            } else {
+                ["neutral","spss","stata","eviews"].contains(&profile)
+            };
+            if !profile_allowed {
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas tidak didukung metode ini.","message_en":"The compatibility profile is not supported by this method.","fix":null}));
+            }
+            if request.get("seed").and_then(Value::as_u64).is_none() {
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Seed deterministik bertipe u64 wajib diisi.","message_en":"A deterministic u64 seed is required.","fix":null}));
+            }
+            if !request.get("options").is_some_and(Value::is_object) {
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Options harus berupa objek JSON.","message_en":"Options must be a JSON object.","fix":null}));
             }
             if !METHOD_IDS.contains(&method) {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_UNKNOWN_METHOD","message_id":"ID metode tidak dikenal.","message_en":"Unknown method identifier.","fix":null}));
-            } else if method!="general.descriptives.summary" && method!="general.reg.ols" {
+            } else if method != "general.descriptives.summary" && method != "general.reg.ols" {
                 issues.push(json!({"severity":"warning","slot":null,"column":null,"code":"E_METHOD_NOT_IMPLEMENTED","message_id":"Metode tercatat tetapi belum diimplementasikan.","message_en":"The method is registered but not implemented yet.","fix":null}));
             }
-            let dataset_id=request.get("dataset_id").and_then(Value::as_str).unwrap_or_default();
-            let datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
-            let dataset=datasets.get(dataset_id);
+            let dataset_id = request.get("dataset_id").and_then(Value::as_str).unwrap_or_default();
+            let datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+            let dataset = datasets.get(dataset_id);
             if dataset.is_none() {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_DATASET_NOT_FOUND","message_id":"Dataset tidak ditemukan pada sesi ini.","message_en":"Dataset was not found in this session.","fix":null}));
             }
-            if let Some(dataset)=dataset {
-                let roles=request.get("roles");
-                let selected=if method=="general.descriptives.summary" {
-                    parse_column_list(roles.and_then(|v|v.get("variables")).or_else(||roles.and_then(|v|v.get("variable"))))
-                } else if method=="general.reg.ols" {
-                    let mut values=parse_column_list(roles.and_then(|v|v.get("independent")));
-                    values.extend(parse_column_list(roles.and_then(|v|v.get("dependent"))));
-                    values
-                } else {Vec::new()};
-                for name in selected {
-                    if dataset.column_index(&name).is_none() {
+            if let Some(dataset) = dataset {
+                let roles = request.get("roles");
+                let mut selected = Vec::new();
+                if method == "general.descriptives.summary" {
+                    selected = parse_column_list(roles.and_then(|value| value.get("variables")).or_else(|| roles.and_then(|value| value.get("variable"))));
+                    if selected.len() != 1 {
+                        issues.push(json!({"severity":"error","slot":"variables","column":null,"code":"E_INVALID_REQUEST","message_id":"Pilih tepat satu variabel.","message_en":"Select exactly one variable.","fix":null}));
+                    }
+                } else if method == "general.reg.ols" {
+                    let dependent = parse_column_list(roles.and_then(|value| value.get("dependent")));
+                    let independent = parse_column_list(roles.and_then(|value| value.get("independent")));
+                    if dependent.len() != 1 || independent.is_empty() {
+                        issues.push(json!({"severity":"error","slot":"dependent/independent","column":null,"code":"E_INVALID_REQUEST","message_id":"OLS memerlukan satu variabel dependen dan minimal satu variabel independen.","message_en":"OLS requires one dependent and at least one independent variable.","fix":null}));
+                    }
+                    selected.extend(dependent);
+                    selected.extend(independent.iter().cloned());
+                }
+                for name in &selected {
+                    if let Some(index) = dataset.column_index(name) {
+                        let column = &dataset.columns[index];
+                        if method == "general.reg.ols" && name != &parse_column_list(roles.and_then(|value| value.get("dependent"))).first().cloned().unwrap_or_default() {
+                            let finite: Vec<f64> = column.values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
+                            if finite.len() > 1 && finite.iter().all(|value| *value == finite[0]) {
+                                issues.push(json!({
+                                    "severity":"error","slot":"independent","column":name,"code":"E_ZERO_VARIANCE",
+                                    "message_id":"Prediktor memiliki varians nol.","message_en":"The predictor has zero variance.",
+                                    "fix":{"action_id":"drop_zero_variance_column","label_id":"Hapus prediktor konstan","label_en":"Drop constant predictor","payload":{"column":name}}
+                                }));
+                            }
+                        }
+                    } else {
                         issues.push(json!({"severity":"error","slot":null,"column":name,"code":"E_TYPE_MISMATCH","message_id":"Kolom tidak ditemukan.","message_en":"Column does not exist.","fix":null}));
                     }
                 }
             }
-            let ok=!issues.iter().any(|issue|issue.get("severity").and_then(Value::as_str)==Some("error"));
+            let ok = !issues.iter().any(|issue| issue.get("severity").and_then(Value::as_str) == Some("error"));
             json!({"ok":ok,"issues":issues})
         })
     }
@@ -756,6 +794,20 @@ impl Session {
                 Ok(value)=>value,
                 Err(error)=>return Job::failed(error_value("E_INVALID_REQUEST","JSON permintaan tidak valid.","Request JSON is invalid.",json!({"technical":error.to_string()}))),
             };
+            let validation_json = match self.validate_request(request_json.clone()) {
+                Ok(value) => value,
+                Err(error) => return Job::failed(error_value("E_INVALID_REQUEST","Validasi request gagal.","Request validation failed.",json!({"technical":error.to_string()}))),
+            };
+            let validation: Value = serde_json::from_str(&validation_json).unwrap_or_else(|_| json!({"ok":false,"issues":[]}));
+            if validation.get("ok").and_then(Value::as_bool) != Some(true) {
+                let first = validation.get("issues").and_then(Value::as_array).and_then(|items| items.iter().find(|item| item.get("severity").and_then(Value::as_str) == Some("error"))).cloned().unwrap_or(json!({}));
+                return Job::failed(error_value(
+                    first.get("code").and_then(Value::as_str).unwrap_or("E_INVALID_REQUEST"),
+                    first.get("message_id").and_then(Value::as_str).unwrap_or("Request tidak valid."),
+                    first.get("message_en").and_then(Value::as_str).unwrap_or("Request is invalid."),
+                    json!({"issues":validation.get("issues")})
+                ));
+            }
             let dataset_id=request.get("dataset_id").and_then(Value::as_str).unwrap_or_default();
             let dataset=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner()).get(dataset_id).cloned();
             let Some(dataset)=dataset else {
