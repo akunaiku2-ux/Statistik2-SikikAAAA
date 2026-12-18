@@ -115,16 +115,22 @@ jobs:
       - name: Report no runtime source changes
         if: steps.changes.outputs.runtime != 'true'
         run: |
+          cat > /tmp/oracle-harness-report.json <<'JSON'
+          {"status":"not_run","numeric_comparison_performed":false,"reason":"No rust-core/ or qa/ source changed; R fixtures and schema validation ran.","cases":[]}
+          JSON
           {
             echo "### Runtime oracle harness"
-            echo "SKIPPED: this change set contains no rust-core/ or qa/ changes; R fixtures and schema validation ran."
+            echo "NOT RUN: this change set contains no rust-core/ or qa/ source changes."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Report deferred runtime harness
         if: steps.changes.outputs.runtime == 'true' && steps.harness.outputs.ready != 'true'
         run: |
+          cat > /tmp/oracle-harness-report.json <<'JSON'
+          {"status":"deferred","numeric_comparison_performed":false,"reason":"CORE lockfile resolution is blocked by the yanked baseline dependency; see Issue #14.","cases":[]}
+          JSON
           {
             echo "### Runtime oracle harness"
-            echo "SKIPPED: no reproducible Rust lockfile could be resolved. No Rust-vs-R numeric comparison was performed; see Issue #14."
+            echo "DEFERRED: no reproducible Rust lockfile could be resolved. No Rust-vs-R numeric comparison was performed; see Issue #14."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Classify fixtures against live catalog (numeric comparison pending)
         if: steps.harness.outputs.ready == 'true'
