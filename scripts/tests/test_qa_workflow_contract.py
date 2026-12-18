@@ -15,6 +15,8 @@ class QaWorkflowContractTests(unittest.TestCase):
     def test_rust_workflow_preserves_lockfile_handoff_and_manual_dispatch(self):
         self.assertIn("workflow_dispatch:", self.rust)
         self.assertIn("Resolve workspace lockfile for reproducible bridge handoff", self.rust)
+        self.assertIn("find qa -type f -name", self.rust)
+        self.assertNotIn("cargo fmt --manifest-path qa/Cargo.toml --all", self.rust)
         self.assertIn("Upload resolved Cargo.lock for native bridge handoff", self.rust)
         self.assertIn("retention-days: 7", self.rust)
         self.assertIn("cargo deny --manifest-path rust-core/Cargo.toml check", self.rust)
