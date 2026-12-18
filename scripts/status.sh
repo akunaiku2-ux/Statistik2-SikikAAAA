@@ -52,7 +52,15 @@ generated=$(date -u +"%Y-%m-%d %H:%M UTC")
     echo "- Planned: $planned"
     echo "- Sumber: $catalog"
   else
-    echo "Katalog metode belum tersedia sebagai JSON yang dapat dihitung; jumlah implemented/planned tidak ditebak."
+    echo "Katalog runtime CORE belum tersedia sebagai JSON dengan status implemented/planned; jumlah runtime tidak ditebak."
+  fi
+  registry="$ROOT/contracts/v1/method-registry.json"
+  if [[ -f "$registry" ]] && command -v jq >/dev/null 2>&1 && jq -e '.methods | type == "array"' "$registry" >/dev/null 2>&1; then
+    registry_count=$(jq '.methods | length' "$registry")
+    echo "- Frozen Charter A.8 registry IDs: $registry_count"
+    echo "- Catatan: jumlah registry bukan jumlah metode implemented; status runtime tetap menunggu katalog CORE hidup."
+  else
+    echo "- Frozen Charter A.8 registry: belum tersedia."
   fi
   echo
   echo "## Issue terbuka"
