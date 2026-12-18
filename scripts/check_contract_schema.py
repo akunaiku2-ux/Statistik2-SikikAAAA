@@ -27,9 +27,9 @@ def main() -> int:
         "options": {},
         "seed": 42,
     }
-    validator.validate(valid_request, schema=schema["$defs"]["request"])
+    Draft202012Validator(schema["$defs"]["request"]).validate(valid_request)
     invalid_request = {**valid_request, "profile": "unknown"}
-    if not list(validator.iter_errors(invalid_request, schema=schema["$defs"]["request"])):
+    if not list(Draft202012Validator(schema["$defs"]["request"]).iter_errors(invalid_request)):
         raise AssertionError("invalid profile unexpectedly passed request schema")
 
     valid_error = {
@@ -40,10 +40,10 @@ def main() -> int:
         "details": {},
         "technical": "",
     }
-    validator.validate(valid_error, schema=schema["$defs"]["error"])
+    Draft202012Validator(schema["$defs"]["error"]).validate(valid_error)
 
     valid_poll = {"state": "running", "progress": 25, "stage": "estimating"}
-    validator.validate(valid_poll, schema=schema["$defs"]["jobPoll"])
+    Draft202012Validator(schema["$defs"]["jobPoll"]).validate(valid_poll)
 
     print(f"JSON Schema valid: {SCHEMA_PATH.relative_to(ROOT)}")
     print("Contract smoke checks: request valid/invalid, error, job poll")
