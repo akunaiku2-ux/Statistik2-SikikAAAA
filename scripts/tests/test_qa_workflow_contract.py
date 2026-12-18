@@ -1,0 +1,39 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class QaWorkflowContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rust = (ROOT / ".github/workflows/ci-rust.yml").read_text(encoding="utf-8")
+        cls.oracle = (ROOT / ".github/workflows/ci-oracle.yml").read_text(encoding="utf-8")
+        cls.contract = (ROOT / ".github/workflows/ci-contract.yml").read_text(encoding="utf-8")
+
+    def test_rust_workflow_preserves_lockfile_handoff_and_manual_dispatch(self):
+        self.assertIn("workflow_dispatch:", self.rust)
+        self.assertIn("Resolve workspace lockfile for reproducible bridge handoff", self.rust)
+        self.assertIn("Upload resolved Cargo.lock for native bridge handoff", self.rust)
+        self.assertIn("retention-days: 7", self.rust)
+        self.assertIn("cargo deny --manifest-path rust-core/Cargo.toml check", self.rust)
+
+    def test_oracle_workflow_runs_r_and_uploads_per_case_report(self):
+        self.assertIn("Rscript tools/oracle_r/generate_fixtures.R", self.oracle)
+        self.assertIn("Classify fixtures against live catalog", self.oracle)
+        self.assertIn("Upload oracle harness report", self.oracle)
+        self.assertIn("Upload oracle fixtures", self.oracle)
+        self.assertIn("retention-days: 7", self.oracle)
+        self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
+
+    def test_contract_workflow_reacts_to_core_and_qa_changes(self):
+        self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
+        self.assertIn("python scripts/check_contract_schema.py", self.contract)
+        self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
+        self.assertIn("hashFiles('rust-core/Cargo.lock')", self.contract)
+        self.assertIn("No live FFI output was tested", self.contract)
+
+
+if __name__ == "__main__":
+    unittest.main()
