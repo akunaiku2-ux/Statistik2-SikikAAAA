@@ -3,7 +3,7 @@
 ## BPLATFORM-0001: GPL repository/workspace policy conflict
 - Evidence: root LICENSE and Rust workspace metadata identify GPL-3.0; Charter A.9 permits only the specified permissive licenses for APK-linked dependencies.
 - Impact: cargo-deny and release policy remain fail-closed; no APK may include GPL/AGPL/LGPL components.
-- Tracking: Issue #2.
+- Tracking: Issue #2; review analysis in `docs/adr/PLATFORM-0005-gpl-license-review.md` (owner election pending).
 - Action: keep the APK dependency allowlist strict. Do not change the repository license or add a broad GPL exception without an explicit owner/legal decision.
 - Status: OPEN.
 
