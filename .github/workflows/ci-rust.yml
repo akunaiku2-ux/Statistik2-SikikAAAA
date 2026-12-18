@@ -87,17 +87,17 @@ jobs:
         if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.deny == 'true'
         run: |
           if [ ! -f rust-core/Cargo.lock ]; then
-            cargo generate-lockfile --manifest-path rust-core/Cargo.toml
+            scripts/run_annotated.sh "cargo generate-lockfile (rust-core)" -- cargo generate-lockfile --manifest-path rust-core/Cargo.toml
           fi
       - name: Check formatting (rust-core)
         if: steps.changes.outputs.rust == 'true'
-        run: cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
+        run: scripts/run_annotated.sh "cargo fmt (rust-core)" -- cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
       - name: Clippy (rust-core)
         if: steps.changes.outputs.rust == 'true'
-        run: cargo clippy --manifest-path rust-core/Cargo.toml --workspace --all-targets -- -D warnings
+        run: scripts/run_annotated.sh "cargo clippy (rust-core)" -- cargo clippy --manifest-path rust-core/Cargo.toml --workspace --all-targets -- -D warnings
       - name: Unit tests (rust-core)
         if: steps.changes.outputs.rust == 'true'
-        run: cargo test --manifest-path rust-core/Cargo.toml --workspace
+        run: scripts/run_annotated.sh "cargo test (rust-core)" -- cargo test --manifest-path rust-core/Cargo.toml --workspace
       - name: Cache Cargo (qa)
         if: steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -106,24 +106,24 @@ jobs:
             qa -> qa/target
       - name: Check formatting (qa)
         if: steps.changes.outputs.qa == 'true'
-        run: cargo fmt --manifest-path qa/Cargo.toml --all -- --check
+        run: scripts/run_annotated.sh "cargo fmt (qa)" -- cargo fmt --manifest-path qa/Cargo.toml --all -- --check
       - name: Clippy (qa)
         if: steps.changes.outputs.qa == 'true'
-        run: cargo clippy --manifest-path qa/Cargo.toml --workspace --all-targets -- -D warnings
+        run: scripts/run_annotated.sh "cargo clippy (qa)" -- cargo clippy --manifest-path qa/Cargo.toml --workspace --all-targets -- -D warnings
       - name: Unit tests (qa)
         if: steps.changes.outputs.qa == 'true'
-        run: cargo test --manifest-path qa/Cargo.toml --workspace
+        run: scripts/run_annotated.sh "cargo test (qa)" -- cargo test --manifest-path qa/Cargo.toml --workspace
       - name: Install cargo-deny
         if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
         run: cargo install cargo-deny --version 0.22.3 --locked
       - name: Check dependency licenses and advisories (rust-core)
         if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.deny == 'true'
-        run: cargo deny --manifest-path rust-core/Cargo.toml check
+        run: scripts/run_annotated.sh "cargo deny (rust-core)" -- cargo deny --manifest-path rust-core/Cargo.toml check
       - name: Check dependency licenses and advisories (qa)
         if: steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
         run: |
-          cargo generate-lockfile --manifest-path qa/Cargo.toml
-          cargo deny --manifest-path qa/Cargo.toml check
+          scripts/run_annotated.sh "cargo generate-lockfile (qa)" -- cargo generate-lockfile --manifest-path qa/Cargo.toml
+          scripts/run_annotated.sh "cargo deny (qa)" -- cargo deny --manifest-path qa/Cargo.toml check
       - name: No Rust workspace paths changed
         if: steps.changes.outputs.rust != 'true' && steps.changes.outputs.qa != 'true' && steps.changes.outputs.deny != 'true'
         run: echo "No rust-core/, qa/, or deny.toml changes in this range; nothing to check."
