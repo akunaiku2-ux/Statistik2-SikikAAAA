@@ -5,7 +5,7 @@ Workspace Cargo ini terpisah dari `rust-core/` dan hanya digunakan pada CI/dev. 
 | Crate | Fungsi | Batas bukti saat ini |
 |---|---|---|
 | `oracle-harness` | Memuat fixture R, mencocokkan `method_id` dan status dengan katalog mesin hidup, lalu menulis laporan JSON per kasus. | Readiness/classification harness. Status `pending_engine_interface` berarti belum ada perbandingan angka Rust-vs-R. |
-| `contract-tests` | Memeriksa `engine_info`, `list_methods`, konsistensi katalog, format/keunikan ID, teks panic, dan ID sesi berbeda. Mode `--emit-dir` mengeluarkan JSON FFI untuk validasi skema Python. | Menguji hanya permukaan FFI yang benar-benar tersedia; Job/poll/cancel/determinisme dan validasi request menunggu runtime lengkap di `main`. |
+| `contract-tests` | Memeriksa `engine_info`, `list_methods`, konsistensi katalog, format/keunikan ID, teks panic, dan ID sesi berbeda. Mode `--emit-dir` mengeluarkan JSON FFI untuk validasi skema Python. Tes juga memastikan seluruh 121 ID beku dari `contracts/v1/method-registry.json` (turunan Charter A.8) hadir di katalog hidup. | Menguji hanya permukaan FFI yang benar-benar tersedia; Job/poll/cancel/determinisme dan validasi request menunggu runtime lengkap di `main`. |
 
 ## Menjalankan
 
