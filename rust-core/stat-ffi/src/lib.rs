@@ -5,7 +5,7 @@
 
 use serde_json::{Value, json};
 use stat_data::{Dataset, NumericColumn};
-use stat_engine::{descriptive_summary, ordinary_least_squares};
+use stat_engine::{EngineError, descriptive_summary, ordinary_least_squares};
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -538,10 +538,27 @@ fn execute_request(
                 ));
             }
             let summary = descriptive_summary(&dataset.columns[index]).map_err(|error| {
+                let (code, message_id, message_en) = match &error {
+                    EngineError::NoValidObservations => (
+                        "E_NOT_ENOUGH_OBS",
+                        "Tidak ada observasi numerik yang valid.",
+                        "No valid numeric observations are available.",
+                    ),
+                    EngineError::NumericOverflow => (
+                        "E_INTERNAL",
+                        "Hasil statistik melampaui rentang numerik yang dapat direpresentasikan.",
+                        "The descriptive statistics exceed the representable numeric range.",
+                    ),
+                    EngineError::LinearAlgebra(_) => (
+                        "E_INTERNAL",
+                        "Perhitungan statistik gagal secara numerik.",
+                        "The descriptive calculation failed numerically.",
+                    ),
+                };
                 error_value(
-                    "E_NOT_ENOUGH_OBS",
-                    "Tidak ada observasi numerik yang valid.",
-                    "No valid numeric observations are available.",
+                    code,
+                    message_id,
+                    message_en,
                     json!({"technical":error.to_string()}),
                 )
             })?;
@@ -913,7 +930,7 @@ impl Session {
             let missing = column.values.len() - values.len();
             let mut unique = values.clone();
             unique.sort_by(f64::total_cmp);
-            unique.dedup_by(|left, right| left.total_cmp(right).is_eq());
+            unique.dedup_by(|left, right| *left == *right);
             let stats = descriptive_summary(column).ok();
             let mut bins = vec![0_u64; 16];
             if let (Some(min), Some(max)) = (
@@ -921,8 +938,15 @@ impl Session {
                 values.iter().copied().reduce(f64::max),
             ) {
                 if max > min {
+                    let span = max - min;
+                    let scale = max.abs().max(min.abs());
                     for value in &values {
-                        let bin = ((((value - min) / (max - min)) * 16.0).floor() as usize).min(15);
+                        let ratio = if span.is_finite() {
+                            (*value - min) / span
+                        } else {
+                            (*value / scale - min / scale) / (max / scale - min / scale)
+                        };
+                        let bin = ((ratio.clamp(0.0, 1.0) * 16.0).floor() as usize).min(15);
                         bins[bin] += 1;
                     }
                 } else if !values.is_empty() {
@@ -1504,6 +1528,34 @@ mod tests {
     }
 
     #[test]
+    fn column_profile_handles_signed_zero_and_extreme_finite_ranges() {
+        let session = new_session();
+        session
+            .dataset_create_json(
+                r#"{"id":"extreme","name":"extreme","columns":[{"name":"zero","values":[-0.0,0.0]},{"name":"wide","values":[-1e308,1e308]}]}"#.into(),
+            )
+            .expect("dataset create");
+        let zero: Value = serde_json::from_str(
+            &session.dataset_column_profile("extreme".into(), 0).expect("zero profile"),
+        )
+        .expect("zero profile JSON");
+        assert_eq!(zero["n_unique"], 1);
+        let wide: Value = serde_json::from_str(
+            &session.dataset_column_profile("extreme".into(), 1).expect("wide profile"),
+        )
+        .expect("wide profile JSON");
+        let bins = wide["sparkline_bins"].as_array().expect("sparkline bins");
+        assert_eq!(
+            bins.iter()
+                .map(|value| value.as_u64().expect("bin count"))
+                .sum::<u64>(),
+            2
+        );
+        assert_eq!(bins.first().and_then(Value::as_u64), Some(1));
+        assert_eq!(bins.last().and_then(Value::as_u64), Some(1));
+    }
+
+    #[test]
     fn session_can_create_and_page_an_in_memory_dataset() {
         let session = new_session();
         let created:Value=serde_json::from_str(&session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,null]},{"name":"y","values":[2,4,6]}]}"#.into()).expect("dataset create")).expect("JSON");
@@ -1544,6 +1596,28 @@ mod tests {
             serde_json::from_str(&session.dataset_redo("d1".into()).expect("redo")).expect("JSON");
         assert_eq!(redone["revision"], 3);
         assert_eq!(redone["columns"][0]["name"], "z");
+    }
+
+    #[test]
+    fn descriptive_job_reports_unrepresentable_numeric_result() {
+        let session = new_session();
+        session
+            .dataset_create_json(
+                r#"{"id":"overflow","name":"overflow","columns":[{"name":"x","values":[-1.7e308,-1.7e308,1.7e308,1.7e308]}]}"#.into(),
+            )
+            .expect("dataset create");
+        let request = r#"{"contract":"1.0","method_id":"general.descriptives.summary","dataset_id":"overflow","profile":"neutral","roles":{"variables":["x"]},"options":{},"seed":1}"#;
+        let job = session.run_method(request.into());
+        let mut state: Value = serde_json::from_str(&job.poll()).expect("JSON");
+        for _ in 0..100 {
+            if state["state"] == "failed" {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            state = serde_json::from_str(&job.poll()).expect("JSON");
+        }
+        assert_eq!(state["state"], "failed");
+        assert_eq!(state["error"]["code"], "E_INTERNAL");
     }
 
     #[test]
