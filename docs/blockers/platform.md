@@ -15,7 +15,7 @@
 - Status: OPEN.
 
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
-- Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
+- Evidence: PR #43 merged `qa/oracle-harness`, `qa/contract-tests`, 121-ID method registry, and conditional CI. CI Oracle run #50237471158 generated/validated fixtures and uploaded a 259-byte `deferred` harness report; CI Contract #50237471194 validated schemas but deferred live FFI tests after lockfile resolution hit the known yanked dependency.
 - Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
 - Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
@@ -54,4 +54,12 @@
 - Impact: `docs/STATUS.md` can be generated on the report branch but cannot be automatically proposed when no status PR is already open.
 - Tracking: `docs/ci/README.md` (operational note).
 - Action: keep the fallback and do not claim fully automatic status PR creation.
+- Status: OPEN.
+
+
+## BPLATFORM-0009: QA runtime has not yet been compiled or executed against main CORE
+- Evidence: PR #43 merged the QA workspace and CI gates. CI Oracle #50237471158 uploaded a deferred report; CI Contract #50237471194 passed schema validation but deferred runtime FFI tests because lockfile resolution encountered the known yanked baseline dependency. CI Rust #50237471169 passed QA rustfmt but deferred QA Clippy/tests.
+- Impact: no Rust-vs-R numeric comparison, live FFI contract test, Job behavior, or runtime fixture/catalog classification is proven on main.
+- Tracking: Issue #14 (CORE lockfile/dependency resolution), CORE PR #6.
+- Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
 - Status: OPEN.
