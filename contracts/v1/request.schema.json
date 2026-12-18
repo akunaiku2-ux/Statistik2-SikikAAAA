@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statforge.id/contracts/v1/request.schema.json",
+  "title": "Request",
+  "type": "object",
+  "required": [
+    "contract",
+    "method_id",
+    "dataset_id",
+    "profile",
+    "roles",
+    "options",
+    "seed"
+  ],
+  "properties": {
+    "contract": {
+      "const": "1.0"
+    },
+    "method_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)+$"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "enum": [
+        "neutral",
+        "spss",
+        "stata",
+        "eviews",
+        "smartpls"
+      ]
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "options": {
+      "type": "object"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709552000
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "constructs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "mode",
+              "indicators"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "mode": {
+                "enum": [
+                  "reflective",
+                  "formative",
+                  "composite"
+                ]
+              },
+              "indicators": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "higher_order": {
+                "type": "object",
+                "required": [
+                  "lower",
+                  "approach"
+                ],
+                "properties": {
+                  "lower": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "approach": {
+                    "enum": [
+                      "repeated_indicators",
+                      "two_stage"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "moderations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "moderator",
+              "path_from",
+              "path_to",
+              "approach"
+            ],
+            "properties": {
+              "moderator": {
+                "type": "string"
+              },
+              "path_from": {
+                "type": "string"
+              },
+              "path_to": {
+                "type": "string"
+              },
+              "approach": {
+                "enum": [
+                  "two_stage",
+                  "product"
+                ]
+              }
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
