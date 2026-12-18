@@ -101,6 +101,16 @@ jobs:
             echo "::error::Release blocked: Issue #40 (CORE non-statistical production stubs) is still open."
             exit 1
           fi
+      - name: Block release while APP Gradle configuration blocker remains open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 68 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #68 (AGP 9 built-in Kotlin plugin configuration) is still open."
+            exit 1
+          fi
       - name: Install stable Rust for release dependency audit
         if: steps.detect.outputs.available == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31

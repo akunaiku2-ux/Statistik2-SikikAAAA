@@ -150,3 +150,10 @@
 - APP PR #53 now supplies an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and passed JDK setup, then failed at `Set up Android SDK`; the log identifies the exact cause: old `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current Google SDK repository returned `Failed to find package 'tools'`.
 - PLATFORM upgraded `actions/setup-java` to pinned v6.3.0 (Node 24) and `android-actions/setup-android` to pinned v4.0.4, explicitly requesting `platform-tools platforms;android-36`. CI and release workflows share the fix; Python regression tests assert these versions/packages. Validation is pending in this PR; no Gradle tests/license report/assemble result is claimed yet.
 - Follow-up diagnostics print SDK/Java locations and `sdkmanager --version` with `always()` in both Android and release workflows. The diagnostics are non-masking and do not alter the compile-SDK package or claim a successful Android build.
+
+
+## Android Gradle configuration failure evidence (2026-12-18)
+
+- After PR #59 fixed the SDK action, APP PR #53 run #50240889009 passed JDK, Android SDK, SDK diagnostics, Gradle setup, and wrapper verification. The next step failed while configuring app/build.gradle.kts because org.jetbrains.kotlin.android v2.5.0 is obsolete under AGP 9.0 built-in Kotlin. Exact reproduction is tracked in APP Issue #68.
+- Issue #54 (SDK action failure) was closed after this run proved SDK setup succeeds. Issue #22 remains open because the Gradle license report task did not complete; JVM tests, lint, and assembleDebug were skipped.
+- PLATFORM release gate now blocks Issue #68 as well as #2/#14/#22/#40. APP source was not modified by PLATFORM.
