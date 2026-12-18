@@ -39,6 +39,11 @@ jobs:
         with:
           workspaces: |
             rust-core -> rust-core/target
+      - name: Resolve workspace lockfile for reproducible bridge handoff
+        run: |
+          if [ ! -f rust-core/Cargo.lock ]; then
+            cargo generate-lockfile --manifest-path rust-core/Cargo.toml
+          fi
       - name: Check formatting
         run: cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
       - name: Clippy
