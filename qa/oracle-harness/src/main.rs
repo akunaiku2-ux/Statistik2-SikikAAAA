@@ -102,7 +102,9 @@ fn main() -> ExitCode {
     } else if report.count(oracle_harness::CaseStatus::PendingEngineInterface) > 0
         || report.count(oracle_harness::CaseStatus::NotImplemented) > 0
     {
-        println!("RESULT: INCOMPLETE — fixture/catalog readiness only; no numeric Rust-vs-R comparison was executed");
+        println!(
+            "RESULT: INCOMPLETE — fixture/catalog readiness only; no numeric Rust-vs-R comparison was executed"
+        );
         ExitCode::SUCCESS
     } else {
         println!("RESULT: PASS — all available numeric comparisons completed within tolerance");
