@@ -1,6 +1,6 @@
 # CORE-0004 — C1 session, dataset, and Job runtime
 
-- Status: implementation-in-progress; source is not compiled or tested.
+- Status: implementation-in-progress; GitHub CI compiled and tested the Rust workspace, but the dependency-license gate and Android acceptance remain blocked.
 - Branch: `agent-core/c1-runtime`.
 - Base commit: `559528842906fa89c21c3093cb91eb47e4c2d788` (`main` at branch creation).
 - Date: 2026-12-18.
@@ -19,6 +19,8 @@ This increment advances the C1 Walking Skeleton from isolated statistical routin
 6. **Method catalogue:** all 121 IDs parsed from A.8 are represented. Only descriptive summary and OLS are marked `implemented`; all other IDs remain `planned`.
 7. **In-memory fixture ingress:** `dataset_create_json` is an additive C1 convenience for deterministic tests and in-memory data creation. It does not replace any frozen A.7.1 method.
 8. **Samples:** the four fixed A.7.7 IDs have deterministic JSON resources embedded with `include_bytes!` and bilingual catalogue descriptions. These are smoke-test fixtures, not substitutes for the richer C2 benchmark/sample datasets.
+9. **Contract JSON alignment:** request role values are column-name arrays as specified by A.7.3; `Job.poll()` omits absent `result`/`error` fields rather than serializing `null`, matching the v1 schema.
+10. **Profile and role validation:** the two implemented methods advertise and accept only `neutral`; OLS rejects duplicate predictors and a predictor that duplicates the dependent variable.
 
 ## Implemented in this increment
 
@@ -26,11 +28,12 @@ This increment advances the C1 Walking Skeleton from isolated statistical routin
 - JSON dataset ingress, DatasetInfo, paged row windows, column profile, and basic rename/drop/edit operations.
 - Dataset undo/redo with monotone revision numbers.
 - Four fixed sample dataset IDs and deterministic numeric samples.
-- Request validation for contract version, profile, seed, options object, method ID, required roles, dataset existence, selected columns, and constant OLS predictors.
+- Request validation for contract version, profile, seed, options object, method ID, required array-valued roles, dataset existence, selected columns, constant OLS predictors, unsupported implemented-method profiles, and duplicate/overlapping OLS roles.
 - Background Job with queued/running/succeeded/failed/cancelled states, progress, persistent result, and cancellation.
 - Real execution path from `run_method` to descriptive summary and OLS, with listwise deletion for OLS missing rows.
 - UniFFI `BridgeError` carrying the exact `error_json` field.
 - All 121 A.8 method IDs are represented with truthful implementation statuses; rich per-method metadata, references, slots, and options remain incomplete.
+- Job snapshots omit absent optional payloads, and the request/Job shapes align with the PLATFORM v1 JSON schema for the implemented paths.
 
 ## Deliberately incomplete (later phases)
 
@@ -46,7 +49,7 @@ Unsupported operations return an explicit `E_METHOD_NOT_IMPLEMENTED`; they do no
 
 ## Verification and blocker
 
-No Cargo command has run on this branch. No tests are claimed to pass. GitHub Actions has no configured workflow directory at the time of inspection (the GitHub contents API returned 404 for `.github/workflows`); the branch API reports `main` unprotected and no required checks. Issue #3 asks PLATFORM to establish these gates. CORE must not create or edit `.github/**`.
+GitHub CI Rust run #20 on commit `db7e5f82362f522320ede5f805359e543b5b4051` completed `cargo fmt --check`, Clippy, and all 30 unit tests successfully (6 stat-data, 2 stat-engine, 15 stat-ffi, 7 stat-linalg, including NIST Norris and fixed-seed proptest). `cargo-deny` reported advisories/bans/sources OK but rejected the five workspace crates' inherited `GPL-3.0-only` license. The local path-dependency wildcard findings from run #18 were corrected to exact `=0.1.0` versions and are now clear. No UniFFI Kotlin bindings, Android arm64 build, or ELF 16 KB inspection have run. `main` remains unprotected. Issue #2 and Issue #3 remain open. CORE must not create or edit `.github/**`.
 
 UniFFI error derive semantics are aligned with the official proc-macro guide: https://mozilla.github.io/uniffi-rs/next/proc_macro/errors.html. This documentation is a design reference, not evidence that the selected pinned UniFFI version has compiled this crate.
 

@@ -1,6 +1,6 @@
 # CORE-0006 — Direct dependency registry and license review
 
-- Status: partial registry review; **not** a transitive license audit or Android build verification.
+- Status: partial registry and CI dependency-policy review; workspace license decision and Android build verification remain blocked.
 - Date: 2026-12-18.
 - Branch: `agent-core/c1-runtime`.
 - Scope: direct workspace dependencies declared in `rust-core/Cargo.toml`.
@@ -17,14 +17,17 @@
 
 ## Yanked Serde finding
 
-The initial exact pin `serde = 1.0.229` was unsafe for a fresh dependency resolution because the 1.0.229 release line was yanked. Downstream evidence records Cargo warnings for `serde`, `serde_core`, and `serde_derive` 1.0.229 and successful lockfile migration to 1.0.230. The workspace pin is therefore corrected to `=1.0.230`. This is a source-level manifest correction only; no `Cargo.lock` has been generated here.
+The initial workspace pin `serde = 1.0.229` was yanked and was corrected to `=1.0.230`. The yanked-version warnings still visible in CI run #20 occurred during installation of the separate `cargo-deny` tool (its own install lockfile), not in the application workspace graph. The workspace's `cargo-deny` advisory check completed `advisories ok`.
 
 ## Explicit limitations
 
-- No `cargo tree`, `cargo metadata`, `cargo deny`, `cargo license`, SBOM, or lockfile has been produced.
-- Transitive dependency license expressions and feature-unified graphs have not been checked.
+- GitHub CI Rust run #20 executed `cargo-deny` 0.22.3 against the resolved workspace graph. Results: `advisories ok`, `bans ok`, `sources ok`, `licenses FAILED`.
+- Run #18 initially rejected path-only workspace dependencies as wildcard bans. CORE added exact `version = "=0.1.0"` constraints to the internal path dependencies; run #20 confirms `bans ok`.
+- The remaining license failures identify the five local workspace crates as `GPL-3.0-only`, inherited from `workspace.package.license`; `deny.toml` intentionally does not allow GPL. This is the open PLATFORM decision in Issue #2, not a third-party transitive license finding.
+- No `Cargo.lock` is committed; CI creates an ephemeral resolution during `cargo test`. No SBOM or committed lockfile artifact has been produced.
+- Third-party license/advisory/source checks did not report rejected crates in run #20, but the overall license gate remains red because of the workspace's own GPL metadata.
 - No `aarch64-linux-android` compilation has run; no claim is made about NEON acceleration or Android linker compatibility.
-- This ADR is not evidence of a passing Cargo build or test.
+- The Rust workspace build, Clippy, and unit tests passed on GitHub Actions; this does not constitute C1 acceptance or Android verification.
 
 ## References
 
