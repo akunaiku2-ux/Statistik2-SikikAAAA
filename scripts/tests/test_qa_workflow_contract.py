@@ -40,7 +40,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("contracts/v1/method-registry.json", self.contract)
         self.assertIn("scripts/validate_engine_outputs.py", self.contract)
         self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
-        self.assertIn("if [[ -f rust-core/Cargo.lock ]]", self.contract)
+        self.assertIn("if [[ ! -f rust-core/Cargo.lock ]]", self.contract)
         self.assertIn("if: steps.runtime.outputs.ready == 'true'", self.contract)
         self.assertIn("No live FFI output was tested", self.contract)
 
