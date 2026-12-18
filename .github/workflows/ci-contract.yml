@@ -64,7 +64,7 @@ jobs:
           if [[ -n "$range" ]]; then
             while IFS= read -r file; do
               case "$file" in
-                rust-core/*|qa/*) changed=true ;;
+                rust-core/*|qa/*|contracts/v1/method-registry.json|scripts/validate_engine_outputs.py) changed=true ;;
               esac
             done < <(git diff --name-only "$range")
           fi
