@@ -30,6 +30,7 @@ agents:
     - "docs/STATUS.md"
     - "docs/ci/**"
     - "docs/release/**"
+    - "docs/agent-platform/**"
     - "docs/adr/PLATFORM-*"
     - "docs/progress/platform*.md"
     - "docs/blockers/platform.md"
