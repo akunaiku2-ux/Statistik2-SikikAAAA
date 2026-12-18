@@ -54,13 +54,39 @@ def audit_report(report: dict[str, Any]) -> int:
             errors.append(f"{prefix}.licenses must be a non-empty array of SPDX identifiers")
             continue
 
+        declared_licenses: list[str] = []
         for license_id in licenses:
             if not isinstance(license_id, str) or not license_id.strip():
                 errors.append(f"{prefix}.licenses contains a missing/invalid identifier")
-            elif license_id not in ALLOWED_SPDX:
+            else:
+                declared_licenses.append(license_id.strip())
+
+        # Multiple license entries in Maven metadata may represent alternatives.
+        # Never infer a choice: require the producer to state the exact license
+        # selected for this distribution. A single declared license remains
+        # backward-compatible with the original report contract.
+        selected_license = component.get("selected_license")
+        if selected_license is None:
+            if len(declared_licenses) == 1:
+                selected_license = declared_licenses[0]
+            elif len(declared_licenses) > 1:
                 errors.append(
-                    f"{prefix} ({':'.join(coordinates)}) uses non-allowlisted license "
-                    f"{license_id!r}; allowed: {', '.join(sorted(ALLOWED_SPDX))}"
+                    f"{prefix}.selected_license is required when multiple license alternatives are declared"
+                )
+        elif not isinstance(selected_license, str) or not selected_license.strip():
+            errors.append(f"{prefix}.selected_license must be a non-empty SPDX identifier")
+        else:
+            selected_license = selected_license.strip()
+
+        if isinstance(selected_license, str) and selected_license:
+            if selected_license not in declared_licenses:
+                errors.append(
+                    f"{prefix}.selected_license {selected_license!r} is not present in .licenses"
+                )
+            elif selected_license not in ALLOWED_SPDX:
+                errors.append(
+                    f"{prefix} ({':'.join(coordinates)}) selects non-allowlisted license "
+                    f"{selected_license!r}; allowed: {', '.join(sorted(ALLOWED_SPDX))}"
                 )
 
     if errors:

@@ -46,3 +46,10 @@ The status monitor updates branch `agent-platform/status-report` and refreshes a
 - APP must expose `:app:generateThirdPartyLicenses` and emit both `app/build/outputs/THIRD_PARTY_LICENSES.json` and `THIRD_PARTY_LICENSES.md`.
 - PLATFORM validates every dependency's SPDX ID against the exact Charter A.9 allowlist using `scripts/check_gradle_licenses.py`; missing/unknown/non-allowlisted metadata fails closed.
 - The validator has stdlib unit tests run by CI Guard. Android CI and release workflows invoke the Gradle task and validator before producing APKs. Release remains blocked while Issue #22 is open.
+
+
+## Gradle dependency license selection
+
+The runtime dependency report must preserve all declared SPDX alternatives in `licenses`. When a component declares multiple alternatives, it must also include `selected_license` naming the exact license under which the dependency is distributed in the APK. The release validator requires that selection to be one of the declared alternatives and one of the exact Charter A.9 allowlist entries. A single-license component remains compatible without an explicit selection. Missing selections, unlisted selections, and selected copyleft licenses fail closed.
+
+This distinction matters for dual-licensed dependencies such as JNA: the report must explicitly select `Apache-2.0`; the mere presence of Apache-2.0 alongside LGPL in the alternatives is not sufficient.
