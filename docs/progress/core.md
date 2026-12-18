@@ -47,6 +47,7 @@
 - Tidak ada `cargo fmt --check`, `cargo clippy`, `cargo test`, UniFFI binding generation, Android arm64 build, atau ELF alignment inspection yang dijalankan. Tidak ada tes yang diklaim lulus.
 - GitHub contents endpoint untuk `.github/workflows` mengembalikan 404. Branch API melaporkan `main` tidak terlindungi dan tanpa required checks. Issue #3 masih menjadi eskalasi PLATFORM.
 - Uji NIST diperketat menjadi toleransi absolut 1e-10 untuk intercept, slope, R², serta residual standard deviation tersertifikasi. Perubahan ini masih berupa source; belum dieksekusi.
+- Audit registry menemukan pin `serde 1.0.229` telah yanked; diperbaiki ke `1.0.230`. ADR CORE-0006 mencatat fakta versi/lisensi direct dependency dan sisa audit transitif.
 - Sandbox tidak dipakai untuk memasang toolchain atau menjalankan build/test sesuai arahan pemilik.
 
 ## ADR dan catatan
