@@ -187,3 +187,11 @@
 - APP PR #53 head `1ff52ef` uses Gradle wrapper `9.9.4`. The official Gradle License Report v3.1.6 README documents `--no-parallel` for multi-project Gradle 9 setups to avoid unsafe configuration resolution. PLATFORM changed only the Android/release license-report invocation to `./gradlew --no-parallel :app:generateThirdPartyLicenses`; the SPDX allowlist and report validation are unchanged.
 - Added a workflow regression test and ADR `PLATFORM-0004` rationale. Local validation actually run: 37 Python tests passed, all workflow YAML parsed, all shell scripts passed `bash -n`, and `git diff --check` passed.
 - This is not an APP fix or build pass. APP must rebase/apply the workflow change and rerun `:app:generateThirdPartyLicenses`, the PLATFORM validator, tests, lint, and APK. Issues #22/#68 remain open; no license JSON/Markdown or APK pass is claimed.
+
+
+## Siklus kelanjutan master prompt — cek issue berlabel & ulasan lisensi (2026-12-18)
+
+- Pemeriksaan wajib awal siklus (master prompt: issue berlabel milik PLATFORM + `docs/requests/`): issue terbuka `for:platform` = #2 (ulasan lisensi GPL) dan #3 (toolchain CI); `docs/requests/from-core/` kosong (tidak ada permintaan file tertunda). Issue #3 sudah dijawab dengan matriks bukti pada siklus sebelumnya (R/Rust/gh tersedia; NDK terhalang BPLATFORM-0002/Issue #42).
+- Issue #2 dieksekusi sebagai ulasan penuh: `docs/adr/PLATFORM-0005-gpl-license-review.md` memisahkan sumbu A.9 (dependensi APK — tetap ketat, tanpa pelemahan) dari sumbu lisensi kode asli repo (kepemilikan A.4). Tidak ada perubahan `LICENSE`/`deny.toml`; opsi eleksi pemilik (relicense permisif direkomendasikan, scoping cargo-deny ke paket eksternal, atau status quo) dicatat sebagai langkah manusia. BPLATFORM-0001 tetap terbuka dengan tautan ADR.
+- Perbaikan kecil: duplikasi baris `Status` pada BPLATFORM-0010 dihapus.
+- Bukti lokal siklus ini: `python -m unittest discover -s scripts/tests` lulus; hanya `docs/**` yang berubah.
