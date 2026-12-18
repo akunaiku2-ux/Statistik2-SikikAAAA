@@ -53,3 +53,13 @@
 ## Issue-state correction
 - Issue #9 is closed; it is no longer an open blocker. Rust CI on the current CORE PR head has passed rustfmt, Clippy, and all 35 unit tests; the remaining cargo-deny failure is the tracked GPL license policy issue #2.
 - Issue #3 is partially fulfilled by active GitHub-hosted Rust, Android-conditional, and R-oracle workflows. Branch-protection state remains unverified because the integration cannot read the required repository settings endpoint (403); no protection is claimed.
+
+
+## P3 preparation — conditional Gradle bridge module (2026-12-18)
+
+- Branch `agent-platform/engine-bridge-prep` prepares `android-app/engine-bridge/build.gradle.kts`, `README.md`, and `consumer-rules.pro`, plus the updated `docs/ci/engine-bridge.md`.
+- The module consumes APP's version-catalog Android library plugin and shared SDK properties; it does not invent or override AGP/Kotlin versions.
+- `buildNativeEngine` is attached to `preBuild` but skips when `rust-core/` or `rust-core/Cargo.lock` is absent. If prerequisites appear, it delegates to the existing fail-closed script that checks cargo-ndk, UniFFI, artifact naming, and 16 KB ELF alignment.
+- JNA 5.19.1 is conditionally declared when `:engine-api` exists. The official UniFFI Kotlin Gradle guide requires JNA >=5.12.0; Maven Central lists 5.19.1 with LGPL-2.1-or-later OR Apache-2.0 metadata. APP's license report must explicitly choose Apache-2.0 (Issue #22); no APK build or license pass is claimed.
+- `NativeEngineGateway` is deliberately not fabricated: current CORE `stat-ffi` lacks Charter A.7.1 exports, and `:engine-api` is not yet present on `main`. Implementing against guessed symbols would violate Zero Stub and the frozen bridge contract.
+- Gradle build and Android tests remain unverified because the APP Gradle project is not yet on `main`.
