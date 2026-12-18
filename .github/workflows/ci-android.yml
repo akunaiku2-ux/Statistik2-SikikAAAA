@@ -7,6 +7,8 @@ on:
       - "android-app/**"
       - "rust-core/**"
       - "scripts/build_android_engine.sh"
+      - "scripts/check_gradle_licenses.py"
+      - "scripts/tests/**"
   push:
     branches: [main]
     paths:
@@ -77,6 +79,12 @@ jobs:
       - name: Build Rust bridge and generate Kotlin bindings
         if: steps.detect.outputs.bridge == 'true'
         run: scripts/build_android_engine.sh
+      - name: Generate and audit Gradle runtime license report
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: |
+          ./gradlew :app:generateThirdPartyLicenses
+          python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
       - name: Verify Gradle wrapper
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
@@ -138,6 +146,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: statforge-${{ steps.signing.outputs.mode }}-apk
-          path: android-app/app/build/outputs/apk/**/*.apk
+          path: |
+            android-app/app/build/outputs/apk/**/*.apk
+            android-app/app/build/outputs/THIRD_PARTY_LICENSES.json
+            android-app/app/build/outputs/THIRD_PARTY_LICENSES.md
           if-no-files-found: error
           retention-days: 7
