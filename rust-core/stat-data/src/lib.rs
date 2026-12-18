@@ -95,6 +95,9 @@ impl Dataset {
             if column.name.trim().is_empty() {
                 return Err(DatasetError::EmptyColumnName);
             }
+            if column.values.iter().flatten().any(|value| !value.is_finite()) {
+                return Err(DatasetError::NonFiniteValue);
+            }
             if !names.insert(column.name.as_str()) {
                 return Err(DatasetError::DuplicateColumnName(column.name.clone()));
             }
@@ -239,6 +242,12 @@ mod tests {
             vec![NumericColumn { name: "x".into(), values: vec![Some(1.0)] }],
         ).expect("valid");
         assert_eq!(dataset.drop_column(0), Err(DatasetError::LastColumn));
+    }
+
+    #[test]
+    fn rejects_non_finite_values_at_dataset_creation() {
+        let columns=vec![NumericColumn{name:"x".into(),values:vec![Some(f64::INFINITY)]}];
+        assert_eq!(Dataset::new("d3".into(),"invalid".into(),columns),Err(DatasetError::NonFiniteValue));
     }
 
     #[test]
