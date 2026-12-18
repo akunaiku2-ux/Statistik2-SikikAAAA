@@ -10,6 +10,7 @@ publish.workspace = true
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
+stat-data = { path = "../stat-data" }
 stat-engine = { path = "../stat-engine" }
 serde_json.workspace = true
 uniffi.workspace = true
