@@ -12,6 +12,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         cls.oracle = (ROOT / ".github/workflows/ci-oracle.yml").read_text(encoding="utf-8")
         cls.contract = (ROOT / ".github/workflows/ci-contract.yml").read_text(encoding="utf-8")
         cls.release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        cls.release_docs = (ROOT / "docs/release/README.md").read_text(encoding="utf-8")
 
     def test_rust_workflow_preserves_lockfile_handoff_and_manual_dispatch(self):
         self.assertIn("workflow_dispatch:", self.rust)
@@ -46,6 +47,17 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("- name: Require Android project for version-tag releases", self.release)
         self.assertIn("if: github.ref_type == 'tag' && steps.detect.outputs.available != 'true'", self.release)
         self.assertIn("refusing a green no-op release", self.release)
+
+    def test_release_signing_handoff_documents_secrets_without_credentials(self):
+        for name in [
+            "ANDROID_KEYSTORE_BASE64",
+            "ANDROID_KEYSTORE_PASSWORD",
+            "ANDROID_KEY_ALIAS",
+            "ANDROID_KEY_PASSWORD",
+        ]:
+            self.assertIn(name, self.release_docs)
+        self.assertIn("debug-signed fallback", self.release_docs)
+        self.assertIn("Do not commit", self.release_docs)
 
     def test_contract_workflow_reacts_to_core_and_qa_changes(self):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
