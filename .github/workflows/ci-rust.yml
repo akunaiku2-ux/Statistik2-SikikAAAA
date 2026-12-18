@@ -109,9 +109,11 @@ jobs:
         with:
           workspaces: |
             qa -> qa/target
-      - name: Check formatting (qa)
+      - name: Check formatting (qa only)
         if: steps.changes.outputs.qa == 'true'
-        run: cargo fmt --manifest-path qa/Cargo.toml --all -- --check
+        shell: bash
+        run: |
+          find qa -type f -name "*.rs" -print0 | xargs -0 rustfmt --edition 2024 --check
       - name: Generate QA workspace lockfile
         if: steps.changes.outputs.qa == 'true' && hashFiles('rust-core/Cargo.lock') != ''
         run: |
