@@ -411,15 +411,17 @@ impl Job {
     }
 
     pub fn cancel(&self) {
-        self.cancelled.store(true, Ordering::Release);
-        let mut state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
-        if state.state == "queued" || state.state == "running" {
-            state.state = "cancelled".into();
-            state.progress = 100;
-            state.stage = "cancelled".into();
-            state.result = None;
-            state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
-        }
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            self.cancelled.store(true, Ordering::Release);
+            let mut state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
+            if state.state == "queued" || state.state == "running" {
+                state.state = "cancelled".into();
+                state.progress = 100;
+                state.stage = "cancelled".into();
+                state.result = None;
+                state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+            }
+        }));
     }
 }
 
@@ -551,7 +553,7 @@ impl Session {
     }
 
     pub fn session_id(&self) -> String {
-        self.id.clone()
+        catch_unwind(AssertUnwindSafe(|| self.id.clone())).unwrap_or_else(|_| "session-error".into())
     }
 
     /// Additive C1 in-memory fixture ingress; file adapters remain in C2.
@@ -821,8 +823,13 @@ impl Session {
     }
 
     pub fn run_script(&self, language: String, source: String, dataset_id_or_empty: String) -> Arc<Job> {
-        let _=(language,source,dataset_id_or_empty);
-        Job::failed(error_value("E_METHOD_NOT_IMPLEMENTED","Interpreter skrip dijadwalkan pada fase C6.","The script interpreter is scheduled for phase C6.",json!({})))
+        match catch_unwind(AssertUnwindSafe(|| {
+            let _=(language,source,dataset_id_or_empty);
+            Job::failed(error_value("E_METHOD_NOT_IMPLEMENTED","Interpreter skrip dijadwalkan pada fase C6.","The script interpreter is scheduled for phase C6.",json!({})))
+        })) {
+            Ok(job) => job,
+            Err(_) => Job::failed(internal_error()),
+        }
     }
 
     pub fn model_import(&self, path: String, format: String) -> Result<String, BridgeError> {
