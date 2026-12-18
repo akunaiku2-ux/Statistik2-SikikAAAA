@@ -53,3 +53,10 @@ The status monitor updates branch `agent-platform/status-report` and refreshes a
 The runtime dependency report must preserve all declared SPDX alternatives in `licenses`. When a component declares multiple alternatives, it must also include `selected_license` naming the exact license under which the dependency is distributed in the APK. The release validator requires that selection to be one of the declared alternatives and one of the exact Charter A.9 allowlist entries. A single-license component remains compatible without an explicit selection. Missing selections, unlisted selections, and selected copyleft licenses fail closed.
 
 This distinction matters for dual-licensed dependencies such as JNA: the report must explicitly select `Apache-2.0`; the mere presence of Apache-2.0 alongside LGPL in the alternatives is not sufficient.
+
+
+## Android bridge CI without the APP wrapper
+
+The Android workflow detects three independent prerequisites: the APP Gradle wrapper/settings, the two bridge modules (\`:engine-bridge\` and \`:engine-api\`), and the committed CORE \`rust-core/Cargo.lock\`. When the bridge modules and lockfile exist, CI can build \`libstatforge.so\`, generate UniFFI Kotlin bindings, verify 16 KB ELF alignment, and upload the native/binding artifact even if APP has not yet committed its Gradle wrapper. Gradle/JVM tests remain conditional on the wrapper. Main-branch APK creation fails closed if the bridge modules or lockfile are missing.
+
+The Rust workflow also supports manual \`workflow_dispatch\` so an operator can run the same lockfile-generation/upload gate against a specific agent branch; the default PR/push path filters remain unchanged.
