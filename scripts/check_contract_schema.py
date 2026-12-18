@@ -52,7 +52,13 @@ def main() -> int:
     valid_poll = {"state": "running", "progress": 25, "stage": "estimating"}
     Draft202012Validator(schema["$defs"]["jobPoll"]).validate(valid_poll)
 
-    print(f"Validated {len(schema_paths)} JSON Schema document(s).")
+    fixture_schema = json.loads((SCHEMA_DIR / "oracle-fixture.schema.json").read_text(encoding="utf-8"))
+    fixture_paths = sorted((ROOT / "tools/oracle_r/fixtures").rglob("*.json")) if (ROOT / "tools/oracle_r/fixtures").exists() else []
+    fixture_validator = Draft202012Validator(fixture_schema)
+    for fixture_path in fixture_paths:
+        fixture_validator.validate(json.loads(fixture_path.read_text(encoding="utf-8")))
+        print(f"Fixture OK: {fixture_path.relative_to(ROOT)}")
+    print(f"Validated {len(schema_paths)} JSON Schema document(s) and {len(fixture_paths)} oracle fixture(s).")
     print("Contract smoke checks: request valid/invalid, error, job poll")
     print("NOTE: no live Rust engine output was available; runtime contract conformance is not claimed.")
     return 0
