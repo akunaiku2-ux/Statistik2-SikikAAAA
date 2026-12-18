@@ -71,7 +71,7 @@ jobs:
           if [[ -n "$range" ]]; then
             while IFS= read -r file; do
               case "$file" in
-                rust-core/*|qa/*) changed=true ;;
+                rust-core/*|qa/*|tools/oracle_r/*) changed=true ;;
               esac
             done < <(git diff --name-only "$range")
           fi
