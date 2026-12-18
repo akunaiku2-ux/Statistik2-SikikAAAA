@@ -311,7 +311,7 @@ pub fn run(options: &RunOptions) -> Report {
         "differential comparison unavailable: {DIFFERENTIAL_UNAVAILABLE_REASON}"
     ));
 
-    let (catalog, catalog_value) = match load_catalog() {
+    let (catalog, _) = match load_catalog() {
         Ok(pair) => pair,
         Err(err) => {
             return Report {
@@ -386,13 +386,12 @@ pub fn run(options: &RunOptions) -> Report {
         .filter(|(_, status)| status == "planned")
         .map(|(id, _)| id.as_str())
         .collect();
-    let method_count = catalog_value
-        .get("methods")
-        .and_then(Value::as_array)
-        .map(|m| m.len())
-        .unwrap_or(0);
+    let implemented = catalog
+        .values()
+        .filter(|status| status.as_str() == "implemented")
+        .count();
     notes.push(format!(
-        "engine catalog: {catalog_size} method(s); {method_count} implemented, {} planned ({})",
+        "engine catalog: {catalog_size} method(s); {implemented} implemented, {} planned ({})",
         planned.len(),
         planned.join(", ")
     ));
