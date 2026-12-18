@@ -77,3 +77,12 @@
 - Tracking: Issues #2, #14, #22, #40, and #42.
 - Action: retain fail-closed behavior and run the release workflow only after all gates and the actual APK build/alignment checks pass.
 - Status: OPEN.
+
+
+## BPLATFORM-0011: Android SDK action setup failure on APP branch
+- Evidence: Issue #54 and APP PR #53 run #50239045663 show CI Android reached Set up Android SDK and failed before Gradle. The failure was attributed to setup-android v3 requesting the removed SDK tools package; the job did not reach wrapper verification, license report, tests, lint, or APK assembly.
+- Mitigation: PR #61 patch upgrades pinned setup actions to setup-android v4.0.4 and setup-java v6.3.0, requests platform-tools explicitly, and adds always-run SDK/Java diagnostics. CI Guard on the source PR passed; Android steps on that source PR were skipped because APP wrapper was not present there.
+- Impact: actual SDK setup and Android build on APP PR #53 remain unverified until the updated workflow runs with the APP Gradle wrapper present.
+- Tracking: Issue #54 and APP PR #53.
+- Action: merge the PLATFORM workflow fix, then ask APP owner to rebase/rerun PR #53. Keep the issue open until SDK setup, Gradle wrapper verification, license report, tests, lint, and assembleDebug reach their expected results.
+- Status: MITIGATED; runtime verification pending.
