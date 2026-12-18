@@ -47,6 +47,12 @@ jobs:
             echo "bridge=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Release skipped: APP Android Gradle project is not present."
           fi
+      - name: Require Android project for version-tag releases
+        if: github.ref_type == 'tag' && steps.detect.outputs.available != 'true'
+        shell: bash
+        run: |
+          echo "::error::Release tag requires an executable android-app/gradlew and Android settings file; refusing a green no-op release."
+          exit 1
       - name: Check required GitHub CLI
         if: steps.detect.outputs.available == 'true'
         run: gh --version
