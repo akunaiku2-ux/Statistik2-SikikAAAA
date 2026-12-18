@@ -1,0 +1,12 @@
+[package]
+name = "contract-tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+oracle-harness = { path = "../oracle-harness" }
+serde_json.workspace = true
+stat-ffi = { path = "../../rust-core/stat-ffi" }
