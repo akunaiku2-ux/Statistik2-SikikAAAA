@@ -35,3 +35,9 @@
 - Added `scripts/check_gradle_licenses.py` with stdlib unit tests and integrated it into conditional Android/release workflows.
 - The validator enforces the exact Charter A.9 SPDX allowlist and fails closed for missing/unknown/copyleft license metadata.
 - APP handoff tracked in Issue #22: implement `:app:generateThirdPartyLicenses` and emit JSON + Markdown reports. No APP Gradle files are changed by PLATFORM.
+
+
+## Follow-up Issue #14 — lockfile handoff
+- PR platform/p1-ci-guard menambahkan upload-artifact untuk `rust-core/Cargo.lock` setelah Rust job, dengan `if: always()`, peringatan jika file belum ada, dan retensi 7 hari.
+- Tujuan: CORE dapat mengambil lockfile hasil resolusi Cargo aktual dari GitHub Actions, bukan lockfile yang disintesis manual. PLATFORM tidak mengubah `rust-core/**`.
+- CI akan mengunggahnya setelah tahap cargo test/deny berjalan; keberadaan artefak perlu diverifikasi dari run baru setelah PR digabung.
