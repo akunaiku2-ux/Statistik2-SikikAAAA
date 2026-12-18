@@ -1,42 +1,28 @@
 # PLATFORM — Progress Log
 
 ## Status
-- Active phase: P0 audit, then P1 CI bootstrap.
-- Working branch: `agent-platform/ci-bootstrap`, based on `main` at `9935df96354bb3359ee66390d265f3fa1ae68715`.
-- Master prompt source: uploaded `03-AGEN-3-PLATFORM-ci-qa-rilis (1).md`; workspace copy at `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`; SHA-256 `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec`.
-- Repository permissions verified: admin, maintain, push, pull.
-- Default branch: `main`; repository currently allows squash/merge/rebase, but auto-merge is disabled.
+- Active phase: P5 contract-schema bootstrap; P3/P4/P6 are gated on APP/CORE-owned project paths becoming available.
+- Working branch: `agent-platform/p0-ci-foundation`, originally based on `main` at `c0bfa63afef73310efe4cf572f36029a694f5413`.
+- Master prompt: `docs/agent-platform/MASTER-PROMPT.md`; workspace copy at `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`; SHA-256 `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec`.
+- Repository permissions verified: admin, maintain, push, pull. Work is confined to PLATFORM-owned paths.
 
-## P0 — Evidence-based inventory (2026-12-18)
-- `rust-core/Cargo.toml` exists and defines a five-member Rust workspace: stat-linalg, stat-data, stat-engine, stat-lang, stat-ffi.
-- `rust-core/stat-ffi/Cargo.toml` depends on UniFFI `=0.33.0`; `rust-core/Cargo.lock` was not present in the main tree at audit time.
-- `android-app/`, `tools/oracle_r/`, `qa/`, `contracts/`, `.github/`, and root README/CONTRIBUTING/deny.toml were absent from main.
-- Existing CI workflows: none. No Actions workflow files were present.
-- Open PR: #6, draft CORE C1 runtime. Do not modify CORE-owned files or change its draft state.
-- Open issues: #2 repository GPL-3.0 license question; #3 GitHub-hosted toolchain and branch protection request.
-- Root LICENSE and repository metadata identify GPL-3.0. This is a real policy issue against the Charter's APK dependency policy; do not change the license without legal rationale.
-- No Android/Gradle, R, Python project, Node, Flutter, or other app package manager detected on main. Therefore this cycle adds Rust cache only; no Gradle/R cache or Android/R build job is fabricated.
+## Completed and evidence-backed
+- P0 inventory and ADR `PLATFORM-0001`: Rust workspace exists; no Android/Gradle, R, QA, or contract runtime directories were present on the audited `main`.
+- P1 CI bootstrap PR #8 merged to `main` at `c0bfa63afef73310efe4cf572f36029a694f5413`. Existing workflows are Rust CI and CI Guard. Cargo cache only; no speculative Gradle/R cache.
+- P2 ownership map and guard are present in `.github/ownership.yml`, `scripts/check_ownership.py`, and `.github/workflows/ci-guard.yml`. CI Guard run #9 passed legitimate changes; deliberately forbidden-path test run #11 failed as expected and PR #10 was closed unmerged. PR #11 documenting this evidence has since been squash-merged to main at `77a45582f5cf3056576e8d9a461000abcabe2a4b`.
+- Master prompt stored in GitHub at `docs/agent-platform/MASTER-PROMPT.md` and workspace copy retained.
+- Existing Rust CI run on CORE C1 failed at `cargo fmt --check` on CORE-owned `rust-core/stat-linalg/src/lib.rs`; Clippy/tests/cargo-deny were skipped. Issue #9 tracks this. PLATFORM did not modify CORE paths.
+- Existing ELF checker `scripts/verify_elf_alignment.sh` inspects PT_LOAD alignment of native libraries extracted from an APK; no APK currently exists to run it against.
+- P5 schema bootstrap added on this branch: `contracts/v1/statforge.schema.json`, `scripts/check_contract_schema.py`, `.github/workflows/ci-contract.yml`, and ADR `PLATFORM-0002`. This is schema validation only; no live Rust runtime conformance is claimed.
 
-## P1 — CI bootstrap
-- Added Rust workflow for the existing workspace only, with PR-to-main and main-push triggers, paths filters, cancellation concurrency, stable Rust, and Cargo cache.
-- Added guard workflow for workflow/YAML lint, ownership checks, secret-pattern scan, and oversized-file check.
-- Added ownership map and scripts within PLATFORM-owned paths.
-- Validation and CI run results must be recorded below after GitHub Actions executes; no local Rust toolchain was available through this GitHub-only work path.
+## Current blockers / dependencies
+- Issue #2: root/workspace license metadata is GPL-3.0-only while Charter A.9 prohibits copyleft libraries in the APK. Do not silently change the repository license or weaken cargo-deny.
+- Issue #3: GitHub-hosted toolchain/branch protection request remains open; Rust Actions now run, but branch-protection read was denied by the GitHub integration (403), so enforcement cannot be asserted.
+- Issue #9: CORE-owned rustfmt differences remain; PLATFORM must not edit `rust-core/**`.
+- P3 engine bridge, P4 R oracle/harness, full P5 runtime contract/E2E/performance, and P6 APK release remain unavailable because `android-app/`, `tools/oracle_r/`, and `qa/` are absent from `main`. Continue implementing independent PLATFORM-owned artifacts where meaningful; do not create fake APKs or pretend runtime tests passed.
 
-## Blockers / next
-- Repository GPL policy decision remains open in Issue #2.
-- GitHub-hosted build/test execution is pending the first CI run; issue #3 remains open.
-- Android, oracle R, contract runtime, ELF inspection, and release APK are blocked by the corresponding product paths not yet existing on main. Add those workflows only when the actual tech stack/files are introduced.
-
-## P1 — GitHub-hosted validation evidence (2026-12-18)
-- `CI Guard` run #1 failed because the ownership map omitted the PLATFORM-owned `docs/agent-platform/**` reference path. The map was corrected.
-- The same guard run proved: actionlint 1.7.12 passed; PyYAML parsed all three YAML files successfully; the ownership check then failed only on the omitted path; secret/file-size scan was not reached in that run.
-- `CI Guard` run #4 after the allowlist correction passed ownership and repository hygiene; actionlint and YAML parsing also passed. The run completed successfully.
-- The initial `CI Rust` run reached GitHub-hosted Ubuntu and confirmed the Rust toolchain/cache actions execute. `cargo fmt --check` failed on formatting in CORE-owned `rust-core/stat-linalg/src/lib.rs`; Clippy, tests, and cargo-deny were skipped. PLATFORM opened Issue #9 and did not edit CORE paths.
-- Rust CI paths were narrowed to Rust/QA source changes, not workflow-only edits, to avoid spending CI quota on documentation/config-only changes. Future CORE code changes will rerun it.
-- Full AGEN-3 prompt saved at `docs/agent-platform/MASTER-PROMPT.md`; fetched back from GitHub and compared with the uploaded source: exact text match. Reference card and SHA-256 recorded.
-- Shared Charter copied from the existing AGEN-2 master prompt's identical Bagian A section to `docs/CHARTER.md`.
-
-## Current state
-- PR #8 remains open; it must not be merged until the latest PR checks have been observed and the merge decision accounts for the outstanding CORE formatting and GPL license issue.
-- Issue #9 records the Rust formatting failure in CORE-owned code.
+## Next actions
+1. Open PR for the contract schema bootstrap and inspect CI results.
+2. Improve CI/status documentation and update the traceability matrix.
+3. Re-scan main and PRs for new APP/CORE paths; activate real Gradle/NDK/R/harness integration as soon as prerequisites are merged.
+4. Revisit GPL policy and branch protection evidence without bypassing governance.
