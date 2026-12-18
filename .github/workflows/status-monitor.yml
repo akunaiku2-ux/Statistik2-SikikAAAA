@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths:
       - "docs/progress/**"
+      - "docs/agent-platform/**"
+      - "docs/ci/**"
+      - "docs/release/**"
+      - ".github/workflows/**"
+      - "scripts/**"
       - "docs/blockers/**"
       - "contracts/v1/**"
       - "tools/oracle_r/**"
