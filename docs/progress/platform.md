@@ -1,29 +1,32 @@
 # PLATFORM — Progress Log
 
 ## Status
-- Active phase: P4 R oracle baseline; P3 engine bridge, P5 runtime QA, and P6 APK release remain gated on APP/CORE product paths.
-- Current work branch: `agent-platform/oracle-r-bootstrap`, based on the latest `main` after PR #12.
-- Master prompt: `docs/agent-platform/MASTER-PROMPT.md`; workspace copy at `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`; SHA-256 `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec`.
-- Repository permissions: admin, maintain, push, pull. All edits remain in PLATFORM-owned paths.
+- Active phase: P7 status monitor; P3 native bridge and P5 runtime QA remain blocked by APP/CORE dependencies.
+- Master prompt: docs/agent-platform/MASTER-PROMPT.md; workspace copy at /mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md; SHA-256 4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec.
+- Repository permissions verified: admin, maintain, push, pull. All changes stay within PLATFORM-owned paths.
 
 ## Completed and evidence-backed
-- P0 inventory/ADR PLATFORM-0001 and P1 CI bootstrap PR #8 are merged. Rust CI and CI Guard are active; Cargo cache only because Cargo workspace exists.
-- P2 ownership map/guard are active. CI Guard positive path passed; deliberate forbidden-path PR #10 failed as expected and was closed unmerged. PR #11 merged at `77a45582f5cf3056576e8d9a461000abcabe2a4b`.
-- AGEN-3 full master prompt is stored in GitHub at `docs/agent-platform/MASTER-PROMPT.md` and workspace.
-- CI Rust has run on CORE source and failed at rustfmt in CORE-owned `rust-core/stat-linalg/src/lib.rs`; Clippy/tests/cargo-deny were skipped. Issue #9 tracks this; PLATFORM did not edit CORE code.
-- PR #12 merged at `f3a504b29c6795ed557282220878e1cd2b45944c`. Contract schema validator run and CI Guard both completed successfully. Evidence: schema smoke step success; actionlint, YAML, ownership, hygiene steps success. This proves schema/meta-example validity only, not live engine conformance.
-- Existing `scripts/verify_elf_alignment.sh` checks all extracted APK .so PT_LOAD segments for >= 0x4000 alignment; no APK is available yet to run it. Added `scripts/build_android_engine.sh` as a fail-closed preflight/build helper; it is not yet executable end-to-end because CORE PR #6 has no Cargo.lock and the cdylib target name does not match Charter A.7.1 (Issue #14), while APP has not published Gradle/engine-api.
-- P4 R oracle baseline added on current branch: official NIST StRD Longley downloader + R OLS oracle, plus `datasets::sleep` one-sample t-test and `datasets::PlantGrowth` one-way ANOVA. CI installs R/jsonlite, runs fixture generation, validates each generated envelope against `contracts/v1/oracle-fixture.schema.json`, and uploads JSON outputs. No runtime differential claim until the harness exists.
+- P0 inventory/ADR PLATFORM-0001 and P1 CI bootstrap PR #8 merged. Rust CI and CI Guard are active; Cargo cache only while Cargo workspace exists.
+- P2 ownership map/guard active. Positive path passed; deliberate forbidden-path PR #10 failed as expected and was closed unmerged; PR #11 merged.
+- AGEN-3 master prompt stored in GitHub at docs/agent-platform/MASTER-PROMPT.md and in the workspace. Workspace copy was byte-compared against the uploaded source.
+- PR #12 merged: Charter v1 JSON Schema, schema smoke validator, and CI Contract. Schema and representative valid/invalid examples passed; this is not live runtime conformance.
+- PR #13 merged: official NIST StRD Longley R OLS oracle, one-sample t-test and one-way ANOVA references; oracle fixture schema; R workflow. CI Oracle run #10 succeeded, all three fixture families were generated, fixture JSON passed schema validation, and artifact statforge-oracle-fixtures (2,758 bytes) was uploaded.
+- Native bridge helper scripts/build_android_engine.sh and docs/ci/engine-bridge.md merged. The helper fails closed until CORE commits Cargo.lock and aligns the cdylib name to libstatforge.so (Issue #14); it has not been run against a real Android target.
+- PR #15 merged: Android release gates and signing procedure documented. No APK or release has been produced.
+- PR #20 merged at 1a8f005: conditional Android CI/release workflows, pinned Android/Rust toolchains, release license gates, and shell syntax validation are active. CI Guard passed; Android job completed with the expected conditional skip because the APP Gradle project is absent.
+- Rust CI on CORE source previously failed at rustfmt in CORE-owned rust-core/stat-linalg/src/lib.rs; Clippy/tests/cargo-deny were skipped. Issue #9 tracks it; PLATFORM has not modified CORE paths.
 
 ## Open blockers / peer dependencies
-- Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9's APK dependency license policy. Keep deny allowlist strict; do not change license without a documented legal basis.
-- Issue #3: GitHub-hosted toolchain and branch protection request remains open. Rust Actions are active; branch protection read via integration returned 403, so enforcement is not asserted.
+- Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9 APK dependency policy. Release workflow blocks while open.
+- Issue #3: hosted toolchain/branch-protection request remains open; Rust Actions active, but branch-protection read through integration returned 403, so enforcement is not asserted.
 - Issue #9: CORE rustfmt correction remains with CORE.
-- Android bridge/release cannot be built until `android-app/` and APP's engine API/Gradle project arrive on main.
-- Runtime oracle harness, contract output tests, E2E, and perf require merged Rust JSON runtime and `qa/` ownership paths.
+- Issue #14: CORE Cargo.lock missing and stat-ffi cdylib target name not explicitly statforge; release workflow blocks while open.
+- Android Gradle project and engine-api are absent on main. Conditional Android workflows skip explicitly; bridge Gradle module not yet created to avoid breaking APP's conditional inclusion.
+- Runtime oracle harness, contract tests, E2E, and performance require merged Rust JSON runtime and qa/ project.
 
-## Next
-1. Validate this R workflow on GitHub Actions and correct any real failures.
-2. Keep fixture outputs as CI artifacts; add checked-in regression fixtures only after the reference generation is stable and reviewable.
-3. Build the Rust-vs-R harness once CORE's JSON entrypoint is merged and the QA crate can depend on `stat-ffi`.
-4. Activate Gradle/NDK/bridge/release when APP publishes its Android project.
+## Next actions
+1. Merge PR #20 after CI Guard confirms actionlint/YAML/ownership/hygiene/shell checks.
+2. Complete P3 when APP publishes Gradle + engine-api and CORE resolves Issue #14.
+3. Add runtime Rust-vs-R tests and method-coverage fixtures once CORE exposes the JSON entry point and catalog.
+4. Complete E2E/performance/license reporting after Android/QA dependencies exist.
+5. Use status-monitor workflow to keep docs/STATUS.md synchronized via reviewable PRs.
