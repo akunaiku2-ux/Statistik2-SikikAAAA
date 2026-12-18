@@ -30,7 +30,7 @@ This increment advances the C1 Walking Skeleton from isolated statistical routin
 - Background Job with queued/running/succeeded/failed/cancelled states, progress, persistent result, and cancellation.
 - Real execution path from `run_method` to descriptive summary and OLS, with listwise deletion for OLS missing rows.
 - UniFFI `BridgeError` carrying the exact `error_json` field.
-- Complete 121-ID A.8 method catalogue with truthful implementation statuses.
+- All 121 A.8 method IDs are represented with truthful implementation statuses; rich per-method metadata, references, slots, and options remain incomplete.
 
 ## Deliberately incomplete (later phases)
 
