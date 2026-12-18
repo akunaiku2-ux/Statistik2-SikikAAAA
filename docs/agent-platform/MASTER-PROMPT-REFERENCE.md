@@ -1,0 +1,11 @@
+# AGEN-3 PLATFORM — Master Prompt Reference
+
+The authoritative source is the uploaded file `03-AGEN-3-PLATFORM-ci-qa-rilis (1).md`.
+
+- Workspace copy: `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`
+- SHA-256: `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec`
+- Size: 42,665 bytes (UTF-8); 356 lines.
+- Role: AGEN-3 / PLATFORM.
+- Write ownership: `.github/**`, `scripts/**`, `deny.toml`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, `android-app/engine-bridge/**`, `tools/oracle_r/**`, `qa/**`, `contracts/v1/**`, `docs/CHARTER.md`, `docs/STATUS.md`, `docs/ci/**`, `docs/release/**`, `docs/adr/PLATFORM-*`, `docs/progress/platform*.md`, `docs/blockers/platform.md`, `docs/requests/from-platform/**`.
+
+This card records source identity, not a replacement for the full source. The workspace copy is the authoritative session copy; the GitHub source artifact is being preserved separately. Never infer completion from this reference card alone.
