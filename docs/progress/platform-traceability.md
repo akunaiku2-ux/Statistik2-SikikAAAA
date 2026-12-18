@@ -6,7 +6,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 |---|---|---|
 | AGEN-3 master prompt persistence | docs/agent-platform/MASTER-PROMPT.md; workspace copy | Workspace byte-compared with uploaded source |
 | P0 repository audit | docs/adr/PLATFORM-0001-strategi-ci-dan-guard.md | GitHub tree and metadata inspected |
-| P1 Rust CI | .github/workflows/ci-rust.yml | Latest observed CORE run: rustfmt and Clippy passed; unit tests/cargo-deny still running or pending; CORE owns the remaining completion |
+| P1 Rust CI | .github/workflows/ci-rust.yml | CORE PR #6 CI run #35: rustfmt, Clippy, and unit tests passed; cargo-deny installation was still running at last check; full job not yet green |
 | P1 CI guard | .github/workflows/ci-guard.yml | Positive ownership path passed; forbidden-path test failed as expected |
 | P2 ownership policy | .github/ownership.yml, scripts/check_ownership.py | Legitimate branch passed; deliberate violation failed; test PR closed |
 | Shared Charter | docs/CHARTER.md | Charter A copied from source |
