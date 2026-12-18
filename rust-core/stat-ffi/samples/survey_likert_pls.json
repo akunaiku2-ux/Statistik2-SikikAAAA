@@ -1,0 +1,10 @@
+{
+  "id": "sample.survey_likert_pls",
+  "name": "Survei Likert untuk PLS-SEM",
+  "columns": [
+    {"name":"trust_1","values":[4,3,5,4,2,5,4,3]},
+    {"name":"trust_2","values":[4,3,5,5,2,4,4,3]},
+    {"name":"loyalty_1","values":[5,3,5,4,2,5,4,3]},
+    {"name":"loyalty_2","values":[4,2,5,4,2,5,5,3]}
+  ]
+}
