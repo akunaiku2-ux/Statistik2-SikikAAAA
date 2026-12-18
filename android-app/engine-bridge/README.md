@@ -12,7 +12,10 @@ This is the PLATFORM-owned Android library module. APP includes it conditionally
   `rust-core/` is absent or when CORE has not committed `rust-core/Cargo.lock`.
   Once both exist, it invokes `scripts/build_android_engine.sh`, which enforces
   the exact UniFFI version from the manifest/lockfile and verifies every ELF
-  PT_LOAD alignment is at least 16 KB.
+  PT_LOAD alignment is at least 16 KB. The PLATFORM-owned `uniffi.toml` global
+  override targets the `statforge` Rust library namespace, generates Kotlin in
+  `id.statforge.bridge`, and is passed explicitly with `--config`; the script
+  audits the generated package before Gradle can compile it.
 - Release workflow gates remain fail-closed; skipping the native build is not
   evidence that a usable native engine exists.
 - JNA 5.19.1 is declared only when APP's `:engine-api` project is present.
