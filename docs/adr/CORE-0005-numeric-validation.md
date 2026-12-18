@@ -19,7 +19,7 @@ Certified values used by the test:
 - slope = 1.00211681802045
 - R-squared = 0.999993745883712
 
-The test uses explicit tolerances (intercept 1e-8, slope 1e-10, R-squared 1e-12). This is a known-answer test for the OLS coefficients and R-squared only; standard errors and the full ANOVA table are not implemented by the current solver.
+The test uses absolute tolerances of 1e-10 for intercept, slope, R-squared, and residual standard deviation. The residual standard deviation is computed from SSE/(n-p) with n=36 and p=2. This is a known-answer test for the current OLS outputs; standard errors and the full ANOVA table are not implemented by the current solver.
 
 ## Property-based testing
 
