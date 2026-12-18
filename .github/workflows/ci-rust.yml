@@ -12,6 +12,7 @@ on:
       - "rust-core/**"
       - "qa/**"
       - ".github/workflows/ci-rust.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
