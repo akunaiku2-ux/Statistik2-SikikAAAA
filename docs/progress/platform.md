@@ -40,3 +40,12 @@
 ## Current state
 - PR #8 remains open; it must not be merged until the latest PR checks have been observed and the merge decision accounts for the outstanding CORE formatting and GPL license issue.
 - Issue #9 records the Rust formatting failure in CORE-owned code.
+
+## P1 merge dan pengujian ownership (2026-12-18)
+- PR #8 berhasil di-squash-merge ke `main` pada commit `c0bfa63afef73310efe4cf572f36029a694f5413`.
+- CI Guard run #9 untuk PR #8 lulus: actionlint, YAML parse, ownership check, dan repository hygiene sukses.
+- CI Guard pada push merge ke `main` dijadwalkan sebagai run #12; status akhir masih harus diperiksa.
+- Pengujian negatif ownership dilakukan melalui PR sementara #10 pada branch `agent-platform/guard-negative-test`. CI Guard secara spesifik gagal dan menyebut `rust-core/PLATFORM-OWNERSHIP-NEGATIVE-TEST.md`, sesuai ekspektasi. PR #10 ditutup tanpa merge dan file uji dihapus dari branch pengujian.
+- PR #8 telah merge. Issue #9 tetap terbuka untuk CORE karena `cargo fmt --check` menemukan perbedaan format di `rust-core/stat-linalg/src/lib.rs`. PLATFORM tidak mengubah file CORE.
+- Full master prompt AGEN-3 tersimpan di `docs/agent-platform/MASTER-PROMPT.md` dan workspace. Perbandingan fetch-back dengan sumber upload: exact match.
+- Satu branch pengujian sementara dan branch kerja PR masih ada di GitHub; connector GitHub yang tersedia tidak menyediakan operasi delete-ref, sehingga penghapusan branch remote belum dapat dilakukan dari sini.
