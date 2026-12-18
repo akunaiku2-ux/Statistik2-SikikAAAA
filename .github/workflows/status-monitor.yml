@@ -35,6 +35,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+      - name: Prepare status branch
+        run: git switch -C automation/status-report
       - name: Generate docs/STATUS.md
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,10 +48,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C automation/status-report
           git add docs/STATUS.md
           if git diff --cached --quiet; then
             echo "Status report is unchanged."
+            existing=$(gh pr list --state open --head automation/status-report --json number --jq '.[0].number // empty')
+            if [[ -n "$existing" ]]; then
+              gh pr close "$existing" --comment "Status snapshot is current; closing the obsolete report PR."
+            fi
             exit 0
           fi
           git commit -m "docs: refresh automated repository status"
