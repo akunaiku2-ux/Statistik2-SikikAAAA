@@ -4,7 +4,7 @@
 - Peran: AGEN-1 / CORE.
 - Master prompt lengkap: `docs/agent-core/MASTER-PROMPT.md`.
 - SHA-256 sumber: `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
-- Branch aktif: `agent-core/c1-runtime`, dibuat dari `main` pada `559528842906fa89c21c3093cb91eb47e4c2d788`.
+- Branch aktif: `agent-core/c1-runtime`; sinkronisasi main terbaru (`9935df96354bb3359ee66390d265f3fa1ae68715`, PR #7 APP) tercatat melalui merge commit `0746fe55df691be9cc93aef46f67a342983d8ade`.
 - Semua perubahan pada branch ini berada di `rust-core/**` dan dokumentasi CORE-owned.
 
 ## Status fase
@@ -15,7 +15,7 @@
 ## Pekerjaan yang telah masuk GitHub
 - PR #1 C0 telah merged.
 - PR #4 C1 workspace dasar juga sekarang berstatus merged, merge commit `fd135c82a83bc0853d82e73dacaddfb16b26eb9c`. CORE tidak memanggil aksi merge PR #4. Pada pemeriksaan, PR #4 tidak memiliki status checks/workflow run; `main` juga melaporkan `protected=false`. Risiko ini dicatat di BCORE-0004 dan Issue #3.
-- PR #6 `CORE: C1 session, dataset, and Job runtime` tersedia sebagai draft: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6. PR ini belum boleh digabung karena belum ada CI checks.
+- PR #6 `CORE: C1 session, dataset, and Job runtime` tersedia sebagai draft: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6. Cabang disinkronkan dengan main terbaru tanpa menimpa tiga file APP yang berubah pada PR #7. PR ini belum boleh digabung karena belum ada CI checks.
 - Master prompt lengkap disimpan dan diverifikasi di `docs/agent-core/MASTER-PROMPT.md`.
 - Issue #2: konflik kebijakan lisensi repository vs Charter A.9.
 - Issue #3: permintaan PLATFORM untuk GitHub-hosted Rust/Android/R/gh toolchains dan required checks.
@@ -43,9 +43,10 @@
 - Table export, literature notes dengan DOI terverifikasi, NIST known-answer, proptest, adversarial suite lengkap, benchmark, fuzzing, dan audit lisensi transitif (C2-C7).
 
 ## Verifikasi
-- Unit test source ditulis, termasuk test dataset history, pagination, descriptive Job, OLS Job, BridgeError JSON, registry, sample catalogue, dan cancellation.
+- Unit test source ditulis, termasuk test dataset history, pagination, descriptive Job, OLS Job, BridgeError JSON, registry, sample catalogue, dan cancellation. Review statis menemukan transisi cancel sebelumnya menandai Job terminal sebelum worker berhenti; diperbaiki agar cancel hanya mengirim sinyal, worker yang menetapkan state terminal, dan tes kini mengunci kondisi ini.
 - Tidak ada `cargo fmt --check`, `cargo clippy`, `cargo test`, UniFFI binding generation, Android arm64 build, atau ELF alignment inspection yang dijalankan. Tidak ada tes yang diklaim lulus.
 - GitHub contents endpoint untuk `.github/workflows` mengembalikan 404. Branch API melaporkan `main` tidak terlindungi dan tanpa required checks. Issue #3 masih menjadi eskalasi PLATFORM.
+- Uji NIST diperketat menjadi toleransi absolut 1e-10 untuk intercept, slope, R², serta residual standard deviation tersertifikasi. Perubahan ini masih berupa source; belum dieksekusi.
 - Sandbox tidak dipakai untuk memasang toolchain atau menjalankan build/test sesuai arahan pemilik.
 
 ## ADR dan catatan
