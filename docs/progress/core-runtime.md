@@ -2,7 +2,7 @@
 
 ## Current branch
 - Branch: `agent-core/c1-runtime`.
-- Initial base at branch creation: `559528842906fa89c21c3093cb91eb47e4c2d788`; branch later synchronized with latest main (`b844a151092f1cc1ff84b2325257a3ee35ce6aba`) through merge commit `bb1de3122c560520f5ebddbeaefc06a9c743b42f`.
+- Initial base at branch creation: `559528842906fa89c21c3093cb91eb47e4c2d788`; branch later synchronized with latest main (`4c51a394695f15e122a79ac3af8ab9c23e84d274`) through merge commit `a80047f5b90e87234070122d936463b2393a1f31`.
 - Master prompt: `docs/agent-core/MASTER-PROMPT.md`; source SHA-256 `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
 
 ## Implemented source in this increment
@@ -29,7 +29,7 @@ File format adapters, broad dataset transformations, full Smart Variable Type Gu
 
 ## PR
 - Draft PR #6: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6.
-- PR remains draft and unmerged; CI Rust run #20 passes fmt/Clippy/tests but fails cargo-deny only on workspace GPL metadata. CI Guard passes.
+- PR remains draft and unmerged; CI Rust run #33 passes fmt/Clippy/35 tests but fails cargo-deny only on workspace GPL metadata. CI Guard passes; Android workflow is skipped.
 
 ## Next
 Run the GitHub-hosted Rust gates once PLATFORM provisions them, correct all failures, finish C1 edge cases, then begin C2 file/data adapters.

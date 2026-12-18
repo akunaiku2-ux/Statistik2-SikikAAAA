@@ -4,7 +4,7 @@
 - Peran: AGEN-1 / CORE.
 - Master prompt lengkap: `docs/agent-core/MASTER-PROMPT.md`.
 - SHA-256 sumber: `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
-- Branch aktif: `agent-core/c1-runtime`; sinkronisasi main terbaru (`b844a151092f1cc1ff84b2325257a3ee35ce6aba`, contract schema bootstrap PLATFORM) tercatat melalui merge commit `bb1de3122c560520f5ebddbeaefc06a9c743b42f`.
+- Branch aktif: `agent-core/c1-runtime`; sinkronisasi main terbaru (`4c51a394695f15e122a79ac3af8ab9c23e84d274`, Android/Oracle workflow bootstrap PLATFORM) tercatat melalui merge commit `a80047f5b90e87234070122d936463b2393a1f31`.
 - Semua perubahan pada branch ini berada di `rust-core/**` dan dokumentasi CORE-owned.
 
 ## Status fase
@@ -43,15 +43,18 @@
 - Eksekusi NIST known-answer dan proptest, adversarial suite lengkap, benchmark, fuzzing, literature notes dengan DOI terverifikasi, dan audit lisensi transitif masih belum tersedia.
 
 ## Verifikasi
-- GitHub Actions run #20 menjalankan 30 unit test: 6 `stat-data`, 2 `stat-engine`, 15 `stat-ffi`, 7 `stat-linalg`; semuanya lulus, termasuk NIST Norris dan fixed-seed proptest. `cargo fmt --check` dan Clippy juga lulus.
+- GitHub Actions Rust run #33 menjalankan 35 unit test: 6 `stat-data`, 5 `stat-engine`, 17 `stat-ffi`, 7 `stat-linalg`; semuanya lulus, termasuk NIST Norris, fixed-seed proptest, extreme finite-value moments, signed-zero uniqueness, dan sparkline overflow. `cargo fmt --check` dan Clippy juga lulus.
 - Review statis memperbaiki transisi cancel agar worker yang menetapkan state terminal; uji membuktikan `cancel()` hanya mengirim sinyal.
 - Request roles kini menggunakan daftar string sesuai schema; Job poll menghilangkan optional nulls; profil dan role OLS diperiksa lebih ketat.
-- CI Rust run #20 pada commit `db7e5f82362f522320ede5f805359e543b5b4051`: format, Clippy, dan seluruh 30 unit tests lulus. NIST Norris certified intercept/slope/R²/residual SD pada toleransi 1e-10 dan fixed-seed proptest benar-benar telah dijalankan.
+- CI Rust run #33 pada commit `6cbb1859926953ea4c4f82c07dad40b3ec140694`: format, Clippy, dan seluruh 35 unit tests lulus. NIST Norris certified intercept/slope/R²/residual SD pada toleransi 1e-10 dan fixed-seed proptest benar-benar telah dijalankan. Uji extreme finite values dan signed zero juga lulus.
 - `cargo-deny` run #20: advisories/bans/sources OK; licenses FAILED hanya karena GPL-3.0-only pada lima crate workspace. Path dependency wildcard yang ditemukan pada run #18 diperbaiki ke exact `=0.1.0` dan bans kini OK.
-- GitHub CI Guard lulus. Workflow Rust/Guard dan schema v1 telah disediakan PLATFORM. Branch API masih melaporkan `main.protected=false`; required checks belum diwajibkan.
-- UniFFI Kotlin binding generation, Android arm64 build, ELF alignment 16 KB, R oracle, dan benchmark target belum dijalankan.
+- GitHub CI Guard run #80 lulus. CI Android run #9 sukses secara conditional tetapi semua Android/NDK/Gradle/Kotlin/ELF steps di-skip karena Gradle project APP belum ada. Oracle R workflow belum terpicu. Branch API masih melaporkan `main.protected=false`; required checks belum diwajibkan.
+- FFI cdylib target kini bernama `statforge` sesuai kontrak. UniFFI Kotlin binding generation, Android arm64 build, ELF alignment 16 KB, R oracle, dan benchmark target belum dijalankan karena lockfile/Gradle/oracle runner trigger belum tersedia.
 - Audit registry menemukan pin `serde 1.0.229` telah yanked; diperbaiki ke `1.0.230`. ADR CORE-0006 mencatat fakta versi/lisensi direct dependency dan sisa audit transitif.
 - Katalog metode dikoreksi agar metode planned tidak mengklaim dukungan profil; metode implemented diberi judul/deskripsi bilingual yang akurat dan tidak lagi mengklaim dukungan Model Canvas. Unit test metadata lulus.
+- Descriptive moments dinormalisasi terhadap skala maksimum untuk menghindari overflow antara; hasil yang tidak representable menghasilkan `NumericOverflow` dan FFI `E_INTERNAL`. Kuantil memakai interpolasi stabil.
+- Unique count menyatukan `-0.0`/`0.0`; sparkline bins menangani rentang `max-min` yang overflow.
+- FFI cdylib target eksplisit `statforge` untuk menghasilkan `libstatforge.so`.
 - Workspace path dependencies kini memiliki versi exact `=0.1.0`, menghapus temuan wildcard `cargo-deny`.
 - FFI diselaraskan dengan `contracts/v1/statforge.schema.json`: roles arrays, profile enum/method support, Job optional fields, DatasetInfo, dan error envelope.
 - Sandbox tidak dipakai untuk memasang toolchain atau menjalankan build/test sesuai arahan pemilik.

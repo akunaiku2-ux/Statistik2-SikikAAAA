@@ -9,25 +9,34 @@
 
 | Crate | Pinned version | Registry facts checked | Decision |
 |---|---:|---|---|
-| `nalgebra` | 0.35.0 | docs.rs package manifest reports edition 2024, MSRV 1.89.0, Apache-2.0; the workspace disables defaults and enables `std` only. | Retain. Apache-2.0 is permitted by Charter A.9. |
-| `serde` | 1.0.230 | docs.rs lists 1.0.230 as the current published release; release metadata/source identifies the Serde project. The previous 1.0.229 line was yanked from crates.io (independently corroborated by downstream Cargo output and the explicit 1.0.229 → 1.0.230 remediation). | Pin 1.0.230; do not introduce a fresh lock resolution against yanked 1.0.229. |
+| `nalgebra` | 0.35.0 | docs.rs package manifest reports edition 2024, MSRV 1.89.0, Apache-2.0; workspace disables defaults and enables `std` only. | Retain. |
+| `serde` | 1.0.230 | Previous 1.0.229 was yanked; workspace exact pin corrected to 1.0.230. | Retain 1.0.230. |
 | `serde_json` | 1.0.157 | docs.rs lists 1.0.157, published 2026-12-07; registry metadata reports MIT OR Apache-2.0 and MSRV 1.71. | Retain. |
-| `uniffi` | 0.33.0 | docs.rs lists 0.33.0; the adjacent 0.32.1 package manifest explicitly declares MPL-2.0, and UniFFI 0.33.0 is within the same project line. The exact 0.33.0 manifest license field still needs a registry lockfile/SBOM confirmation. | Retain provisionally; exact metadata and Android compatibility remain unverified. |
-| `proptest` | 1.12.0 | Checked previously: MSRV 1.88, MIT OR Apache-2.0; dev-only, defaults disabled, `std` only. | Retain as test-only dependency; not an APK runtime dependency. |
+| `uniffi` | 0.33.0 | docs.rs lists 0.33.0; cargo-deny's resolved graph reports no third-party license rejection for UniFFI or its transitive packages. Exact package license expression still needs a committed lockfile/SBOM record. | Retain provisionally. |
+| `proptest` | 1.12.0 | MSRV 1.88, MIT OR Apache-2.0; dev-only, defaults disabled, `std` only. | Retain as test-only dependency. |
 
 ## Yanked Serde finding
 
-The initial workspace pin `serde = 1.0.229` was yanked and was corrected to `=1.0.230`. The yanked-version warnings still visible in CI run #20 occurred during installation of the separate `cargo-deny` tool (its own install lockfile), not in the application workspace graph. The workspace's `cargo-deny` advisory check completed `advisories ok`.
+The initial workspace pin `serde = 1.0.229` was yanked and was corrected to `=1.0.230`. Warnings about yanked Serde 1.0.229 seen during CI were emitted while installing the separate `cargo-deny` tool (its own installer lockfile), not by the application workspace dependency scan. Workspace `cargo-deny` reports `advisories ok`.
 
-## Explicit limitations
+## CI dependency-policy evidence
 
-- GitHub CI Rust run #20 executed `cargo-deny` 0.22.3 against the resolved workspace graph. Results: `advisories ok`, `bans ok`, `sources ok`, `licenses FAILED`.
-- Run #18 initially rejected path-only workspace dependencies as wildcard bans. CORE added exact `version = "=0.1.0"` constraints to the internal path dependencies; run #20 confirms `bans ok`.
-- The remaining license failures identify the five local workspace crates as `GPL-3.0-only`, inherited from `workspace.package.license`; `deny.toml` intentionally does not allow GPL. This is the open PLATFORM decision in Issue #2, not a third-party transitive license finding.
-- No `Cargo.lock` is committed; CI creates an ephemeral resolution during `cargo test`. No SBOM or committed lockfile artifact has been produced.
-- Third-party license/advisory/source checks did not report rejected crates in run #20, but the overall license gate remains red because of the workspace's own GPL metadata.
-- No `aarch64-linux-android` compilation has run; no claim is made about NEON acceleration or Android linker compatibility.
-- The Rust workspace build, Clippy, and unit tests passed on GitHub Actions; this does not constitute C1 acceptance or Android verification.
+GitHub CI Rust run #33 on commit `6cbb1859926953ea4c4f82c07dad40b3ec140694` ran cargo-deny 0.22.3:
+- `advisories ok`
+- `bans ok`
+- `sources ok`
+- `licenses FAILED`
+
+Run #18 initially rejected internal path dependencies without explicit versions as wildcard bans. CORE added exact `version = "=0.1.0"` constraints to all internal path dependencies; run #20 and run #33 confirm `bans ok`.
+
+The remaining license errors identify the five local workspace crates (`stat-data`, `stat-engine`, `stat-ffi`, `stat-lang`, `stat-linalg`) as `GPL-3.0-only`, inherited from `workspace.package.license`. `deny.toml` intentionally does not allow GPL. This is the PLATFORM decision in Issue #2, not a third-party transitive dependency rejection. CORE will not alter `LICENSE`, workspace license metadata, or the allowlist without an explicit legal decision.
+
+## Remaining limitations
+
+- No `Cargo.lock` is committed and no runner artifact exposes the ephemeral resolution. PLATFORM's Android build script requires `rust-core/Cargo.lock` and verifies UniFFI 0.33.0 from it; see Issue #14.
+- No SBOM is committed. The cargo-deny graph scan is evidence for advisories/bans/sources and third-party license acceptance, but does not replace a committed lockfile/SBOM.
+- No `aarch64-linux-android` compilation or ELF 16 KB inspection has run. CI Android run #9 skipped all Android steps because the APP Gradle wrapper/settings are not present.
+- Rust format, Clippy, and all 35 unit tests passed in CI run #33; this does not constitute C1 acceptance or Android verification.
 
 ## References
 
