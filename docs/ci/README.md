@@ -23,7 +23,7 @@
 
 CORE wajib mengirim `rust-core/Cargo.lock` ke `main`. CI Rust mencoba menghasilkan lockfile bila belum ada dan mengunggah hasil runner agar dapat diperiksa, tetapi artefak CI bukan pengganti lockfile yang dikomit. Issue #14 melacak handoff ini.
 
-Workspace `qa/` adalah workspace dev-time terpisah dan tidak ditautkan ke APK. Karena bergantung pada `rust-core/stat-ffi`, CI Oracle/Contract mencoba menghasilkan lockfile CORE sementara ketika perubahan menyentuh `rust-core/**` atau `qa/**`. Jika resolusi gagal khusus karena versi crate yanked pada baseline (Issue #14), runtime harness ditunda dan job tetap menjalankan R/schema checks dengan status skip eksplisit; kegagalan resolusi lain tetap menggagalkan job. CI Rust mengunggah lockfile runner 7 hari, tetapi artefak itu bukan pengganti lockfile yang dikomit. QA Clippy/test di CI Rust tetap menunggu lockfile CORE yang tersedia.
+Workspace `qa/` adalah workspace dev-time terpisah dan tidak ditautkan ke APK. Karena bergantung pada `rust-core/stat-ffi`, CI Oracle/Contract mencoba menghasilkan lockfile CORE sementara ketika perubahan menyentuh `rust-core/**`, `qa/**`, fixture R, method registry, atau validator keluaran. Jika resolusi gagal khusus karena versi crate yanked pada baseline (Issue #14), runtime harness ditunda dan job tetap menjalankan R/schema checks dengan status skip eksplisit; kegagalan resolusi lain tetap menggagalkan job. CI Rust mengunggah lockfile runner 7 hari, tetapi artefak itu bukan pengganti lockfile yang dikomit. QA Clippy/test di CI Rust tetap menunggu lockfile CORE yang tersedia.
 
 Saat lockfile tersedia:
 - `qa/oracle-harness` memuat fixture R dan mencocokkan ID/status metode terhadap katalog FFI hidup; fixture yang ID-nya tidak ada di katalog adalah kegagalan kontrak.
