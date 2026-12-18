@@ -36,4 +36,10 @@ Workspace `qa/` berisi pengujian yang tidak ditulis oleh pembuat mesin: `oracle-
 
 ## CI
 
-Workflow Rust dan guard berjalan pada pull request menuju `main` serta push ke `main`. Lihat [panduan CI](docs/ci/README.md). CI hanya memasang cache untuk teknologi yang benar-benar ditemukan pada repositori.
+- CI Guard memeriksa ownership, YAML/actionlint, secret-pattern, ukuran berkas, dan tes Python.
+- CI Rust memeriksa workspace CORE serta workspace QA ketika lockfile CORE tersedia.
+- CI Oracle R menghasilkan fixture referensi dan menjalankan readiness harness bila runtime Rust siap.
+- CI Contract memvalidasi skema dan, bila lockfile tersedia, keluaran FFI nyata.
+- CI Android dan release aktif kondisional sesuai keberadaan wrapper APP, modul bridge, dan Cargo.lock.
+
+Lihat [panduan CI](docs/ci/README.md). Cache hanya dipasang untuk teknologi yang benar-benar terdeteksi. Status skip ditulis eksplisit dan tidak dihitung sebagai bukti runtime pass.
