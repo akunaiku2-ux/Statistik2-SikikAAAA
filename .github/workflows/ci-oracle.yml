@@ -89,6 +89,7 @@ jobs:
           set -euo pipefail
           if [[ ! -f rust-core/Cargo.toml ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "reason=core_workspace_missing" >> "$GITHUB_OUTPUT"
             echo "::notice::Runtime harness deferred: rust-core workspace is not present."
           else
             if [[ ! -f rust-core/Cargo.lock ]]; then
@@ -96,6 +97,7 @@ jobs:
                 if grep -qi yanked /tmp/core-lock.log; then
                   cat /tmp/core-lock.log
                   echo "ready=false" >> "$GITHUB_OUTPUT"
+                  echo "reason=yanked_dependency_issue_14" >> "$GITHUB_OUTPUT"
                   echo "::notice::Runtime harness deferred because the baseline Rust manifest references a yanked crate version (Issue #14)."
                   exit 0
                 fi
@@ -124,13 +126,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Report deferred runtime harness
         if: steps.changes.outputs.runtime == 'true' && steps.harness.outputs.ready != 'true'
+        env:
+          DEFER_REASON: ${{ steps.harness.outputs.reason }}
         run: |
-          cat > /tmp/oracle-harness-report.json <<'JSON'
-          {"status":"deferred","numeric_comparison_performed":false,"reason":"CORE lockfile resolution is blocked by the yanked baseline dependency; see Issue #14.","cases":[]}
+          cat > /tmp/oracle-harness-report.json <<JSON
+          {"status":"deferred","numeric_comparison_performed":false,"reason":"$DEFER_REASON","cases":[]}
           JSON
           {
             echo "### Runtime oracle harness"
-            echo "DEFERRED: no reproducible Rust lockfile could be resolved. No Rust-vs-R numeric comparison was performed; see Issue #14."
+            echo "DEFERRED: $DEFER_REASON. No Rust-vs-R numeric comparison was performed."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Classify fixtures against live catalog (numeric comparison pending)
         if: steps.harness.outputs.ready == 'true'
