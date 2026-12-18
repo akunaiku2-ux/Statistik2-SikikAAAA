@@ -53,3 +53,5 @@ APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field
 - Oracle/contract: bedakan fixture/schema pass dari runtime harness skip; lihat job summary.
 - Android: bila Gradle steps skip, periksa keberadaan `android-app/gradlew`; bila native steps skip, periksa kedua modul bridge dan `rust-core/Cargo.lock`.
 - Status monitor: branch `agent-platform/status-report` diperbarui otomatis. Pengaturan repository saat ini membatasi Actions membuat PR baru; workflow menyediakan compare URL bila tidak ada PR status terbuka.
+
+- `release.yml` memperlakukan push tag `v*` sebagai intent rilis eksplisit: bila executable `android-app/gradlew` atau settings belum ada, job gagal tertutup alih-alih sukses sebagai no-op. Push `main` non-tag tetap dapat melewati rilis ketika proyek APP belum siap.
