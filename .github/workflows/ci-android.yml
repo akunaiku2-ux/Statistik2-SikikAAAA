@@ -77,6 +77,14 @@ jobs:
             echo "mode=debug" >> "$GITHUB_OUTPUT"
             echo "::notice::Signing secrets unavailable; producing a debug-signed non-release APK."
           fi
+      - name: Prepare keystore for release signing
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push' && steps.signing.outputs.mode == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/statforge-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/statforge-release.jks" >> "$GITHUB_ENV"
       - name: Build release APK (main, signing configured)
         if: steps.detect.outputs.available == 'true' && github.event_name == 'push' && steps.signing.outputs.mode == 'release'
         working-directory: android-app
