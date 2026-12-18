@@ -898,12 +898,19 @@ mod tests {
     }
 
     #[test]
-    fn sample_dataset_bytes_are_embedded_and_loadable() {
+    fn all_four_sample_datasets_are_embedded_and_loadable() {
         let session=new_session();
-        let info:Value=serde_json::from_str(&session.load_sample_dataset("sample.panel_econ_did".into()).expect("embedded sample")).expect("JSON");
-        assert_eq!(info["dataset_id"],"sample.panel_econ_did");
-        assert_eq!(info["n_rows"],8);
-        assert_eq!(info["n_cols"],4);
+        for sample_id in [
+            "sample.survey_likert_pls",
+            "sample.panel_econ_did",
+            "sample.timeseries_finance",
+            "sample.clinical_experiment",
+        ] {
+            let info:Value=serde_json::from_str(&session.load_sample_dataset(sample_id.into()).expect("embedded sample")).expect("JSON");
+            assert_eq!(info["dataset_id"],sample_id);
+            assert!(info["n_rows"].as_u64().unwrap_or(0)>0);
+            assert!(info["n_cols"].as_u64().unwrap_or(0)>0);
+        }
     }
 
     #[test]
