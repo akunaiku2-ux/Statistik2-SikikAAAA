@@ -101,3 +101,14 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Repository status registry count | `scripts/status.sh` | Frozen A.8 registry count is reported separately from unavailable runtime implemented/planned counts. |
 
 | Android SDK/JDK CI setup | `.github/workflows/ci-android.yml`, `.github/workflows/release.yml`, `scripts/tests/test_android_bridge_workflow.py`, `scripts/tests/test_qa_workflow_contract.py` | Run #50239045663 proved v3 failed because `sdkmanager tools` is no longer served. Updated to `android-actions/setup-android@v4.0.4` with `platform-tools platforms;android-36` and `actions/setup-java@v6.3.0` (Node 24); CI validation pending. |
+
+
+## Audit master prompt — pemetaan bukti (2026-12-18)
+
+| Persyaratan pemilik | Status | Bukti |
+|---|---|---|
+| Master prompt tersimpan di repo dan byte-identik dengan lampiran | Selesai (PR audit ini) | `cmp` identik antara lampiran pemilik dan `docs/agent-core/MASTER-PROMPT.md` setelah perbaikan newline akhir |
+| B.5 oracle harness dengan status jujur per kasus | Ada di `main` (via #43, berakar pada kerja PR #38 sesi ini) | `qa/oracle-harness/**`; CI Oracle R run 50237649002 `success` pada push #43 |
+| B.6 tes kontrak runtime atas keluaran nyata | Ada di `main` (via #43) | `qa/contract-tests/**` + `scripts/validate_engine_outputs.py`; CI Contract run 50237648950 `success` |
+| Gerbang CI workspace `qa` (fmt/clippy/test) | Ada di `main` (via #43) | CI Rust run 50237649181 `success`; penundaan lockfile dilaporkan eksplisit sebagai deferred (Issue #14), bukan pass |
+| Audit diselesaikan tanpa mengklaim hal yang belum dibaca | Dipatuhi | Semua status CI di atas dibaca dari `gh run list`; kegagalan dan skip dipisahkan |

@@ -149,3 +149,12 @@
 
 - APP PR #53 now supplies an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and passed JDK setup, then failed at `Set up Android SDK`; the log identifies the exact cause: old `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current Google SDK repository returned `Failed to find package 'tools'`.
 - PLATFORM upgraded `actions/setup-java` to pinned v6.3.0 (Node 24) and `android-actions/setup-android` to pinned v4.0.4, explicitly requesting `platform-tools platforms;android-36`. CI and release workflows share the fix; Python regression tests assert these versions/packages. Validation is pending in this PR; no Gradle tests/license report/assemble result is claimed yet.
+
+
+## Audit master prompt AGEN-1 CORE (lanjutan sesi pemilik, 2026-12-18)
+
+- Konteks: pemilik meminta audit apakah seluruh tugas di master prompt AGEN-1 CORE sudah dijalankan Agen 3, diverifikasi terhadap keadaan GitHub nyata, lalu melanjutkan sisa pekerjaan.
+- Temuan utama: DoD B.5 (harness oracle) dan B.6 (tes kontrak runtime) kini ada di `main` melalui PR #43 sesi PLATFORM lain (06:09Z) — isi awal `qa/` disusun di PR #38 sesi ini lalu ditutup dan disupersede; `scripts/validate_engine_outputs.py`, gate `ci-contract`, dan harness `ci-oracle` juga sudah diadopsi dengan desain deferal `--locked` milik sesi lain (diperkuat kembali di #48).
+- Bukti CI `main` setelah #43, dibaca langsung dari `gh run list` (bukan klaim): CI Rust run 50237649181 `success`; CI Contract Schemas 50237648950 `success`; CI Oracle R 50237649002 `success`; CI Guard 50237649007 `success`. Ketika lockfile belum bisa direkan, gerbang menampilkan `::notice`/step summary "deferred … Issue #14" — status skip dilaporkan sebagai skip, bukan pass.
+- Sisa yang diselesaikan sesi ini setelah supersede: salinan `docs/agent-core/MASTER-PROMPT.md` diselaraskan byte-identik dengan lampiran pemilik (`cmp` identik; hanya newline akhir yang kurang) — permintaan persistensi master prompt kini terpenuhi penuh. Wrapper `scripts/run_annotated.sh` sengaja tidak diadopsi agar tidak menduplikasi mekanisme deferal/anotasi yang sudah hijau di `main`.
+- Rekonsiliasi lintas-agen: PR audit ini hanya menyentuh `docs/` dan salinan prompt; tidak ada gerbang, workflow, atau dokumentasi sesi lain yang dihapus atau dimodifikasi.
