@@ -10,7 +10,7 @@
 - Rust CI dibatasi ke `rust-core/**` dan `qa/**`; kontrak schema hanya ke `contracts/v1/**` dan validatornya.
 - Concurrency memakai workflow + ref dan membatalkan run lama pada ref yang sama.
 - Job memiliki timeout dan token read-only.
-- Cargo cache digunakan karena Cargo workspace terdeteksi. Rust CI mengunggah `rust-core/Cargo.lock` hasil resolusi runner sebagai artefak 7 hari (jika file tersedia), agar CORE dapat memakai lockfile aktual untuk bridge UniFFI. Gradle/R cache sudah ditangani workflow masing-masing saat proyeknya hadir.
+- Cargo cache digunakan karena Cargo workspace terdeteksi. Rust CI menjalankan `cargo generate-lockfile` bila lockfile belum ada, lalu mengunggah `rust-core/Cargo.lock` hasil resolusi runner sebagai artefak 7 hari (jika file tersedia), agar CORE dapat memakai lockfile aktual untuk bridge UniFFI. Gradle/R cache sudah ditangani workflow masing-masing saat proyeknya hadir.
 - Tes emulator, matrix ABI, dan retensi artefak belum relevan sebelum APK benar-benar dapat dibangun.
 
 ## Batas validasi kontrak
