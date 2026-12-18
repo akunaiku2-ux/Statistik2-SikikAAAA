@@ -18,7 +18,7 @@
 - Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
 - Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
-- Action: run QA Rust crates only after a reproducible CORE lockfile is committed; activate numeric comparison only after the live `run_method`/Job API is available on main.
+- Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
 - Status: PARTIALLY RESOLVED.
 
 ## BPLATFORM-0004: Native bridge handoff still lacks committed lockfile
