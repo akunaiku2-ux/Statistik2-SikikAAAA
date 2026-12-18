@@ -212,7 +212,7 @@ econ.ts.var | .svar | .vecm | .granger | .garch | .egarch | .gjr_garch | .foreca
 econ.diag.breusch_godfrey | .arch_lm | .jarque_bera | .chow | .quandt_andrews | .bai_perron | .cusum | .cusumsq
 econ.panel.pooled_ols | .fixed_effects | .random_effects | .first_difference | .specification_tests(chow,hausman,bp_lm)
 econ.panel.hdfe | .iv_2sls | .gmm_ab_diff | .gmm_ab_sys
-econ.micro.margins | .tobit | .heckman_two_step | .heckman_two_step | .quantile_regression
+econ.micro.margins | .tobit | .heckman_two_step | .quantile_regression
 econ.post.wald_test | .lincom | .nlcom
 
 causal.did.callaway_santanna | .sun_abraham | .imputation_borusyak | .lp_did | .honest_did | .event_study
