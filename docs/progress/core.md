@@ -27,3 +27,14 @@ Kepemilikan Charter tetap berlaku: CI/CD, Android cross-build, oracle R, QA, dan
 ## Batasan dan langkah berikut
 
 CORE melanjutkan pekerjaan pada wilayah miliknya. Pemilihan crate tetap mensyaratkan verifikasi versi, lisensi transitif, dan kompilasi Android sesuai A.9/B.3. Isu lisensi repository dicatat terpisah pada Issue #2.
+
+## C1 update (2026-12-18)
+
+Branch `agent-core/c1-foundation` now contains the initial five-crate workspace and the first statistical foundation:
+- SVD-based OLS with rank/non-finite/dimension guards and adversarial source tests.
+- Typed in-memory numeric Dataset model with shape/name validation.
+- Descriptive summary and OLS engine adapter.
+- Script-language identifiers.
+- Initial UniFFI Session, engine_info, and method catalogue.
+
+C1 remains incomplete. The A.7.1 dataset/Job/request/script/project methods and full A.8 catalogue are not yet implemented. No Cargo command has been executed and source tests have not been run. PR #4 is a draft stacked on PR #1: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/4. The head currently has no CI status or workflow run; see Issue #3 for the PLATFORM-owned runner setup.
