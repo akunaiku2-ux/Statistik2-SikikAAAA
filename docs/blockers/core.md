@@ -23,3 +23,12 @@
 - Status: OPEN.
 
 Tidak ada blocker yang dinyatakan selesai dan tidak ada tes yang dinyatakan lulus tanpa bukti run aktual.
+
+## BCORE-0004: PR merged without CI evidence
+
+- Fakta: GitHub melaporkan PR #1 merged ke `main` pada commit `81d6eed32c68f752e8a4a00a25c1ae8460013e0f`.
+- Pemeriksaan status pada head PR #1 menghasilkan daftar status kosong dan workflow runs kosong.
+- CORE tidak memanggil aksi merge.
+- Risiko: perubahan berikutnya dapat masuk tanpa Cargo/CI gates.
+- Eskalasi: Issue #3 meminta PLATFORM mengaktifkan workflow dan required status checks/branch protection.
+- Status: OPEN; PR #4 tetap draft dan tidak boleh digabung sebelum CI benar-benar lulus.
