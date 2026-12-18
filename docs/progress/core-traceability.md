@@ -13,7 +13,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.1 list_sample_datasets | Four fixed sample IDs and bilingual descriptions | Compiled/tested by GitHub CI run #20 |
 | A.7.1 new_session / Session | Session object and per-session dataset registry | Compiled/tested by GitHub CI run #20 |
 | A.7.1 dataset_open | Explicit unsupported adapter error for C2 formats | Exposed, not implemented |
-| A.7.1 load_sample_dataset | Four deterministic starter datasets | Implemented in source; uncompiled |
+| A.7.1 load_sample_dataset | Four deterministic starter datasets | Compiled/tested by GitHub CI run #20 |
 | A.7.1 dataset_rows | Bounded selected-column pagination | Compiled/tested by GitHub CI run #20 |
 | A.7.1 dataset_column_profile | Missing count, unique count, summary, 16-bin sparkline | Compiled/tested by GitHub CI run #20 |
 | A.7.1 dataset_apply | rename/drop/edit-cell only | Partial; rest C2 |
@@ -30,7 +30,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.5 Smart Variable Type Guard | Basic required roles, profile, seed, dataset and zero-variance predictor checks | Partial |
 | A.7.6 BridgeError/error codes | UniFFI `BridgeError::Failure { error_json }`, schema-shaped error envelope | Compiled/tested by GitHub CI run #20; full code coverage remains partial |
 | A.7.7 sample datasets | Four fixed IDs, deterministic embedded JSON fixtures loaded with `include_bytes!` | Smoke fixtures tested in CI run #20; C2-quality benchmark samples not yet complete |
-| B.2 workspace | Five required crates | Implemented in source; uncompiled |
+| B.2 workspace | Five required crates | Compiled/tested by GitHub CI run #20 |
 | A.9 dependency verification | Direct package review plus CI cargo-deny: advisories/bans/sources OK; workspace GPL license gate fails | Blocked on PLATFORM license decision and Android build |
 | B.3 numerical foundation | SVD OLS; NIST StRD Norris certified coefficients/R²/residual-SD fixture with 1e-10 tolerances; fixed-seed proptest affine recovery and residual orthogonality | Tests executed/passed in CI run #20; QR/Cholesky/Eigen and broader edge suites absent |
 | B.4 data engine/I/O | Numeric Dataset, row pagination, basic edit, undo/redo | Partial; Polars/I/O/format adapters/transforms/labels/missing codes absent |
