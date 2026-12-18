@@ -99,15 +99,13 @@ fn main() -> ExitCode {
     if report.exit_code() != 0 {
         println!("RESULT: FAIL");
         ExitCode::FAILURE
-    } else if report.count(oracle_harness::CaseStatus::PendingEngineInterface) > 0
-        || report.count(oracle_harness::CaseStatus::NotImplemented) > 0
-    {
-        println!(
-            "RESULT: INCOMPLETE — fixture/catalog readiness only; no numeric Rust-vs-R comparison was executed"
-        );
+    } else if value["differential_comparison"]["available"].as_bool() == Some(true) {
+        println!("RESULT: PASS — all available numeric comparisons completed within tolerance");
         ExitCode::SUCCESS
     } else {
-        println!("RESULT: PASS — all available numeric comparisons completed within tolerance");
+        println!(
+            "RESULT: INCOMPLETE — fixture/catalog checks completed; no numeric Rust-vs-R comparison was executed"
+        );
         ExitCode::SUCCESS
     }
 }
