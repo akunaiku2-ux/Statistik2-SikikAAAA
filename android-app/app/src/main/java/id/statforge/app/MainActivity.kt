@@ -5,13 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,14 +21,29 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import id.statforge.common.EngineFailureMapper
+import id.statforge.common.EngineRepository
+import id.statforge.common.SampleDataset
+import id.statforge.engine.api.EngineException
+import id.statforge.engine.api.EngineGateway
 import id.statforge.engine.api.EngineGatewayLoader
+import id.statforge.engine.api.EngineSession
+import id.statforge.engine.api.ContractJson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.jsonPrimitive
+import java.util.Locale
 
 private enum class Workspace(val title: String, val shortTitle: String, val description: String) {
     DATA("Data Studio", "Data", "Buka dan siapkan dataset untuk analisis."),
@@ -38,13 +55,12 @@ private enum class Workspace(val title: String, val shortTitle: String, val desc
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val gateway = EngineGatewayLoader.load()
-        setContent { StatForgeApp(engineAvailable = gateway != null) }
+        setContent { StatForgeApp(gateway = EngineGatewayLoader.load()) }
     }
 }
 
 @Composable
-private fun StatForgeApp(engineAvailable: Boolean) {
+private fun StatForgeApp(gateway: EngineGateway?) {
     var selected by rememberSaveable { mutableStateOf(Workspace.DATA) }
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -65,12 +81,21 @@ private fun StatForgeApp(engineAvailable: Boolean) {
             ) { padding ->
                 Column(
                     modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text("StatForge", style = MaterialTheme.typography.headlineMedium)
                     Text(selected.title, style = MaterialTheme.typography.titleLarge)
                     Text(selected.description, style = MaterialTheme.typography.bodyLarge)
-                    if (!engineAvailable) EngineMissingNotice()
+                    if (gateway == null) {
+                        EngineMissingNotice()
+                    } else if (selected == Workspace.DATA) {
+                        DataStudioStarter(gateway)
+                    } else {
+                        Text(
+                            "Workspace ini siap menerima katalog dan hasil dari mesin. Pilih Data untuk membuka dataset ketika gateway tersedia.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
         }
@@ -78,9 +103,105 @@ private fun StatForgeApp(engineAvailable: Boolean) {
 }
 
 @Composable
+private fun DataStudioStarter(gateway: EngineGateway) {
+    val languageTag = remember { Locale.getDefault().toLanguageTag() }
+    val scope = rememberCoroutineScope()
+    var samples by remember(gateway) { mutableStateOf<List<SampleDataset>>(emptyList()) }
+    var session by remember(gateway) { mutableStateOf<EngineSession?>(null) }
+    var loadingCatalog by remember(gateway) { mutableStateOf(true) }
+    var loadingSample by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var loadedInfo by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(gateway) {
+        try {
+            val loadedSession = withContext(Dispatchers.IO) { gateway.newSession() }
+            session = loadedSession
+            samples = EngineRepository(gateway).samples(languageTag)
+        } catch (failure: EngineException) {
+            notice = EngineFailureMapper.map(failure.errorJson, languageTag).message
+        } catch (_: Exception) {
+            notice = if (languageTag.startsWith("id")) {
+                "Katalog dataset belum dapat dimuat. Silakan coba lagi."
+            } else {
+                "The dataset catalog could not be loaded. Please try again."
+            }
+        } finally {
+            loadingCatalog = false
+        }
+    }
+
+    DisposableEffect(session) {
+        onDispose { session?.close() }
+    }
+
+    Text("Dataset contoh", style = MaterialTheme.typography.titleMedium)
+    if (loadingCatalog) {
+        CircularProgressIndicator()
+    } else if (samples.isEmpty() && notice == null) {
+        Text(
+            if (languageTag.startsWith("id")) "Mesin belum menyediakan dataset contoh." else "The engine has no sample datasets available yet.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    } else {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(samples, key = SampleDataset::id) { sample ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(sample.title, style = MaterialTheme.typography.titleSmall)
+                    if (sample.description.isNotBlank()) {
+                        Text(sample.description, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(
+                        if (sample.suitableFor.isEmpty()) "" else "Cocok untuk: ${sample.suitableFor.joinToString()}",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    Button(
+                        enabled = session != null && !loadingSample,
+                        onClick = {
+                            val activeSession = session ?: return@Button
+                            loadingSample = true
+                            notice = null
+                            loadedInfo = null
+                            scope.launch {
+                                try {
+                                    val rawInfo = withContext(Dispatchers.IO) {
+                                        activeSession.loadSampleDataset(sample.id)
+                                    }
+                                    val info = ContractJson.objectOrNull(rawInfo)
+                                    val name = info?.get("name")?.jsonPrimitive?.content
+                                    val rowCount = info?.get("n_rows")?.jsonPrimitive?.content
+                                    loadedInfo = if (name != null && rowCount != null) {
+                                        "$name · $rowCount baris"
+                                    } else {
+                                        if (languageTag.startsWith("id")) "Dataset berhasil dibuka." else "Dataset opened."
+                                    }
+                                } catch (failure: EngineException) {
+                                    notice = EngineFailureMapper.map(failure.errorJson, languageTag).message
+                                } catch (_: Exception) {
+                                    notice = if (languageTag.startsWith("id")) {
+                                        "Dataset tidak dapat dibuka. Periksa koneksi mesin lalu coba lagi."
+                                    } else {
+                                        "The dataset could not be opened. Check the engine and try again."
+                                    }
+                                } finally {
+                                    loadingSample = false
+                                }
+                            }
+                        },
+                    ) {
+                        Text(if (loadingSample) "Memuat…" else "Buka dataset")
+                    }
+                }
+            }
+        }
+    }
+    notice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    loadedInfo?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+}
+
+@Composable
 private fun EngineMissingNotice() {
     Column(
-        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(top = 12.dp),
     ) {
