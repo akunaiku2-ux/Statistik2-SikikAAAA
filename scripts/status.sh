@@ -73,7 +73,7 @@ generated=$(date -u +"%Y-%m-%d %H:%M UTC")
       echo "Tidak ada issue terbuka yang dapat dibaca."
     fi
     labels=$(gh label list --limit 100 --json name 2>/dev/null || echo '[]')
-    missing=$(jq -r 'map(.name) as $names | ["for:core","for:app","for:platform"] | map(select(. as $label | ($names | index($label)) == null)) | join(", ")' <<<"$labels")
+    missing=$(jq -r 'map(.name) as $names | ["for:core","for:app","for:platform"] | map(select(. as $wanted | ($names | index($wanted)) == null)) | join(", ")' <<<"$labels")
     if [[ -n "$missing" ]]; then
       echo
       echo "Label Charter yang belum tersedia: $missing."
