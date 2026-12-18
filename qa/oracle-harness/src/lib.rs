@@ -300,7 +300,9 @@ pub fn run(options: &RunOptions) -> Report {
     let engine_value: Value = serde_json::from_str(&engine_info).unwrap_or(Value::Null);
 
     let mut notes = Vec::new();
-    notes.push(format!("differential comparison unavailable: {DIFFERENTIAL_UNAVAILABLE_REASON}"));
+    notes.push(format!(
+        "differential comparison unavailable: {DIFFERENTIAL_UNAVAILABLE_REASON}"
+    ));
 
     let (catalog, catalog_value) = match load_catalog() {
         Ok(pair) => pair,

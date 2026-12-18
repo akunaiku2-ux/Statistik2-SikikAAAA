@@ -16,7 +16,7 @@ tmp=$(mktemp)
 code=${PIPESTATUS[0]}
 
 if [[ $code -ne 0 ]]; then
-  msg=$(head -c 4000 "$tmp" | tr '\n' '|' | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
+  msg=$(head -c 16000 "$tmp" | tr '\n' '|' | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
   echo "::error title=${label}::${msg}"
 fi
 rm -f "$tmp"

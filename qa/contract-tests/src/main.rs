@@ -60,8 +60,14 @@ fn main() -> ExitCode {
     }
 
     let methods = cat["methods"].as_array().map(Vec::len).unwrap_or(0);
-    let implemented = info["methods_implemented"].as_array().map(Vec::len).unwrap_or(0);
-    let planned = info["methods_planned"].as_array().map(Vec::len).unwrap_or(0);
+    let implemented = info["methods_implemented"]
+        .as_array()
+        .map(Vec::len)
+        .unwrap_or(0);
+    let planned = info["methods_planned"]
+        .as_array()
+        .map(Vec::len)
+        .unwrap_or(0);
     println!(
         "contract-tests: catalog {methods} method(s) ({implemented} implemented, {planned} planned)"
     );
