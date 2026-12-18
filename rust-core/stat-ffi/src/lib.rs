@@ -190,7 +190,7 @@ fn dataset_info(dataset: &Dataset) -> Value {
             "measure": "scale",
             "value_labels": {},
             "user_missing": [],
-            "n_missing": column.values.iter().filter(|value| value.is_none_or(|number| !number.is_finite())).count()
+            "n_missing": column.values.iter().filter(|value| match value { None => true, Some(number) => !number.is_finite() }).count()
         })).collect::<Vec<_>>()
     })
 }
@@ -504,6 +504,9 @@ impl Session {
     fn register_dataset(&self, dataset: Dataset) -> Value {
         let info = dataset_info(&dataset);
         let mut datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+        if datasets.contains_key(&dataset.id) {
+            return error_value("E_INVALID_REQUEST","ID dataset sudah digunakan dalam sesi ini.","The dataset ID is already used in this session.",json!({"dataset_id":dataset.id}));
+        }
         datasets.insert(dataset.id.clone(), dataset);
         info
     }
@@ -762,7 +765,7 @@ pub fn engine_info() -> String {
         "contract_version":"1.0",
         "git_sha":option_env!("GITHUB_SHA").unwrap_or("unknown"),
         "methods_implemented":["general.descriptives.summary","general.reg.ols"],
-        "methods_planned":METHOD_IDS.iter().filter(|id|**id!="general.descriptives.summary" && **id!="general.reg.ols").copied().collect::<Vec<_>>()
+        "methods_planned":METHOD_IDS.iter().filter(|id|*id!="general.descriptives.summary" && *id!="general.reg.ols").copied().collect::<Vec<_>>()
     }))
 }
 
@@ -783,7 +786,7 @@ pub fn new_session() -> Arc<Session> {
 
 #[cfg(test)]
 mod tests {
-    use super::{engine_info,list_methods,list_sample_datasets,new_session};
+    use super::{engine_info,list_methods,list_sample_datasets,new_session,METHOD_IDS};
     use serde_json::Value;
 
     #[test]
