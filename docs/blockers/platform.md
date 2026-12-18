@@ -50,10 +50,10 @@
 - Status: OPEN.
 
 ## BPLATFORM-0008: Automatic status PR creation is restricted by repository settings
-- Evidence: status monitor can update `agent-platform/status-report`, but repository settings disallow GitHub Actions from creating pull requests; workflow falls back to a compare URL/job summary.
+- Evidence: status monitor run #50238401746 successfully generated and pushed `agent-platform/status-report`; its log confirms repository settings prevent GitHub Actions from creating PRs. PLATFORM manually opened PR #47 from that branch and merged it after CI Guard success. Automation itself still cannot open a new PR.
 - Impact: `docs/STATUS.md` can be generated on the report branch but cannot be automatically proposed when no status PR is already open.
 - Tracking: `docs/ci/README.md` (operational note).
-- Action: keep the fallback and do not claim fully automatic status PR creation.
+- Action: retain the compare URL/job-summary fallback; when autonomous follow-through is available, PLATFORM can create/merge the status PR through the GitHub integration. Do not claim the Actions workflow itself can create PRs.
 - Status: OPEN.
 
 
@@ -63,3 +63,11 @@
 - Tracking: Issue #14 and CORE PR #6.
 - Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
 - Status: OPEN.
+
+
+## BPLATFORM-0010: Version-tag release must fail closed before APP exists
+- Evidence: PR #50 merged `release.yml` guard requiring executable `android-app/gradlew` and settings for `v*` tag events; regression test passed in CI Guard #50238798487.
+- Impact: prevents a version tag from receiving a green workflow result when no Android project is available. Non-tag main pushes remain conditional while APP is incomplete.
+- Tracking: `docs/release/README.md`, Issue #42.
+- Action: keep tag release gated until APP wrapper/API, CORE native bridge/lockfile, and license audits are ready.
+- Status: RESOLVED (guard implemented); actual APK/release remains blocked by BPLATFORM-0002/0004/0006 and GPL policy.
