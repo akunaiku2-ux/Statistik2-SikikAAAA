@@ -9,6 +9,7 @@ class AndroidBridgeWorkflowContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.android = (ROOT / ".github/workflows/ci-android.yml").read_text(encoding="utf-8")
+        cls.release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         cls.rust = (ROOT / ".github/workflows/ci-rust.yml").read_text(encoding="utf-8")
 
     def test_android_sdk_setup_avoids_removed_tools_package_and_uses_node24_actions(self):
@@ -17,6 +18,16 @@ class AndroidBridgeWorkflowContractTests(unittest.TestCase):
         self.assertIn("android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4", self.android)
         self.assertIn("packages: platform-tools platforms;android-36", self.android)
         self.assertNotIn("android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407", self.android)
+
+    def test_sdk_setup_diagnostics_do_not_mask_failures(self):
+        for name, workflow in (("ci-android", self.android), ("release", self.release)):
+            with self.subTest(workflow=name):
+                self.assertIn("Report Android SDK setup diagnostics", workflow)
+                self.assertIn("if: always()", workflow)
+                self.assertIn("sdkmanager --version || true", workflow)
+                self.assertIn("java -version || true", workflow)
+                self.assertIn("ANDROID_SDK_ROOT", workflow)
+                self.assertIn("packages: platform-tools platforms;android-36", workflow)
 
     def test_native_readiness_is_independent_of_gradle_wrapper(self):
         self.assertIn('echo "available=true" >> "$GITHUB_OUTPUT"', self.android)

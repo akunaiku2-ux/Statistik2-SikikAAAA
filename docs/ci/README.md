@@ -58,3 +58,4 @@ APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field
 - Release workflow memblokir Issue #2/#14/#22/#40, membuat catatan rilis dari tiga dokumen progres agen, menghasilkan `SHA256SUMS`, dan hanya memublikasikan tag dengan `--verify-tag`; tanpa signing secret, tag menjadi prerelease debug-signed.
 
 - Android SDK setup uses `android-actions/setup-android@v4.0.4` with explicit `platform-tools platforms;android-36`; v4 no longer requests Google's removed `tools` package. JDK setup uses `actions/setup-java@v6.3.0` (Node 24) with Java 17 and problem matchers. Root cause and regression are tracked by Issue #54 until APP PR CI completes.
+- CI Android and release also run non-masking SDK diagnostics (`ANDROID_SDK_ROOT`, Java, and `sdkmanager --version`) with `always()` so a future setup failure remains visible without hiding the original error. This does not count as an Android SDK or Gradle pass.
