@@ -14,7 +14,7 @@
 - Native bridge helper scripts/build_android_engine.sh and docs/ci/engine-bridge.md merged. The helper fails closed until CORE commits Cargo.lock and aligns the cdylib name to libstatforge.so (Issue #14); it has not been run against a real Android target.
 - PR #15 merged: Android release gates and signing procedure documented. No APK or release has been produced.
 - PR #20 merged at 1a8f005: conditional Android CI/release workflows, pinned Android/Rust toolchains, release license gates, and shell syntax validation are active. CI Guard passed; Android job completed with the expected conditional skip because the APP Gradle project is absent.
-- Issue #9 (CORE rustfmt) has since been closed. Latest CORE run observed: rustfmt and Clippy passed; unit tests were running and cargo-deny had not yet completed at last check. PLATFORM has not modified CORE paths.
+- Issue #9 (CORE rustfmt) has since been closed. Latest CORE PR #6 CI run #35: rustfmt, Clippy, and unit tests passed; cargo-deny installation was still in progress at last check, so the full Rust job is not yet green. PLATFORM has not modified CORE paths.
 
 ## Open blockers / peer dependencies
 - Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9 APK dependency policy. Release workflow blocks while open.
