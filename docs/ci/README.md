@@ -23,3 +23,10 @@
 
 ## Troubleshooting
 Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau path yang melanggar ownership. Untuk Rust, periksa output tahap pertama yang gagal; kegagalan rustfmt pada CORE-owned source dilaporkan melalui Issue #9 dan tidak diperbaiki oleh PLATFORM.
+
+## Android dan release workflow (conditional)
+
+- `ci-android.yml` hanya menjalankan Gradle ketika `android-app/gradlew` dan `android-app/settings.gradle.kts` benar-benar ada. PR menjalankan unit test, lint, dan debug APK; push `main` menjalankan tes/lint serta release APK jika signing secrets lengkap, atau debug-signed fallback yang diberi label.
+- Gradle cache hanya diaktifkan setelah wrapper/project Gradle terdeteksi melalui `gradle/actions/setup-gradle`; tidak ada cache ganda dari `setup-java`.
+- `release.yml` mempertahankan concurrency non-cancellable untuk rilis, memblokir rilis selama Issue #2 (GPL policy) masih terbuka, memeriksa alignment 16 KB pada APK final, dan membuat GitHub Release hanya untuk tag `v*`.
+- Selama Android project belum ada, kedua workflow menyelesaikan job dengan notice eksplisit dan tidak membuat APK palsu.
