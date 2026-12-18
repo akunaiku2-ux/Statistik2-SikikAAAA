@@ -24,3 +24,11 @@
 - Impact: YAML/actionlint and Rust test status not yet known.
 - Action: inspect run logs, fix errors in the same PR, then merge only if required checks are green or an explicitly documented external policy blocks merge.
 - Status: OPEN.
+
+
+## BPLATFORM-0005: Native bridge inputs not ready
+- Evidence: CORE PR #6 currently lacks `rust-core/Cargo.lock`; `rust-core/stat-ffi/Cargo.toml` does not explicitly name the cdylib `statforge` required by Charter A.7.1.
+- Impact: PLATFORM cannot pin UniFFI bindgen to the lockfile or consume the expected `libstatforge.so` output. The bridge build preflight fails closed rather than renaming an unverified artifact.
+- Tracking: Issue #14 (created with built-in `bug` label because repository Charter labels `for:core`/`for:app`/`for:platform` are not provisioned).
+- Action: CORE to commit Cargo.lock and set/confirm the cdylib target name; PLATFORM will then execute the Android build once APP's Gradle project/API exists.
+- Status: OPEN.

@@ -14,7 +14,7 @@ Belum ada APK yang dapat dirilis: branch `main` belum memiliki proyek Android/Gr
 
 ## Penandatanganan
 
-Saat Android project hadir, workflow release akan menggunakan Android keystore dari GitHub Actions secrets (bukan file di repo). Nama secret yang akan dipakai:
+Saat Android project hadir, workflow release memakai NDK r30 LTS (`30.0.16248370`) dan cargo-ndk `4.1.2`; workflow release akan menggunakan Android keystore dari GitHub Actions secrets (bukan file di repo). Nama secret yang akan dipakai:
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
@@ -26,7 +26,7 @@ Pengisian/rotasi secret keystore merupakan satu-satunya langkah rilis yang memer
 
 ## Gerbang lisensi
 
-Sebelum rilis, audit dependensi Rust dan Gradle. Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
+Sebelum rilis, audit dependensi Rust dan Gradle. Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; mismatch nama cdylib/Cargo.lock ditrack di Issue #14. Release workflow memblokir keduanya sampai ditutup dengan bukti perbaikan. Jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
 
 ## Urutan rilis ketika APP tersedia
 

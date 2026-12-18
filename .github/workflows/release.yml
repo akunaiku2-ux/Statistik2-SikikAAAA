@@ -1,0 +1,189 @@
+name: StatForge Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "android-app/**"
+      - "rust-core/**"
+      - "scripts/build_android_engine.sh"
+      - "scripts/verify_elf_alignment.sh"
+      - "scripts/build_android_engine.sh"
+      - "deny.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: statforge-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Android artifact (conditional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Detect Android Gradle project
+        id: detect
+        shell: bash
+        run: |
+          if [[ -x android-app/gradlew && ( -f android-app/settings.gradle.kts || -f android-app/settings.gradle ) ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            if [[ -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
+              echo "bridge=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "bridge=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Native bridge build deferred until both engine-bridge and engine-api modules exist."
+            fi
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "bridge=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release skipped: APP Android Gradle project is not present."
+          fi
+      - name: Check required GitHub CLI
+        if: steps.detect.outputs.available == 'true'
+        run: gh --version
+      - name: Require engine bridge modules for release
+        if: steps.detect.outputs.available == 'true' && steps.detect.outputs.bridge != 'true'
+        run: |
+          echo "::error::Release blocked: both engine-api and engine-bridge Gradle modules are required."
+          exit 1
+      - name: Block release while GPL policy issue remains open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 2 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #2 (GPL-3.0 policy) is still open."
+            exit 1
+          fi
+      - name: Block release while CORE bridge prerequisites remain open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 14 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #14 (Cargo.lock and libstatforge.so contract) is still open."
+            exit 1
+          fi
+      - name: Install stable Rust for release dependency audit
+        if: steps.detect.outputs.available == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - name: Cache Cargo for release dependency audit
+        if: steps.detect.outputs.available == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            rust-core -> rust-core/target
+      - name: Audit Rust dependency licenses and advisories
+        if: steps.detect.outputs.available == 'true'
+        run: |
+          test -f rust-core/Cargo.lock || { echo "::error::rust-core/Cargo.lock is required for release reproducibility."; exit 1; }
+          cargo install cargo-deny --version 0.22.3 --locked
+          cd rust-core && cargo deny --config ../deny.toml check
+      - name: Set up JDK
+        if: steps.detect.outputs.available == 'true'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        if: steps.detect.outputs.available == 'true'
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Install pinned Android NDK r30 LTS
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          sdkmanager --install "ndk;30.0.16248370"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
+      - name: Set up Rust Android toolchain
+        if: steps.detect.outputs.bridge == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - name: Install pinned cargo-ndk and UniFFI CLI
+        if: steps.detect.outputs.bridge == 'true'
+        run: |
+          cargo install cargo-ndk --version 4.1.2 --locked
+          cargo install uniffi --version 0.33.0 --features cli --bin uniffi-bindgen --locked
+      - name: Build Rust bridge and generate Kotlin bindings
+        if: steps.detect.outputs.bridge == 'true'
+        run: scripts/build_android_engine.sh
+      - name: Set up Gradle and cache
+        if: steps.detect.outputs.available == 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Detect signing configuration
+        if: steps.detect.outputs.available == 'true'
+        id: signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::notice::No complete signing secret set; only a clearly labeled debug-signed APK will be produced."
+          fi
+      - name: Prepare keystore for release signing
+        if: steps.detect.outputs.available == 'true' && steps.signing.outputs.mode == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/statforge-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/statforge-release.jks" >> "$GITHUB_ENV"
+      - name: Build release APK
+        if: steps.detect.outputs.available == 'true' && steps.signing.outputs.mode == 'release'
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease
+      - name: Build debug-signed fallback APK
+        if: steps.detect.outputs.available == 'true' && steps.signing.outputs.mode == 'debug'
+        working-directory: android-app
+        run: ./gradlew :app:assembleDebug
+      - name: Verify 16 KB ELF alignment
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
+          [[ -n "$apk" ]] || { echo "No APK found after build." >&2; exit 1; }
+          scripts/verify_elf_alignment.sh "$apk"
+      - name: Upload APK artifact
+        if: steps.detect.outputs.available == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-${{ steps.signing.outputs.mode }}-${{ github.ref_name }}
+          path: android-app/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish GitHub release (tag only)
+        if: steps.detect.outputs.available == 'true' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
+          if [[ "$SIGNING_MODE" == "release" ]]; then
+            gh release create "$GITHUB_REF_NAME" "$apk" --generate-notes
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" --prerelease --notes "DEBUG-SIGNED FALLBACK: not a production release. Configure the Android signing secrets before distributing a production APK."
+          fi
