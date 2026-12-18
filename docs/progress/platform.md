@@ -105,3 +105,11 @@
 - A read-only audit of CORE PR #6 found `dataset_open`, `run_script`, `model_import`, `project_save`, `project_open`, and `export_table` still unconditionally return `E_METHOD_NOT_IMPLEMENTED`. These are A.7.1 operations, not planned A.8 method IDs; Issue #40 was opened for CORE. No CORE source was modified.
 - APP PR #33 now contains the Charter `:engine-api` interfaces and settings file, but no executable Gradle wrapper yet; Android CI therefore skips Gradle/JVM tasks. Issue #42 records the wrapper handoff with the exact CI evidence.
 - Issue #14 was refreshed with the latest lockfile, artifact-name, and CI facts. The artifact is still not available and the native build/alignment has not run.
+
+## P4/P5 QA workspace and live contract readiness (2026-12-18)
+
+- Branch `agent-platform/qa-contract-harness` ports the QA workspace and harness from the non-compliant `arena/*` PR #38 into an ownership-compliant PLATFORM branch. The CORE-owned `docs/agent-core/MASTER-PROMPT.md` edit was deliberately excluded.
+- Added `qa/oracle-harness` and `qa/contract-tests` as separate Cargo workspace crates, plus `scripts/validate_engine_outputs.py` and the `engineInfo`/`catalog` schema definitions. Contract tests call the real `stat-ffi` `engine_info`, `list_methods`, and `new_session` APIs; no mock engine is used.
+- Oracle harness currently validates fixture shape/IDs against the live method catalog and reports `not_implemented`, `missing_from_catalog`, or `pending_engine_interface`. It does not claim numeric Rust-vs-R comparison until `run_method`/Job is available on `main` and actually called.
+- `ci-oracle` and `ci-contract` always run R/schema validation but skip Rust runtime execution explicitly until `rust-core/Cargo.lock` is committed (Issue #14). `ci-rust` checks QA formatting and conditionally runs QA Clippy/tests only when the CORE lockfile exists; cargo-deny remains scoped to APK-linked `rust-core`, not the dev-only QA workspace.
+- CI workflows and schema smoke tests are pending validation on this PR. No QA Rust compile/test or numeric comparison is claimed yet.
