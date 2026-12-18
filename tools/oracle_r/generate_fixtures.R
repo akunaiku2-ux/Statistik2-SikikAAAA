@@ -52,7 +52,7 @@ longley_expected <- list(
 )
 longley_request <- list(contract = "1.0", method_id = "general.reg.ols",
   dataset_id = "fixture.nist.longley", profile = "neutral",
-  roles = list(dependent = "y", predictors = paste0("x", 1:6)),
+  roles = list(dependent = list("y"), predictors = as.list(paste0("x", 1:6))),
   options = list(intercept = TRUE), seed = 0)
 write_fixture("general.reg.ols", "nist_longley", longley_request,
   as.list(longley), longley_expected,
@@ -68,7 +68,7 @@ tt_expected <- list(statistic = unname(tt$statistic), df = unname(tt$parameter),
   conf_int = unname(tt$conf.int), n = length(sleep_values))
 tt_request <- list(contract = "1.0", method_id = "general.ttest.one_sample",
   dataset_id = "fixture.r.sleep.group1", profile = "neutral",
-  roles = list(test = "extra"), options = list(mu = 0, alternative = "two.sided"),
+  roles = list(test = list("extra")), options = list(mu = 0, alternative = "two.sided"),
   seed = 0)
 write_fixture("general.ttest.one_sample", "r_sleep_group1", tt_request,
   list(extra = as.list(sleep_values)), tt_expected,
@@ -89,7 +89,7 @@ anova_expected <- list(
 )
 anova_request <- list(contract = "1.0", method_id = "general.anova.oneway",
   dataset_id = "fixture.r.plantgrowth", profile = "neutral",
-  roles = list(dependent = "weight", factor = "group"),
+  roles = list(dependent = list("weight"), factor = list("group")),
   options = list(posthoc = "none"), seed = 0)
 write_fixture("general.anova.oneway", "r_plantgrowth", anova_request,
   list(weight = as.list(pg$weight), group = as.list(as.character(pg$group))),
