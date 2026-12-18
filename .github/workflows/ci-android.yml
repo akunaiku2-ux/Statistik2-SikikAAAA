@@ -114,7 +114,7 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
         run: |
-          ./gradlew :app:generateThirdPartyLicenses
+          ./gradlew --no-parallel :app:generateThirdPartyLicenses
           python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
       - name: Unit tests, lint, and debug APK (pull request)
         if: steps.detect.outputs.available == 'true' && github.event_name == 'pull_request'
