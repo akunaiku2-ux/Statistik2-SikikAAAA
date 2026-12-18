@@ -1,0 +1,12 @@
+[package]
+name = "stat-engine"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+stat-data = { path = "../stat-data" }
+stat-linalg = { path = "../stat-linalg" }
+serde.workspace = true
