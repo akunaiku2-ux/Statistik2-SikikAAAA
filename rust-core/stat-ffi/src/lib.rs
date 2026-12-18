@@ -335,7 +335,7 @@ impl Job {
                 state.progress = 10;
                 state.stage = "computing".into();
             }
-            let outcome = operation();
+            let outcome = catch_unwind(AssertUnwindSafe(operation)).unwrap_or_else(|_| Err(internal_error()));
             let mut state = worker_job.state.lock().unwrap_or_else(|poison| poison.into_inner());
             if worker_job.cancelled.load(Ordering::Acquire) {
                 state.state = "cancelled".into();
@@ -695,7 +695,7 @@ impl Session {
                     parse_column_list(roles.and_then(|v|v.get("variables")).or_else(||roles.and_then(|v|v.get("variable"))))
                 } else if method=="general.reg.ols" {
                     let mut values=parse_column_list(roles.and_then(|v|v.get("independent")));
-                    values.extend(parse_column_list(roles.and_then(|v|v.get("dependent")));
+                    values.extend(parse_column_list(roles.and_then(|v|v.get("dependent"))));
                     values
                 } else {Vec::new()};
                 for name in selected {
