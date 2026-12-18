@@ -208,7 +208,7 @@ jobs:
         run: |
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           [[ -n "$apk" ]] || { echo "No APK found for checksum." >&2; exit 1; }
-          sha256sum "$apk" > android-app/app/build/outputs/SHA256SUMS
+          (cd "$(dirname "$apk")" && sha256sum "$(basename "$apk")") > android-app/app/build/outputs/SHA256SUMS
       - name: Generate release notes from all agent progress
         if: steps.detect.outputs.available == 'true'
         env:
