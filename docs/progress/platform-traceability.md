@@ -68,3 +68,16 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | CORE FFI bridge surface audit | Read-only inspection of `agent-core/c1-runtime` `rust-core/stat-ffi/src/lib.rs` | Issue #40 records six A.7.1 operations that still always return `E_METHOD_NOT_IMPLEMENTED`; no CORE files changed. |
 | APP Engine API handoff | Read-only inspection of APP PR #33 `android-app/engine-api`; Issue #42 | Charter interfaces exist on APP branch; executable Gradle wrapper missing, so Android CI skips. Issue #42 records the wrapper handoff. |
 | Cargo.lock handoff | Issue #14; `.github/workflows/ci-rust.yml` | PR #31 upload step is merged, but CORE PR #6 has not yet been rerun against it; no artifact/committed lockfile confirmed. |
+
+
+## Siklus PR #38 — audit master prompt & harness QA (2026-12-18)
+
+| Persyaratan | Implementasi | Bukti / batas klaim |
+|---|---|---|
+| Master prompt tersimpan byte-identik (perintah pemilik) | `docs/agent-core/MASTER-PROMPT.md` | `cmp` + SHA-256 `48e9ce56…` identik dengan lampiran sumber; hanya newline akhir yang diperbaiki |
+| B.5 oracle harness | `qa/oracle-harness/**`, langkah harness di `ci-oracle.yml` | Dibuat pada PR #38; bukti eksekusi = run CI PR #38 (diisi setelah run selesai). Perbandingan numerik tertunda `run_method` (PR #6 CORE) — tidak diklaim |
+| B.6 tes kontrak runtime | `qa/contract-tests/**`, `scripts/validate_engine_outputs.py`, `ci-contract.yml` | Invarian katalog↔engine_info, format ID, unik, tanpa `panicked at`, sesi berbeda, validasi `$defs` atas keluaran nyata. Invarian `run_method`/Job tertunda runtime C1 — tidak disimulasikan |
+| Skema `engineInfo` (aditif A.7.1) | `contracts/v1/statforge.schema.json` `$defs.engineInfo` | Smoke valid/invalid `check_contract_schema.py` + `validate_engine_outputs.py` exit 0 dijalankan lokal |
+| B.2 deteksi perubahan + gerbang workspace `qa` | `.github/workflows/ci-rust.yml` | YAML tervalidasi lokal; digabung dengan langkah lockfile + unggah artefak + `workflow_dispatch` sesi lain tanpa menghapusnya |
+| B.2 trigger oracle sesuai spesifikasi | `.github/workflows/ci-oracle.yml` (`rust-core/**`, `tools/oracle_r/**`, `qa/**`) | YAML tervalidasi lokal; run = bukti CI PR #38 |
+| Keamanan trigger rilis tag | `.github/workflows/release.yml` (blok `paths` dihapus) | Menghapus entri `build_android_engine.sh` duplikat dan risiko tag `v*` tidak ter-trigger; YAML tervalidasi lokal |
