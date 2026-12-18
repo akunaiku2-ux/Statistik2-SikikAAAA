@@ -44,3 +44,9 @@
 - PR #28 merged: status monitor now refreshes on changes to agent instructions, CI/release docs, workflows, and scripts while excluding docs/STATUS.md to avoid loops.
 - GitHub Actions repository setting currently blocks Actions from creating PRs. The status workflow still pushes agent-platform/status-report; a human/connected GitHub action must create the PR unless the owner enables the repository setting.
 - Issue #14 is partially resolved on the latest CORE PR #6 head: [lib] name = "statforge" is present, but Cargo.lock remains absent; the bridge helper still fails closed until the lockfile is committed and artifact verified.
+
+
+## Follow-up Issue #14 — lockfile handoff
+- PR #31 menambahkan upload-artifact untuk `rust-core/Cargo.lock` setelah Rust job, dengan `if: always()`, peringatan bila file tidak ada, dan retensi 7 hari.
+- Tujuan: CORE mengunduh lockfile hasil resolusi Cargo aktual dari GitHub Actions, bukan lockfile yang disintesis manual. PLATFORM tidak mengubah `rust-core/**`.
+- Artefak baru dapat diverifikasi setelah workflow berjalan pada commit PR yang mengandung perubahan ini.
