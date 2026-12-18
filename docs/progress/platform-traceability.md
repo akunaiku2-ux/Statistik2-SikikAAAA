@@ -101,3 +101,8 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Repository status registry count | `scripts/status.sh` | Frozen A.8 registry count is reported separately from unavailable runtime implemented/planned counts. |
 
 | Android SDK/JDK CI setup | `.github/workflows/ci-android.yml`, `.github/workflows/release.yml`, `scripts/tests/test_android_bridge_workflow.py`, `scripts/tests/test_qa_workflow_contract.py` | Run #50239045663 proved v3 failed because `sdkmanager tools` is no longer served. Updated to `android-actions/setup-android@v4.0.4` with `platform-tools platforms;android-36` and `actions/setup-java@v6.3.0` (Node 24); CI validation pending. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| APP Gradle config prerequisite for release | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py`, `docs/release/CHECKLIST.md` | Release now blocks open Issue #68. APP PR #53 run #50240889009 passed SDK/wrapper setup but failed at obsolete Kotlin Android plugin under AGP 9; Issue #68 tracks fix. No license report or APK build pass. |
