@@ -35,3 +35,11 @@ Sebelum rilis, audit dependensi Rust dan Gradle. Dependensi yang ditautkan ke AP
 3. Hasilkan `THIRD_PARTY_LICENSES` dan checksum SHA-256.
 4. Upload APK dan catatan rilis yang merujuk progres CORE, APP, PLATFORM.
 5. Simpan bukti run dan checksum pada catatan rilis; jangan menganggap upload sukses sebelum GitHub mengonfirmasi.
+
+## Gradle dependency license report contract
+
+Before an APK can be uploaded, APP must implement `:app:generateThirdPartyLicenses` and write:
+- `app/build/outputs/THIRD_PARTY_LICENSES.json` with a top-level `components` array; each entry contains non-empty `group`, `name`, `version`, and a `licenses` array of SPDX identifiers.
+- `app/build/outputs/THIRD_PARTY_LICENSES.md` for humans.
+
+PLATFORM validates the JSON against Charter A.9's exact allowlist (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, MPL-2.0, BSL-1.0, Zlib, ISC, Unicode-3.0). Missing, unknown, or prohibited license metadata blocks the build. Tracking: Issue #22.
