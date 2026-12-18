@@ -6,11 +6,13 @@ on:
     paths:
       - "rust-core/**"
       - "qa/**"
+      - ".github/workflows/ci-rust.yml"
   push:
     branches: [main]
     paths:
       - "rust-core/**"
       - "qa/**"
+      - ".github/workflows/ci-rust.yml"
 
 permissions:
   contents: read
@@ -47,3 +49,11 @@ jobs:
         run: cargo install cargo-deny --locked
       - name: Check dependency licenses and advisories
         run: cargo deny --manifest-path rust-core/Cargo.toml check
+      - name: Upload resolved Cargo.lock for native bridge handoff
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rust-core-cargo-lock-${{ github.sha }}
+          path: rust-core/Cargo.lock
+          if-no-files-found: warn
+          retention-days: 7
