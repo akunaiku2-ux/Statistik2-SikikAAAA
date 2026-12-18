@@ -26,7 +26,7 @@
 | UI awal 4 workspace + mesin absen jujur | `app/.../MainActivity.kt` | Navigasi Compose kerangka; belum adaptive, belum fitur workspace dan belum compile 🟡 |
 | Fake gateway di tes, hasil end-to-end sample, test UI | `src/test`, `src/androidTest` | Belum dibuat ⏳ |
 | Tema API Material 3 Expressive terverifikasi | `core-designsystem`, ADR | Belum diimplementasi/compile; ADR menyatakan secara eksplisit belum terverifikasi ⏳ |
-| Wrapper Gradle dengan checksum (issue #42) | `android-app/gradlew*`, `gradle/wrapper/**` | Belum dibuat; JDK/Gradle tidak tersedia, versi dan checksum tak akan ditebak 🚫 |
+| Wrapper Gradle dengan checksum (issue #42) | `android-app/gradlew*`, `gradle/wrapper/**` | PR #53 memuat wrapper resmi Gradle 9.9.4; SHA jar `621008af…cdaf8` dan distribusi `b2e94884…e9f9b` cocok dengan daftar checksums resmi. Github CI belum mencapai `./gradlew --version` karena gagal lebih awal saat setup Android SDK 🟡 |
 | `assembleDebug`, `testDebugUnitTest`, lint | Gradle | Belum dapat dijalankan; tidak ada JDK/Gradle/wrapper 🚫 |
 
 ## A2–A7 / DoD APP
@@ -38,7 +38,7 @@
 | Output APA, sitasi, grafik, ekspor tabel/SVG/PNG | ⏳ | Belum dimulai |
 | Model Canvas lengkap, undo/redo, auto-save | ⏳ | Belum dimulai |
 | Poles: lokalisasi UI, aksesibilitas, haptik, AMOLED, adaptive/tablet | ⏳ | Belum dimulai |
-| Issue #22: report lisensi dependency Gradle | ⏳ | Belum ditangani; wajib sebelum release gate |
+| Issue #22: report lisensi dependency Gradle | 🟡 | Implementasi report/normalisasi di PR #53; belum terverifikasi karena run GitHub berhenti pada SDK setup |
 | Enam hukum UX, 3-tap-to-first-result | ⏳ | Belum diimplementasikan/dibuktikan dengan tes |
 | Zero dead UI/semua metode implemented dapat dijalankan | ⏳ | Skeleton bukan aplikasi fungsional |
 | Completion Audit dua putaran | 🚫 | Belum dilakukan; seluruh DoD belum tercapai |
