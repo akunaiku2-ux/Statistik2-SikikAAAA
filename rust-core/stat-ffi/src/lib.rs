@@ -336,6 +336,8 @@ impl Job {
                     state.state = "cancelled".into();
                     state.progress = 100;
                     state.stage = "cancelled".into();
+                    state.result = None;
+                    state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
                     return;
                 }
                 state.state = "running".into();
@@ -391,14 +393,9 @@ impl Job {
 
     pub fn cancel(&self) {
         let _ = catch_unwind(AssertUnwindSafe(|| {
-            self.cancelled.store(true, Ordering::Release);
-            let mut state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
+            let state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
             if state.state == "queued" || state.state == "running" {
-                state.state = "cancelled".into();
-                state.progress = 100;
-                state.stage = "cancelled".into();
-                state.result = None;
-                state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+                self.cancelled.store(true, Ordering::Release);
             }
         }));
     }
