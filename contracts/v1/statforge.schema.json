@@ -1028,6 +1028,42 @@
         }
       },
       "additionalProperties": true
+    },
+    "engineInfo": {
+      "type": "object",
+      "description": "Charter A.7.1 engine_info() payload.",
+      "required": [
+        "engine_version",
+        "contract_version",
+        "git_sha",
+        "methods_implemented",
+        "methods_planned"
+      ],
+      "properties": {
+        "engine_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "git_sha": {
+          "type": "string"
+        },
+        "methods_implemented": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "methods_planned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
     }
   }
 }
