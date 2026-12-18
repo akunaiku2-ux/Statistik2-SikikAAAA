@@ -185,8 +185,17 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
         run: |
-          ./gradlew --no-parallel :app:generateThirdPartyLicenses
-          python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
+          set -euo pipefail
+          ./gradlew --no-parallel --stacktrace :app:generateThirdPartyLicenses 2>&1 | tee "$RUNNER_TEMP/gradle-license-report.log"
+          python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md 2>&1 | tee -a "$RUNNER_TEMP/gradle-license-report.log"
+      - name: Upload Gradle license diagnostics
+        if: always() && steps.detect.outputs.available == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-gradle-license-diagnostics-${{ github.sha }}
+          path: ${{ runner.temp }}/gradle-license-report.log
+          if-no-files-found: warn
+          retention-days: 7
       - name: Detect signing configuration
         if: steps.detect.outputs.available == 'true'
         id: signing

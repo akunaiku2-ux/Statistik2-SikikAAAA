@@ -188,6 +188,13 @@
 - Added a workflow regression test and ADR `PLATFORM-0004` rationale. Local validation actually run: 37 Python tests passed, all workflow YAML parsed, all shell scripts passed `bash -n`, and `git diff --check` passed.
 - This is not an APP fix or build pass. APP must rebase/apply the workflow change and rerun `:app:generateThirdPartyLicenses`, the PLATFORM validator, tests, lint, and APK. Issues #22/#68 remain open; no license JSON/Markdown or APK pass is claimed.
 
+## Gradle failure diagnostics handoff (2026-12-18; CI verification pending)
+
+- APP PR #53 head `1ff52ef` still fails CI Android run #50242721759 at `Generate and audit Gradle runtime license report`; Guard run #50242721831 passed. The head no longer declares `kotlin-android`, so the earlier obsolete-Kotlin error is historical and is not asserted as the current root cause. Exact stderr was not available through the accessible API/web log views.
+- This PLATFORM change adds `--stacktrace`, captures Gradle and validator output with `tee`, and uploads `gradle-license-report.log` for 7 days when APP is available. `set -euo pipefail` preserves failure; the diagnostics artifact does not relax the license gate.
+- Local validation actually run: 38 Python tests passed, all workflow YAML parsed, all shell scripts passed `bash -n`, and `git diff --check` passed. Temporary fake-command harnesses also preserved Gradle failure exit 42 (validator not run) and validator failure exit 43 through `tee`.
+- CI execution for this change is pending. APP must rebase/apply it and provide the complete log plus actual report/validator/test/lint/APK evidence; Issues #22/#68 remain open.
+
 
 ## Siklus kelanjutan master prompt — cek issue berlabel & ulasan lisensi (2026-12-18)
 
