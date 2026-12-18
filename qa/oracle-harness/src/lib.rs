@@ -102,10 +102,7 @@ pub struct Report {
 
 impl Report {
     pub fn failure_count(&self) -> usize {
-        self.cases
-            .iter()
-            .filter(|c| c.status.is_failure())
-            .count()
+        self.cases.iter().filter(|c| c.status.is_failure()).count()
     }
 
     pub fn count(&self, status: CaseStatus) -> usize {
@@ -170,9 +167,14 @@ pub fn parse_fixture(relative_path: &str, contents: &str) -> Result<ParsedFixtur
         .ok_or("missing or non-string `method_id`")?
         .to_string();
     if !looks_like_method_id(&method_id) {
-        return Err(format!("`method_id` is not a dotted lowercase id: {method_id}"));
+        return Err(format!(
+            "`method_id` is not a dotted lowercase id: {method_id}"
+        ));
     }
-    let expected = value.get("expected").cloned().ok_or("missing `expected` object")?;
+    let expected = value
+        .get("expected")
+        .cloned()
+        .ok_or("missing `expected` object")?;
     if !expected.is_object() {
         return Err("`expected` must be a JSON object".to_string());
     }
@@ -184,7 +186,9 @@ pub fn parse_fixture(relative_path: &str, contents: &str) -> Result<ParsedFixtur
     let seed = match value.get("seed") {
         None => None,
         Some(v) => {
-            let seed = v.as_u64().ok_or("`seed` must be a non-negative integer when present")?;
+            let seed = v
+                .as_u64()
+                .ok_or("`seed` must be a non-negative integer when present")?;
             Some(seed)
         }
     };
@@ -303,7 +307,9 @@ pub fn run(options: &RunOptions) -> Report {
     let engine_value: Value = serde_json::from_str(&engine_info).unwrap_or(Value::Null);
 
     let mut notes = Vec::new();
-    notes.push(format!("differential comparison unavailable: {DIFFERENTIAL_UNAVAILABLE_REASON}"));
+    notes.push(format!(
+        "differential comparison unavailable: {DIFFERENTIAL_UNAVAILABLE_REASON}"
+    ));
 
     let (catalog, catalog_value) = match load_catalog() {
         Ok(pair) => pair,
@@ -474,7 +480,10 @@ mod tests {
     fn classification_covers_all_states() {
         let mut catalog = BTreeMap::new();
         catalog.insert("general.reg.ols".to_string(), "implemented".to_string());
-        catalog.insert("general.ttest.one_sample".to_string(), "planned".to_string());
+        catalog.insert(
+            "general.ttest.one_sample".to_string(),
+            "planned".to_string(),
+        );
         catalog.insert("weird.status".to_string(), "banana".to_string());
 
         let case = |id: &str| FixtureCase {
