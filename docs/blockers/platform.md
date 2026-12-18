@@ -61,5 +61,12 @@
 - Evidence: PR #43 merged QA crates and CI gates. CI Oracle #50237471158 uploaded a deferred report; CI Contract #50237471194 passed schema validation but deferred live FFI tests after CORE lockfile resolution encountered the known yanked baseline dependency. CI Rust #50237471169 passed QA rustfmt but deferred QA Clippy/tests.
 - Impact: no Rust-vs-R numeric comparison, live FFI contract test, Job behavior, or runtime fixture/catalog classification is proven on main.
 - Tracking: Issue #14 and CORE PR #6.
-- Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
+- Action: CORE must first replace the yanked dependency pin with a resolvable version; CI Oracle/Contract can then generate an ephemeral lockfile and run QA on the PR merge ref. CORE must still commit `rust-core/Cargo.lock` for reproducible Android bridge/release builds and CI Rust QA gates. Do not weaken cargo-deny or report skipped runtime tests as passing.
+- Status: OPEN.
+
+## BPLATFORM-0010: Production APK and tag release remain unavailable
+- Evidence: `release.yml` now fails closed for `v*` tags when the Android Gradle project is absent and gates on Issues #2, #14, #22, and #40. It is prepared to emit arm64 APK, 16 KB ELF verification, license reports, progress-based release notes, and SHA-256 checksums once prerequisites exist.
+- Impact: no APK, production signing, ELF alignment result, or GitHub Release has been produced on main.
+- Tracking: Issues #2 (GPL policy), #14 (CORE lockfile/bridge), #22 (Gradle license report), #40 (CORE stubs), and #42 (APP Gradle wrapper).
+- Action: keep tag releases fail-closed; do not create or advertise a release until all gates pass and the actual APK is verified.
 - Status: OPEN.
