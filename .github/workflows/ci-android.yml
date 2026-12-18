@@ -31,10 +31,17 @@ jobs:
         id: detect
         shell: bash
         run: |
-          if [[ -x android-app/gradlew && -f android-app/settings.gradle.kts ]]; then
+          if [[ -x android-app/gradlew && ( -f android-app/settings.gradle.kts || -f android-app/settings.gradle ) ]]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
+            if [[ -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
+              echo "bridge=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "bridge=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Native bridge build deferred until both engine-bridge and engine-api modules exist."
+            fi
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "bridge=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Android build skipped: APP Gradle wrapper/settings are not present yet."
           fi
       - name: Set up JDK
@@ -54,13 +61,13 @@ jobs:
           sdkmanager --install "ndk;30.0.16248370"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - name: Set up Rust Android toolchain
-        if: steps.detect.outputs.available == 'true'
+        if: steps.detect.outputs.bridge == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           targets: aarch64-linux-android
       - name: Install pinned cargo-ndk and UniFFI CLI
-        if: steps.detect.outputs.available == 'true'
+        if: steps.detect.outputs.bridge == 'true'
         run: |
           cargo install cargo-ndk --version 4.1.2 --locked
           cargo install uniffi --version 0.33.0 --features cli --bin uniffi-bindgen --locked
@@ -68,7 +75,7 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
       - name: Build Rust bridge and generate Kotlin bindings
-        if: steps.detect.outputs.available == 'true'
+        if: steps.detect.outputs.bridge == 'true'
         run: scripts/build_android_engine.sh
       - name: Verify Gradle wrapper
         if: steps.detect.outputs.available == 'true'
