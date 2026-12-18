@@ -75,7 +75,9 @@ tasks.register<Exec>("generateThirdPartyLicenses") {
 val captureLicenseReportFailure = tasks.register("captureLicenseReportFailure") {
     group = "verification"
     doLast {
-        val failure = tasks.named("generateLicenseReport").get().state.failure
+        val reportFailure = tasks.named("generateLicenseReport").get().state.failure
+        val formatterFailure = tasks.named("generateThirdPartyLicenses").get().state.failure
+        val failure = reportFailure ?: formatterFailure
         if (failure != null) {
             val details = generateSequence(failure as Throwable?) { it.cause }
                 .map { "${it.javaClass.name}: ${it.message ?: "(no message)"}" }
@@ -90,3 +92,4 @@ val captureLicenseReportFailure = tasks.register("captureLicenseReportFailure") 
     }
 }
 tasks.named("generateLicenseReport").configure { finalizedBy(captureLicenseReportFailure) }
+tasks.named("generateThirdPartyLicenses").configure { finalizedBy(captureLicenseReportFailure) }
