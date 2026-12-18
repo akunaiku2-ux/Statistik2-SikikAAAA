@@ -16,6 +16,7 @@
 - Concurrency menggunakan workflow + ref dan membatalkan run lama pada PR/ref yang sama. Workflow rilis tidak membatalkan rilis yang sedang berjalan.
 - Setiap job memiliki timeout; permissions default read-only kecuali workflow rilis.
 - Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia.
+- Android workflow hanya dipicu oleh `android-app/**`, `rust-core/**`, skrip build/alignment Android, dan tes validator lisensi Gradle; tes Python QA umum tidak memicu build Android.
 - Artefak Cargo lockfile, QA lockfile, oracle fixtures, native bridge, dan APK memakai retensi pendek (7 hari).
 
 ## Cargo lockfile dan QA runtime
