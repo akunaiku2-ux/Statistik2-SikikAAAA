@@ -129,3 +129,23 @@ tasks.register("generateThirdPartyLicenses") {
         println("Wrote ${components.size} runtime dependencies to ${jsonFile.absolutePath}; license audit passed.")
     }
 }
+
+val licenseReportTask = tasks.named("generateLicenseReport")
+val captureLicenseReportFailure = tasks.register("captureLicenseReportFailure") {
+    group = "verification"
+    doLast {
+        val failure = licenseReportTask.get().state.failure
+        if (failure != null) {
+            val details = generateSequence(failure as Throwable?) { it.cause }
+                .map { "${it.javaClass.name}: ${it.message ?: "(no message)"}" }
+                .joinToString(" -> ")
+                .take(4000)
+            val encoded = details.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            println("::error title=Gradle License Report task failure::$encoded")
+            System.getenv("GITHUB_STEP_SUMMARY")?.let { summaryFile ->
+                File(summaryFile).appendText("\\n## License report failure diagnostics\\n\\n`$details`\\n", Charsets.UTF_8)
+            }
+        }
+    }
+}
+licenseReportTask.configure { finalizedBy(captureLicenseReportFailure) }
