@@ -96,11 +96,16 @@ fn main() -> ExitCode {
         println!("report written to {}", path.display());
     }
 
-    if report.exit_code() == 0 {
-        println!("RESULT: PASS (no malformed fixtures or catalog entries)");
-        ExitCode::SUCCESS
-    } else {
+    if report.exit_code() != 0 {
         println!("RESULT: FAIL");
         ExitCode::FAILURE
+    } else if report.count(oracle_harness::CaseStatus::PendingEngineInterface) > 0
+        || report.count(oracle_harness::CaseStatus::NotImplemented) > 0
+    {
+        println!("RESULT: INCOMPLETE — fixture/catalog readiness only; no numeric Rust-vs-R comparison was executed");
+        ExitCode::SUCCESS
+    } else {
+        println!("RESULT: PASS — all available numeric comparisons completed within tolerance");
+        ExitCode::SUCCESS
     }
 }
