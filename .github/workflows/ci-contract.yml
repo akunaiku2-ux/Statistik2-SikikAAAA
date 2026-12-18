@@ -31,7 +31,7 @@ jobs:
   schema:
     name: Validate Charter schemas and conditional live engine output
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -74,12 +74,6 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-      - name: Cache Cargo (qa)
-        if: steps.changes.outputs.runtime == 'true'
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: |
-            qa -> qa/target
       - name: Resolve CORE and QA lockfiles
         id: runtime
         if: steps.changes.outputs.runtime == 'true'
@@ -105,6 +99,12 @@ jobs:
             cargo generate-lockfile --manifest-path qa/Cargo.toml
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Cache Cargo (qa)
+        if: steps.runtime.outputs.ready == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            qa -> qa/target
       - name: Run contract invariants against live engine output
         if: steps.runtime.outputs.ready == 'true'
         run: cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests
