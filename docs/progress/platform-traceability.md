@@ -87,3 +87,5 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 |---|---|---|
 | Version-tag release must not succeed as a no-op | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py` | PR #50 merged as `e67c4d0`; explicit `v*` tag fails when APP Gradle wrapper/settings are unavailable. CI Guard #50238798487 passed regression test. |
 | One-time signing handoff | `docs/release/README.md` | Documents four required GitHub Actions secrets, secure Base64 handling, debug-signed fallback boundary, and no-credential-in-repo rule. No signing secret is assumed to exist and no APK is claimed. |
+
+| P6 release artifact generation | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py`, `docs/release/README.md`, `docs/release/CHECKLIST.md` | Release gate includes Issues #2/#14/#22/#40; release notes from all three agent progress docs, portable APK SHA-256, license assets, `--verify-tag`, debug-signed prerelease warning. CI Guard validates workflow/tests; no APK/release claimed. |

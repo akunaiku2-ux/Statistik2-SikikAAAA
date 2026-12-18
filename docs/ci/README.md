@@ -55,3 +55,4 @@ APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field
 - Status monitor: branch `agent-platform/status-report` diperbarui otomatis. Pengaturan repository saat ini membatasi Actions membuat PR baru; workflow menyediakan compare URL bila tidak ada PR status terbuka.
 
 - `release.yml` memperlakukan push tag `v*` sebagai intent rilis eksplisit: bila executable `android-app/gradlew` atau settings belum ada, job gagal tertutup alih-alih sukses sebagai no-op. Push `main` non-tag tetap dapat melewati rilis ketika proyek APP belum siap.
+- Release workflow memblokir Issue #2/#14/#22/#40, membuat catatan rilis dari tiga dokumen progres agen, menghasilkan `SHA256SUMS`, dan hanya memublikasikan tag dengan `--verify-tag`; tanpa signing secret, tag menjadi prerelease debug-signed.

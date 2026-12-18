@@ -91,6 +91,16 @@ jobs:
             echo "::error::Release blocked: Issue #14 (Cargo.lock and libstatforge.so contract) is still open."
             exit 1
           fi
+      - name: Block release while CORE production stubs remain open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 40 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #40 (CORE non-statistical production stubs) is still open."
+            exit 1
+          fi
       - name: Install stable Rust for release dependency audit
         if: steps.detect.outputs.available == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
@@ -198,6 +208,45 @@ jobs:
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           [[ -n "$apk" ]] || { echo "No APK found after build." >&2; exit 1; }
           scripts/verify_elf_alignment.sh "$apk"
+      - name: Generate APK SHA-256 checksum
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
+          [[ -n "$apk" ]] || { echo "No APK found for checksum." >&2; exit 1; }
+          (cd "$(dirname "$apk")" && sha256sum "$(basename "$apk")") > android-app/app/build/outputs/SHA256SUMS
+      - name: Generate release notes from all agent progress
+        if: steps.detect.outputs.available == 'true'
+        env:
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in docs/progress/core.md docs/progress/app.md docs/progress/platform.md; do
+            test -s "$file" || { echo "::error::Required release progress file is missing or empty: $file"; exit 1; }
+          done
+          {
+            echo "# StatForge ${GITHUB_REF_NAME}"
+            echo
+            echo "## Build metadata"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Ref: ${GITHUB_REF}"
+            echo "- Signing mode: ${SIGNING_MODE}"
+            if [[ "$SIGNING_MODE" == "debug" ]]; then
+              echo
+              echo "> WARNING: DEBUG-SIGNED FALLBACK. This artifact is not a production release. Configure Android signing secrets before distribution."
+            fi
+            echo
+            echo "## CORE progress"
+            cat docs/progress/core.md
+            echo
+            echo "## APP progress"
+            cat docs/progress/app.md
+            echo
+            echo "## PLATFORM progress"
+            cat docs/progress/platform.md
+          } > "$RUNNER_TEMP/statforge-release-notes.md"
+          cp "$RUNNER_TEMP/statforge-release-notes.md" android-app/app/build/outputs/RELEASE_NOTES.md
       - name: Upload APK artifact
         if: steps.detect.outputs.available == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -207,6 +256,8 @@ jobs:
             android-app/app/build/outputs/apk/**/*.apk
             android-app/app/build/outputs/THIRD_PARTY_LICENSES.json
             android-app/app/build/outputs/THIRD_PARTY_LICENSES.md
+            android-app/app/build/outputs/RELEASE_NOTES.md
+            android-app/app/build/outputs/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
       - name: Publish GitHub release (tag only)
@@ -217,7 +268,7 @@ jobs:
         run: |
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           if [[ "$SIGNING_MODE" == "release" ]]; then
-            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json android-app/app/build/outputs/RELEASE_NOTES.md android-app/app/build/outputs/SHA256SUMS --verify-tag --title "StatForge $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/statforge-release-notes.md"
           else
-            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json --prerelease --notes "DEBUG-SIGNED FALLBACK: not a production release. Configure the Android signing secrets before distributing a production APK."
+            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json android-app/app/build/outputs/RELEASE_NOTES.md android-app/app/build/outputs/SHA256SUMS --verify-tag --prerelease --title "StatForge $GITHUB_REF_NAME (debug-signed)" --notes-file "$RUNNER_TEMP/statforge-release-notes.md"
           fi

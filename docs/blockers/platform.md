@@ -16,9 +16,9 @@
 
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
 - Evidence: PR #43 merged the QA workspace, `qa/oracle-harness`, `qa/contract-tests`, validator, and 121-ID registry to main. CI Oracle #50237471158 generated and schema-validated four fixtures and uploaded fixture + deferred-report artifacts. CI Contract #50237471194 passed schema/registry checks but deferred live FFI tests because CORE lockfile resolution hit the known yanked baseline dependency.
-- Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
+- Impact: the oracle harness classifies fixture IDs/status against the live catalog but does not compare numeric Rust results. Contract tests enforce all 121 frozen Charter A.8 IDs; main still exposes only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
-- Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
+- Action: CI Oracle/Contract attempt ephemeral lockfile generation for CORE/QA/fixture/registry changes and skip only when the known yanked baseline dependency blocks resolution. Once CORE PR #6's manifest resolves, these workflows can run live readiness/contract checks even before the lockfile is committed; CI Rust QA Clippy/tests and Android native build still require a committed lockfile. Numeric comparison remains pending until `run_method`/Job can actually be invoked and result values extracted.
 - Status: PARTIALLY RESOLVED.
 
 ## BPLATFORM-0004: Native bridge handoff still lacks committed lockfile
@@ -61,7 +61,7 @@
 - Evidence: PR #43 merged QA crates and CI gates. CI Oracle #50237471158 uploaded a deferred report; CI Contract #50237471194 passed schema validation but deferred live FFI tests after CORE lockfile resolution encountered the known yanked baseline dependency. CI Rust #50237471169 passed QA rustfmt but deferred QA Clippy/tests.
 - Impact: no Rust-vs-R numeric comparison, live FFI contract test, Job behavior, or runtime fixture/catalog classification is proven on main.
 - Tracking: Issue #14 and CORE PR #6.
-- Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
+- Action: CORE must first replace the yanked dependency pin with a resolvable version; CI Oracle/Contract can then generate an ephemeral lockfile and run QA on the PR merge ref. CORE must still commit `rust-core/Cargo.lock` for reproducible Android bridge/release builds and CI Rust QA gates. Do not weaken cargo-deny or report skipped runtime tests as passing.
 - Status: OPEN.
 
 
@@ -71,3 +71,10 @@
 - Tracking: `docs/release/README.md`, Issue #42.
 - Action: keep tag release gated until APP wrapper/API, CORE native bridge/lockfile, and license audits are ready.
 - Status: RESOLVED (guard implemented); actual APK/release remains blocked by BPLATFORM-0002/0004/0006 and GPL policy.
+
+## BPLATFORM-0011: Release assets are prepared but no APK has been produced
+- Evidence: release workflow is now prepared to gate Issue #40, generate release notes from all three agent progress files, create a portable APK SHA-256 checksum, and attach APK/license/notes/checksum assets. CI Guard regression checks cover these workflow contracts.
+- Impact: no APK, production signature, 16 KB ELF verification, or GitHub Release exists because APP Gradle/engine API and CORE lockfile prerequisites are not yet available; Issues #2/#14/#22/#40 remain open.
+- Tracking: Issues #2, #14, #22, #40, and #42.
+- Action: retain fail-closed behavior and run the release workflow only after all gates and the actual APK build/alignment checks pass.
+- Status: OPEN.
