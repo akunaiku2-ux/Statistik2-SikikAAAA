@@ -32,7 +32,7 @@ Proyek Android belum tersedia di branch `main` pada audit PLATFORM 2026-12-18. I
 
 ## QA independen
 
-Workspace `qa/` berisi pengujian yang tidak ditulis oleh pembuat mesin: `oracle-harness` membandingkan fixture R dengan katalog mesin hidup, dan `contract-tests` memeriksa invarian kontrak atas keluaran `stat-ffi` nyata. Cara menjalankan dan arti status jujur per kasus dijelaskan di [qa/README.md](qa/README.md).
+Workspace `qa/` berisi pengujian yang tidak ditulis oleh pembuat mesin: `oracle-harness` mencocokkan ID/status fixture R dengan katalog mesin hidup, dan `contract-tests` memeriksa invarian kontrak atas keluaran `stat-ffi` nyata. Perbandingan numerik Rust-vs-R belum berjalan sampai `run_method`/Job tersedia di `main` dan harness menggunakannya. Cara menjalankan dan arti status jujur per kasus dijelaskan di [qa/README.md](qa/README.md).
 
 ## CI
 
