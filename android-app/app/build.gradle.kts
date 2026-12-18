@@ -109,6 +109,23 @@ tasks.register("generateThirdPartyLicenses") {
         System.getenv("GITHUB_STEP_SUMMARY")?.let { summaryFile ->
             File(summaryFile).appendText(markdown, Charsets.UTF_8)
         }
-        println("Wrote ${components.size} runtime dependencies to ${jsonFile.absolutePath}")
+        val issues = mutableListOf<String>()
+        val seen = mutableSetOf<List<String>>()
+        components.forEachIndexed { index, component ->
+            val coordinate = listOf(component["group"] as String, component["name"] as String, component["version"] as String)
+            if (!seen.add(coordinate)) issues += "components[$index] duplicates dependency ${coordinate.joinToString(":")}"            @Suppress("UNCHECKED_CAST")
+            val licenses = component["licenses"] as List<String>
+            if (licenses.isEmpty()) issues += "components[$index] ${coordinate.joinToString(":")} has no license metadata"
+            val selected = component["selected_license"] as? String ?: licenses.singleOrNull()
+            if (licenses.size > 1 && selected == null) issues += "components[$index] ${coordinate.joinToString(":")} requires explicit selected_license for alternatives $licenses"
+            if (selected != null && selected !in licenses) issues += "components[$index] selected_license '$selected' is not declared in $licenses"
+            if (selected != null && selected !in allowlisted) issues += "components[$index] ${coordinate.joinToString(":")} selects non-allowlisted license '$selected'"
+        }
+        issues.forEach { issue ->
+            val encoded = issue.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            println("::error title=Gradle runtime license audit::$encoded")
+        }
+        check(issues.isEmpty()) { "Runtime dependency license audit failed:\n${issues.joinToString("\n")}" }
+        println("Wrote ${components.size} runtime dependencies to ${jsonFile.absolutePath}; license audit passed.")
     }
 }
