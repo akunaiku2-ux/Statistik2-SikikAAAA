@@ -61,7 +61,7 @@
 - Evidence: PR #43 merged QA crates and CI gates. CI Oracle #50237471158 uploaded a deferred report; CI Contract #50237471194 passed schema validation but deferred live FFI tests after CORE lockfile resolution encountered the known yanked baseline dependency. CI Rust #50237471169 passed QA rustfmt but deferred QA Clippy/tests.
 - Impact: no Rust-vs-R numeric comparison, live FFI contract test, Job behavior, or runtime fixture/catalog classification is proven on main.
 - Tracking: Issue #14 and CORE PR #6.
-- Action: wait for CORE to resolve the yanked manifest dependency and publish a committed lockfile; rerun QA CI on the merged CORE runtime. Do not weaken cargo-deny or report skipped runtime tests as passing.
+- Action: CORE must first replace the yanked dependency pin with a resolvable version; CI Oracle/Contract can then generate an ephemeral lockfile and run QA on the PR merge ref. CORE must still commit `rust-core/Cargo.lock` for reproducible Android bridge/release builds and CI Rust QA gates. Do not weaken cargo-deny or report skipped runtime tests as passing.
 - Status: OPEN.
 
 
@@ -71,3 +71,10 @@
 - Tracking: `docs/release/README.md`, Issue #42.
 - Action: keep tag release gated until APP wrapper/API, CORE native bridge/lockfile, and license audits are ready.
 - Status: RESOLVED (guard implemented); actual APK/release remains blocked by BPLATFORM-0002/0004/0006 and GPL policy.
+
+## BPLATFORM-0011: Release assets are prepared but no APK has been produced
+- Evidence: release workflow is now prepared to gate Issue #40, generate release notes from all three agent progress files, create a portable APK SHA-256 checksum, and attach APK/license/notes/checksum assets. CI Guard regression checks cover these workflow contracts.
+- Impact: no APK, production signature, 16 KB ELF verification, or GitHub Release exists because APP Gradle/engine API and CORE lockfile prerequisites are not yet available; Issues #2/#14/#22/#40 remain open.
+- Tracking: Issues #2, #14, #22, #40, and #42.
+- Action: retain fail-closed behavior and run the release workflow only after all gates and the actual APK build/alignment checks pass.
+- Status: OPEN.
