@@ -61,7 +61,7 @@ jobs:
           fi
           git commit -m "docs: refresh automated repository status"
           git push --force origin HEAD:refs/heads/agent-platform/status-report
-          existing=$(gh pr list --state open --head automation/status-report --json number --jq '.[0].number // empty')
+          existing=$(gh pr list --state open --head agent-platform/status-report --json number --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             gh pr edit "$existing" --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
           else
