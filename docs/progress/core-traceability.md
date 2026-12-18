@@ -26,7 +26,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.1 project_save/open | Explicit E_METHOD_NOT_IMPLEMENTED | Exposed; C5 |
 | A.7.1 export_table | Explicit E_METHOD_NOT_IMPLEMENTED | Exposed; C2/C6 |
 | A.7.3 JSON request/result | JSON request parsing, result blocks for summary/OLS, poll schema | Partial; full schema and all blocks absent |
-| A.7.4 method catalogue | 121 IDs; only summary and OLS implemented | Partial; slot/options/reference details for all methods incomplete |
+| A.7.4 method catalogue | 121 IDs; only summary and OLS implemented; planned methods do not claim supported profiles; implemented methods have bilingual descriptions and truthful canvas/profile flags | Partial; slot/options/reference details for all methods incomplete |
 | A.7.5 Smart Variable Type Guard | Basic required roles, profile, seed, dataset and zero-variance predictor checks | Partial |
 | A.7.6 BridgeError/error codes | UniFFI `BridgeError::Failure { error_json }`, common JSON error shape | Partial; all codes and panic-boundary integration need compile/contract verification |
 | A.7.7 sample datasets | Four fixed IDs, deterministic embedded JSON fixtures loaded with `include_bytes!` | Partial; C2-quality benchmark samples not yet complete |
@@ -51,7 +51,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 - GitHub branch API: `main.protected=false`; required status checks are off.
 - GitHub contents request for `.github/workflows`: HTTP 404.
 - GitHub commit status/workflow queries on inspected C1 PR head: empty status list and empty workflow-run list.
-- Static review fixes committed: cooperative Job cancellation state transition/test; NIST known-answer tolerances tightened to 1e-10 and residual standard deviation added.
+- Static review fixes committed: cooperative Job cancellation state transition/test; NIST known-answer tolerances tightened to 1e-10 and residual standard deviation added; planned catalogue entries no longer claim unsupported profiles.
 - Direct dependency review found `serde 1.0.229` yanked; manifest pin corrected to `1.0.230` and documented in ADR CORE-0006.
 - No `Cargo.lock` generated.
 - No Cargo fmt/clippy/test output exists.
