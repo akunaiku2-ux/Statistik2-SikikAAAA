@@ -224,39 +224,18 @@ fn dataset_info(dataset: &Dataset) -> Value {
 }
 
 fn sample_dataset(sample_id: &str) -> Option<Dataset> {
-    let columns = match sample_id {
-        "sample.survey_likert_pls" => vec![
-            NumericColumn { name: "trust_1".into(), values: vec![Some(4.0),Some(3.0),Some(5.0),Some(4.0),Some(2.0),Some(5.0),Some(4.0),Some(3.0)] },
-            NumericColumn { name: "trust_2".into(), values: vec![Some(4.0),Some(3.0),Some(5.0),Some(5.0),Some(2.0),Some(4.0),Some(4.0),Some(3.0)] },
-            NumericColumn { name: "loyalty_1".into(), values: vec![Some(5.0),Some(3.0),Some(5.0),Some(4.0),Some(2.0),Some(5.0),Some(4.0),Some(3.0)] },
-            NumericColumn { name: "loyalty_2".into(), values: vec![Some(4.0),Some(2.0),Some(5.0),Some(4.0),Some(2.0),Some(5.0),Some(5.0),Some(3.0)] },
-        ],
-        "sample.panel_econ_did" => vec![
-            NumericColumn { name: "unit".into(), values: vec![Some(1.0),Some(1.0),Some(2.0),Some(2.0),Some(3.0),Some(3.0),Some(4.0),Some(4.0)] },
-            NumericColumn { name: "period".into(), values: vec![Some(0.0),Some(1.0),Some(0.0),Some(1.0),Some(0.0),Some(1.0),Some(0.0),Some(1.0)] },
-            NumericColumn { name: "treated".into(), values: vec![Some(1.0),Some(1.0),Some(1.0),Some(1.0),Some(0.0),Some(0.0),Some(0.0),Some(0.0)] },
-            NumericColumn { name: "outcome".into(), values: vec![Some(10.0),Some(15.0),Some(12.0),Some(17.0),Some(9.0),Some(10.0),Some(11.0),Some(12.0)] },
-        ],
-        "sample.timeseries_finance" => vec![
-            NumericColumn { name: "period".into(), values: (1..=12).map(|value| Some(value as f64)).collect() },
-            NumericColumn { name: "return".into(), values: vec![Some(0.01),Some(-0.02),Some(0.015),Some(-0.01),Some(0.03),Some(-0.025),Some(0.012),Some(-0.008),Some(0.02),Some(-0.018),Some(0.009),Some(0.014)] },
-            NumericColumn { name: "volatility_proxy".into(), values: vec![Some(0.01),Some(0.04),Some(0.02),Some(0.03),Some(0.01),Some(0.05),Some(0.02),Some(0.01),Some(0.03),Some(0.04),Some(0.01),Some(0.02)] },
-        ],
-        "sample.clinical_experiment" => vec![
-            NumericColumn { name: "group".into(), values: vec![Some(0.0),Some(0.0),Some(0.0),Some(0.0),Some(1.0),Some(1.0),Some(1.0),Some(1.0)] },
-            NumericColumn { name: "pre_score".into(), values: vec![Some(48.0),Some(51.0),Some(47.0),Some(53.0),Some(49.0),Some(50.0),Some(52.0),Some(48.0)] },
-            NumericColumn { name: "post_score".into(), values: vec![Some(52.0),Some(53.0),Some(51.0),Some(55.0),Some(61.0),Some(62.0),Some(60.0),Some(59.0)] },
-        ],
+    let bytes: &[u8] = match sample_id {
+        "sample.survey_likert_pls" => include_bytes!("../samples/survey_likert_pls.json"),
+        "sample.panel_econ_did" => include_bytes!("../samples/panel_econ_did.json"),
+        "sample.timeseries_finance" => include_bytes!("../samples/timeseries_finance.json"),
+        "sample.clinical_experiment" => include_bytes!("../samples/clinical_experiment.json"),
         _ => return None,
     };
-    let name = match sample_id {
-        "sample.survey_likert_pls" => "Survei Likert untuk PLS-SEM",
-        "sample.panel_econ_did" => "Panel ekonomi untuk Difference-in-Differences",
-        "sample.timeseries_finance" => "Deret waktu finansial sintetis",
-        "sample.clinical_experiment" => "Eksperimen klinis sintetis",
-        _ => return None,
-    };
-    Dataset::new(sample_id.to_string(), name.to_string(), columns).ok()
+    let payload: Value = serde_json::from_slice(bytes).ok()?;
+    let id = payload.get("id")?.as_str()?.to_string();
+    let name = payload.get("name")?.as_str()?.to_string();
+    let columns: Vec<NumericColumn> = serde_json::from_value(payload.get("columns")?.clone()).ok()?;
+    Dataset::new(id, name, columns).ok()
 }
 
 fn sample_catalog() -> Value {
@@ -916,6 +895,15 @@ mod tests {
     fn sample_catalog_has_the_four_fixed_ids() {
         let value:Value=serde_json::from_str(&list_sample_datasets()).expect("valid JSON");
         assert_eq!(value.as_array().expect("array").len(),4);
+    }
+
+    #[test]
+    fn sample_dataset_bytes_are_embedded_and_loadable() {
+        let session=new_session();
+        let info:Value=serde_json::from_str(&session.load_sample_dataset("sample.panel_econ_did".into()).expect("embedded sample")).expect("JSON");
+        assert_eq!(info["dataset_id"],"sample.panel_econ_did");
+        assert_eq!(info["n_rows"],8);
+        assert_eq!(info["n_cols"],4);
     }
 
     #[test]
