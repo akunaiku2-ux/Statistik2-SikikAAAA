@@ -74,6 +74,19 @@ generated=$(date -u +"%Y-%m-%d %H:%M UTC")
     echo "Daftar issue memerlukan GitHub CLI dan jq."
   fi
   echo
+  echo "## Pull request"
+  echo
+  if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+    open_prs=$(gh pr list --state open --limit 100 --json number,title,url,isDraft,headRefName 2>/dev/null || echo '[]')
+    jq -r '.[] | select(.headRefName != "agent-platform/status-report") | "- [#\(.number)](\(.url)) \(.title) — \(if .isDraft then "draft" else "ready" end)"' <<<"$open_prs"
+    merged_prs=$(gh pr list --state merged --limit 5 --json number,title,url,mergedAt 2>/dev/null || echo '[]')
+    echo
+    echo "Lima PR terakhir yang digabung:"
+    jq -r '.[] | "- [#\(.number)](\(.url)) \(.title) — \(.mergedAt)"' <<<"$merged_prs"
+  else
+    echo "Daftar PR memerlukan GitHub CLI dan jq."
+  fi
+  echo
   echo "## Sumber dan batas interpretasi"
   echo
   echo "- Detail progres: docs/progress/{core,app,platform}.md."
