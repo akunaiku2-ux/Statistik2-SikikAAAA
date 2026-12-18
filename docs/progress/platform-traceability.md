@@ -59,9 +59,9 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
-| Build native bridge before APP Gradle wrapper exists | `.github/workflows/ci-android.yml` | Pending PR #41. Native build detection is independent of Gradle wrapper; requires both bridge modules and committed Cargo.lock, then uploads .so + generated bindings for 7 days. |
-| Manual Rust lockfile artifact run | `.github/workflows/ci-rust.yml` | Pending PR #41. Adds workflow_dispatch; no dispatch was run in this cycle. |
-| Fail-closed main APK prerequisite | `.github/workflows/ci-android.yml` | Pending PR #41. Main push fails before signing/build if bridge modules or committed Cargo.lock are missing. |
+| Build native bridge before APP Gradle wrapper exists | `.github/workflows/ci-android.yml` | PR #41 CI Guard #50234196149 passed; Android run #50234196181 was a conditional skip. Native build detection is independent of Gradle wrapper; it requires both bridge modules and committed Cargo.lock, then uploads .so + generated bindings for 7 days. |
+| Manual Rust lockfile artifact run | `.github/workflows/ci-rust.yml` | PR #41 CI Guard #50234196149 passed. Adds workflow_dispatch; no dispatch was run in this cycle. |
+| Fail-closed main APK prerequisite | `.github/workflows/ci-android.yml` | PR #41 CI Guard #50234196149 passed. Main push fails before signing/build if bridge modules or committed Cargo.lock are missing. |
 
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
