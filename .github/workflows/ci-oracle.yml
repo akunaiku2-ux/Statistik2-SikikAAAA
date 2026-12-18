@@ -4,12 +4,16 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "rust-core/**"
       - "tools/oracle_r/**"
+      - "qa/**"
       - ".github/workflows/ci-oracle.yml"
   push:
     branches: [main]
     paths:
+      - "rust-core/**"
       - "tools/oracle_r/**"
+      - "qa/**"
       - ".github/workflows/ci-oracle.yml"
 
 permissions:
@@ -42,7 +46,35 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
           python scripts/check_contract_schema.py
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - name: Cache Cargo (qa)
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            qa -> qa/target
+      - name: Run independent oracle harness against generated fixtures
+        run: |
+          cargo run --manifest-path qa/Cargo.toml -p oracle-harness -- \
+            --fixtures-dir tools/oracle_r/fixtures \
+            --report /tmp/oracle-harness-report.json
+      - name: Publish harness report to job summary
+        if: always()
+        run: |
+          if [[ -f /tmp/oracle-harness-report.json ]]; then
+            {
+              echo "### Oracle harness report"
+              echo '```json'
+              cat /tmp/oracle-harness-report.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No harness report was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload oracle fixtures
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: statforge-oracle-fixtures

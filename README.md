@@ -30,6 +30,10 @@ cargo test --manifest-path rust-core/Cargo.toml --workspace
 
 Proyek Android belum tersedia di branch `main` pada audit PLATFORM 2026-12-18. Instruksi build Android akan ditambahkan setelah AGEN-2 mengirimkan proyeknya.
 
+## QA independen
+
+Workspace `qa/` berisi pengujian yang tidak ditulis oleh pembuat mesin: `oracle-harness` membandingkan fixture R dengan katalog mesin hidup, dan `contract-tests` memeriksa invarian kontrak atas keluaran `stat-ffi` nyata. Cara menjalankan dan arti status jujur per kasus dijelaskan di [qa/README.md](qa/README.md).
+
 ## CI
 
 Workflow Rust dan guard berjalan pada pull request menuju `main` serta push ke `main`. Lihat [panduan CI](docs/ci/README.md). CI hanya memasang cache untuk teknologi yang benar-benar ditemukan pada repositori.

@@ -6,11 +6,13 @@ on:
     paths:
       - "rust-core/**"
       - "qa/**"
+      - "deny.toml"
   push:
     branches: [main]
     paths:
       - "rust-core/**"
       - "qa/**"
+      - "deny.toml"
       - ".github/workflows/ci-rust.yml"
   workflow_dispatch:
 
@@ -25,35 +27,111 @@ jobs:
   rust:
     name: Rust format, lint, test, and dependency policy
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Detect changed workspaces
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          rust_changed=false
+          qa_changed=false
+          deny_changed=false
+          range=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            range="$BASE_SHA...$HEAD_SHA"
+          elif [[ -n "${BEFORE_SHA:-}" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            range="$BEFORE_SHA..$AFTER_SHA"
+          else
+            rust_changed=true
+            qa_changed=true
+            deny_changed=true
+          fi
+          if [[ -n "$range" ]]; then
+            while IFS= read -r file; do
+              case "$file" in
+                rust-core/*) rust_changed=true ;;
+                qa/*) qa_changed=true ;;
+                deny.toml) deny_changed=true ;;
+                .github/workflows/ci-rust.yml)
+                  rust_changed=true
+                  qa_changed=true
+                  deny_changed=true
+                  ;;
+              esac
+            done < <(git diff --name-only "$range")
+          fi
+          {
+            echo "rust=$rust_changed"
+            echo "qa=$qa_changed"
+            echo "deny=$deny_changed"
+          } >> "$GITHUB_OUTPUT"
+          echo "Change detection: rust=$rust_changed qa=$qa_changed deny=$deny_changed (range: ${range:-full-tree fallback})"
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - name: Cache Cargo
+      - name: Cache Cargo (rust-core)
+        if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.deny == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             rust-core -> rust-core/target
       - name: Resolve workspace lockfile for reproducible bridge handoff
+        if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.deny == 'true'
         run: |
           if [ ! -f rust-core/Cargo.lock ]; then
             cargo generate-lockfile --manifest-path rust-core/Cargo.toml
           fi
-      - name: Check formatting
+      - name: Check formatting (rust-core)
+        if: steps.changes.outputs.rust == 'true'
         run: cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
-      - name: Clippy
+      - name: Clippy (rust-core)
+        if: steps.changes.outputs.rust == 'true'
         run: cargo clippy --manifest-path rust-core/Cargo.toml --workspace --all-targets -- -D warnings
-      - name: Unit tests
+      - name: Unit tests (rust-core)
+        if: steps.changes.outputs.rust == 'true'
         run: cargo test --manifest-path rust-core/Cargo.toml --workspace
+      - name: Cache Cargo (qa)
+        if: steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            qa -> qa/target
+      - name: Check formatting (qa)
+        if: steps.changes.outputs.qa == 'true'
+        run: cargo fmt --manifest-path qa/Cargo.toml --all -- --check
+      - name: Clippy (qa)
+        if: steps.changes.outputs.qa == 'true'
+        run: cargo clippy --manifest-path qa/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Unit tests (qa)
+        if: steps.changes.outputs.qa == 'true'
+        run: cargo test --manifest-path qa/Cargo.toml --workspace
       - name: Install cargo-deny
-        run: cargo install cargo-deny --locked
-      - name: Check dependency licenses and advisories
+        if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
+        run: cargo install cargo-deny --version 0.22.3 --locked
+      - name: Check dependency licenses and advisories (rust-core)
+        if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.deny == 'true'
         run: cargo deny --manifest-path rust-core/Cargo.toml check
+      - name: Check dependency licenses and advisories (qa)
+        if: steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
+        run: |
+          cargo generate-lockfile --manifest-path qa/Cargo.toml
+          cargo deny --manifest-path qa/Cargo.toml check
+      - name: No Rust workspace paths changed
+        if: steps.changes.outputs.rust != 'true' && steps.changes.outputs.qa != 'true' && steps.changes.outputs.deny != 'true'
+        run: echo "No rust-core/, qa/, or deny.toml changes in this range; nothing to check."
       - name: Upload resolved Cargo.lock for native bridge handoff
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

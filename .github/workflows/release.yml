@@ -4,15 +4,6 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths:
-      - "android-app/**"
-      - "rust-core/**"
-      - "scripts/build_android_engine.sh"
-      - "scripts/check_gradle_licenses.py"
-      - "scripts/tests/**"
-      - "scripts/verify_elf_alignment.sh"
-      - "scripts/build_android_engine.sh"
-      - "deny.toml"
   workflow_dispatch:
 
 permissions:
