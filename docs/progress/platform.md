@@ -116,7 +116,6 @@
 - Post-merge evidence: CI Guard #50237649007 passed all actionlint/YAML/ownership/hygiene/Python tests; CI Rust #50237649181 passed QA-only rustfmt while QA Clippy/tests were skipped because no CORE lockfile was committed; CI Contract #50237648950 passed schema and 121-ID registry smoke checks but deferred live FFI tests after detecting yanked `serde 1.0.229`; CI Oracle #50237649002 generated four R fixtures, validated their schemas, and uploaded fixture/report artifacts (7-day retention), but deferred runtime classification for the same yanked dependency; CI Android #50237648993 passed as a conditional skip because the APP Gradle root/engine API/committed lockfile are not ready; Repository Status Monitor #50237648955 passed.
 - `docs/CHARTER.md` was verified byte-for-byte identical to Part A of the saved master prompt (24,899 characters); CI Guard now enforces this with `scripts/tests/test_charter_copy.py`. The new QA Rust crates have not yet compiled or run, and no numeric Rust-vs-R comparison or APK build is claimed.
 
-- Verified `docs/CHARTER.md` is byte-for-byte identical to Part A extracted from `docs/agent-platform/MASTER-PROMPT.md` (24,899 characters); added `scripts/tests/test_charter_copy.py` so CI Guard detects future drift.
 
 - GitHub branch cleanup: PR #43 was merged and PR #38 was closed as superseded. The connected GitHub interface does not expose a branch-delete operation, so `agent-platform/qa-contract-harness` and the superseded `arena/298a2f07-statistik2-sikikaaaa` refs remain; no branch deletion is claimed.
 
@@ -127,3 +126,9 @@
 - CI Guard run #50238798487 passed actionlint, shell syntax, PLATFORM Python tests (including the release-tag regression and signing-doc checks), YAML validation, ownership, and repository hygiene.
 - `docs/release/README.md` now accurately records that release workflow exists but no APK/build has succeeded; it documents the one-time owner setup for `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. No credentials or keystore were added to Git.
 - Production release remains blocked by missing APP wrapper/API (Issue #42), CORE Cargo.lock/native bridge verification (Issue #14), GPL policy (Issue #2), and Gradle license report (Issue #22). No APK, AAB, ELF alignment pass, or production release is claimed.
+
+## P6 release artifact hardening (2026-12-18)
+
+- Release workflow now gates Issue #40 in addition to #2/#14/#22, generates release notes from `docs/progress/core.md`, `app.md`, and `platform.md`, writes portable APK `SHA256SUMS`, attaches license/notes/checksum assets, and publishes tags using `--verify-tag --notes-file`. Debug-signed tag builds remain prereleases with explicit warnings.
+- `docs/release/README.md` and `docs/release/CHECKLIST.md` document prerequisites, signing handoff, audit gates, and post-release evidence. CI Guard asserts all four issue gates, release notes, checksum, and checklist presence.
+- This is workflow/documentation hardening only. No APK, production signature, 16 KB ELF pass, or GitHub Release is claimed; APP Gradle wrapper/engine API, committed CORE lockfile, and open license/stub issues remain blockers.
