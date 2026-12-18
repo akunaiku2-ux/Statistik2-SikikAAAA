@@ -21,6 +21,11 @@ write_fixture <- function(method_id, case_name, request, dataset, expected, sour
     reference_source = source
   ), extra)
   jsonlite::write_json(fixture, target, auto_unbox = TRUE, pretty = TRUE, digits = 17, null = "null", na = "null")
+  # jsonlite encodes an empty unnamed R list as [], but Charter A.7.3 requires
+  # request.options to remain a JSON object. Preserve that wire-level contract.
+  json_text <- paste(readLines(target, warn = FALSE), collapse = "\n")
+  json_text <- gsub('"options": []', '"options": {}', json_text, fixed = TRUE)
+  writeLines(json_text, target, useBytes = TRUE)
   cat(sprintf("WROTE %s\n", substring(target, nchar(root) + 2)))
 }
 
