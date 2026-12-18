@@ -127,3 +127,14 @@
 - CI Guard run #50238798487 passed actionlint, shell syntax, PLATFORM Python tests (including the release-tag regression and signing-doc checks), YAML validation, ownership, and repository hygiene.
 - `docs/release/README.md` now accurately records that release workflow exists but no APK/build has succeeded; it documents the one-time owner setup for `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. No credentials or keystore were added to Git.
 - Production release remains blocked by missing APP wrapper/API (Issue #42), CORE Cargo.lock/native bridge verification (Issue #14), GPL policy (Issue #2), and Gradle license report (Issue #22). No APK, AAB, ELF alignment pass, or production release is claimed.
+
+
+## P4 Oracle coverage expansion and executable tooling audit (2026-12-18)
+
+- PR #48's verified R workflow run #50239012618 generated **18 deterministic fixtures across 16 registry method IDs** using R 4.6.2, validated every fixture against the contract schema and request/seed/tolerance consistency checks, and uploaded a 14,148-byte fixture artifact plus a 259-byte deferred harness report. This expands reference coverage only; it does not imply CORE has implemented those methods.
+- `ci-oracle.yml` now supports manual dispatch and weekly scheduled refresh, and re-runs validation when contracts/schema validator change. Runtime Rust classification remains explicitly deferred by the yanked baseline dependency.
+- `qa/oracle-harness` now reports `PASS` only when the differential comparison is actually available; otherwise it prints `INCOMPLETE`. Catalog summary counts implemented methods from catalog statuses rather than total catalog entries.
+- Added real APK/ELF regression tests: a temporary ELF with PT_LOAD alignment `0x4000` is accepted; a binary below 16 KB and an APK without native libraries are rejected. The checker now reports missing native libraries cleanly.
+- Marked `scripts/build_android_engine.sh`, `scripts/status.sh`, and `scripts/verify_elf_alignment.sh` executable. This corrects a latent permission failure because CI/Gradle invokes the build/alignment scripts directly.
+- Added a SHA-256 regression assertion for the saved master prompt. The prompt itself remains unchanged and byte-identical to the uploaded source.
+- PR #48's own CI Guard #50239012661, CI Oracle #50239012618, CI Contract #50239012554, and Android conditional workflow #50239012531 passed. CI Rust #50239012507 passed QA rustfmt but deferred QA compile/Clippy/tests because CORE lockfile is still unavailable. The changes are being ported into a fresh branch based on current main; PR #48's prompt newline change is deliberately excluded.
