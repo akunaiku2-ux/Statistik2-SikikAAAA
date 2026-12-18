@@ -23,6 +23,6 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P5 runtime contract tests | qa/contract-tests/** | Not implemented; live engine output not available |
 | P5 E2E/performance | qa/e2e/**, qa/perf/** | Blocked by absent Android app and QA project |
 | License audit | deny.toml, ci-rust.yml, release.yml | Strict allowlist; Issue #2 unresolved; release workflow blocks |
-| P6 release | docs/release/README.md; .github/workflows/release.yml (PR #20) | Documentation merged; workflow pending CI; no APK or release claimed |
+| P6 release | docs/release/README.md; .github/workflows/release.yml | PR #15 docs and PR #20 workflow merged; CI guard passed; Android release job is conditional and skips without project; no APK or release claimed |
 | P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml (current PR) | Script/workflow added; automatic status PR awaits merge and first scheduled/push run |
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
