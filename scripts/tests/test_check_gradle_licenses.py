@@ -41,6 +41,32 @@ class GradleLicenseAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-empty array"):
             audit_report({"components": [entry]})
 
+    def test_dual_license_requires_explicit_selection(self):
+        entry = component()
+        entry["licenses"] = ["LGPL-2.1-or-later", "Apache-2.0"]
+        with self.assertRaisesRegex(ValueError, "selected_license is required"):
+            audit_report({"components": [entry]})
+
+    def test_dual_license_accepts_explicit_allowlisted_selection(self):
+        entry = component()
+        entry["licenses"] = ["LGPL-2.1-or-later", "Apache-2.0"]
+        entry["selected_license"] = "Apache-2.0"
+        self.assertEqual(audit_report({"components": [entry]}), 1)
+
+    def test_selected_license_must_be_declared(self):
+        entry = component()
+        entry["licenses"] = ["Apache-2.0", "MIT"]
+        entry["selected_license"] = "BSD-3-Clause"
+        with self.assertRaisesRegex(ValueError, "is not present in .licenses"):
+            audit_report({"components": [entry]})
+
+    def test_selected_license_must_be_allowlisted(self):
+        entry = component()
+        entry["licenses"] = ["LGPL-2.1-or-later", "Apache-2.0"]
+        entry["selected_license"] = "LGPL-2.1-or-later"
+        with self.assertRaisesRegex(ValueError, "selects non-allowlisted license"):
+            audit_report({"components": [entry]})
+
     def test_empty_component_list_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "non-empty 'components'"):
             audit_report({"components": []})
