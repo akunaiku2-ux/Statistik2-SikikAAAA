@@ -313,7 +313,9 @@ struct JobSnapshot {
     state: String,
     progress: u8,
     stage: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     result: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<Value>,
 }
 
@@ -468,9 +470,12 @@ fn parse_column_list(value: Option<&Value>) -> Vec<String> {
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect(),
-        Some(Value::String(value)) => vec![value.clone()],
         _ => Vec::new(),
     }
+}
+
+fn is_string_array(value: Option<&Value>) -> bool {
+    matches!(value, Some(Value::Array(values)) if values.iter().all(Value::is_string))
 }
 
 fn execute_request(
@@ -567,11 +572,13 @@ fn execute_request(
             }))
         }
         "general.reg.ols" => {
-            let dependent = roles
-                .and_then(|value| value.get("dependent"))
-                .and_then(Value::as_str)
-                .unwrap_or_default();
-            let independent = parse_column_list(roles.and_then(|value| value.get("independent")));
+            let dependent_names = parse_column_list(roles.and_then(|value| value.get("dependent")));
+            let dependent = dependent_names.first().map(String::as_str).unwrap_or_default();
+            let independent = parse_column_list(
+                roles
+                    .and_then(|value| value.get("independent"))
+                    .or_else(|| roles.and_then(|value| value.get("predictors"))),
+            );
             if dependent.is_empty() || independent.is_empty() {
                 return Err(error_value(
                     "E_INVALID_REQUEST",
@@ -1123,15 +1130,11 @@ impl Session {
                 .get("profile")
                 .and_then(Value::as_str)
                 .unwrap_or("neutral");
-            let profile_allowed = if method == "general.descriptives.summary" {
-                ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile)
-            } else if method.starts_with("sem.") {
-                ["neutral", "smartpls"].contains(&profile)
-            } else {
-                ["neutral", "spss", "stata", "eviews"].contains(&profile)
-            };
+            let method_implemented =
+                method == "general.descriptives.summary" || method == "general.reg.ols";
+            let profile_allowed = !method_implemented || profile == "neutral";
             if !profile_allowed {
-                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas tidak didukung metode ini.","message_en":"The compatibility profile is not supported by this method.","fix":null}));
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas belum didukung metode ini.","message_en":"This method does not implement the requested compatibility profile.","fix":null}));
             }
             if request.get("seed").and_then(Value::as_u64).is_none() {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Seed deterministik bertipe u64 wajib diisi.","message_en":"A deterministic u64 seed is required.","fix":null}));
@@ -1160,21 +1163,36 @@ impl Session {
                 let roles = request.get("roles");
                 let mut selected = Vec::new();
                 if method == "general.descriptives.summary" {
-                    selected = parse_column_list(
-                        roles
-                            .and_then(|value| value.get("variables"))
-                            .or_else(|| roles.and_then(|value| value.get("variable"))),
-                    );
-                    if selected.len() != 1 {
+                    let variables_value = roles
+                        .and_then(|value| value.get("variables"))
+                        .or_else(|| roles.and_then(|value| value.get("variable")));
+                    selected = parse_column_list(variables_value);
+                    if !is_string_array(variables_value) || selected.len() != 1 {
                         issues.push(json!({"severity":"error","slot":"variables","column":null,"code":"E_INVALID_REQUEST","message_id":"Pilih tepat satu variabel.","message_en":"Select exactly one variable.","fix":null}));
                     }
                 } else if method == "general.reg.ols" {
-                    let dependent =
-                        parse_column_list(roles.and_then(|value| value.get("dependent")));
-                    let independent =
-                        parse_column_list(roles.and_then(|value| value.get("independent")));
-                    if dependent.len() != 1 || independent.is_empty() {
-                        issues.push(json!({"severity":"error","slot":"dependent/independent","column":null,"code":"E_INVALID_REQUEST","message_id":"OLS memerlukan satu variabel dependen dan minimal satu variabel independen.","message_en":"OLS requires one dependent and at least one independent variable.","fix":null}));
+                    let dependent_value = roles.and_then(|value| value.get("dependent"));
+                    let independent_value = roles
+                        .and_then(|value| value.get("independent"))
+                        .or_else(|| roles.and_then(|value| value.get("predictors")));
+                    let dependent = parse_column_list(dependent_value);
+                    let independent = parse_column_list(independent_value);
+                    if !is_string_array(dependent_value)
+                        || !is_string_array(independent_value)
+                        || dependent.len() != 1
+                        || independent.is_empty()
+                    {
+                        issues.push(json!({"severity":"error","slot":"dependent/independent","column":null,"code":"E_INVALID_REQUEST","message_id":"OLS memerlukan satu variabel dependen dan minimal satu variabel independen dalam bentuk daftar kolom.","message_en":"OLS requires one dependent and at least one independent variable, each supplied as a column-name list.","fix":null}));
+                    }
+                    let duplicate_predictor = independent
+                        .iter()
+                        .enumerate()
+                        .any(|(index, name)| independent[..index].contains(name));
+                    let overlaps_dependent = dependent
+                        .first()
+                        .is_some_and(|name| independent.contains(name));
+                    if duplicate_predictor || overlaps_dependent {
+                        issues.push(json!({"severity":"error","slot":"independent","column":null,"code":"E_INVALID_REQUEST","message_id":"Prediktor OLS tidak boleh duplikat atau sama dengan variabel dependen.","message_en":"OLS predictors must be unique and must not duplicate the dependent variable.","fix":null}));
                     }
                     selected.extend(dependent);
                     selected.extend(independent.iter().cloned());
@@ -1552,7 +1570,7 @@ mod tests {
     fn request_guard_rejects_constant_ols_predictors() {
         let session = new_session();
         session.dataset_create_json(r#"{"id":"d1","name":"constant","columns":[{"name":"x","values":[1,1,1,1]},{"name":"y","values":[2,3,4,5]}]}"#.into()).expect("dataset create");
-        let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":1}"#;
+        let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":["y"],"independent":["x"]},"options":{},"seed":1}"#;
         let value: Value = serde_json::from_str(
             &session
                 .validate_request(request.into())
@@ -1573,7 +1591,7 @@ mod tests {
     fn ols_job_executes_through_the_ffi_contract() {
         let session = new_session();
         session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
-        let job=session.run_method(r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":19}"#.into());
+        let job=session.run_method(r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":["y"],"independent":["x"]},"options":{},"seed":19}"#.into());
         let mut state: Value = serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
             if state["state"] == "succeeded" || state["state"] == "failed" {
