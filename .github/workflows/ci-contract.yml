@@ -6,11 +6,19 @@ on:
     paths:
       - "contracts/v1/**"
       - "scripts/check_contract_schema.py"
+      - "scripts/validate_engine_outputs.py"
+      - "qa/contract-tests/**"
+      - "qa/Cargo.toml"
+      - ".github/workflows/ci-contract.yml"
   push:
     branches: [main]
     paths:
       - "contracts/v1/**"
       - "scripts/check_contract_schema.py"
+      - "scripts/validate_engine_outputs.py"
+      - "qa/contract-tests/**"
+      - "qa/Cargo.toml"
+      - ".github/workflows/ci-contract.yml"
 
 permissions:
   contents: read
@@ -21,9 +29,9 @@ concurrency:
 
 jobs:
   schema:
-    name: Validate Charter v1 JSON Schemas
+    name: Validate Charter v1 schemas and live engine output
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -31,3 +39,43 @@ jobs:
         run: python -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
       - name: Validate schema and smoke examples
         run: python scripts/check_contract_schema.py
+      - name: Detect runtime contract readiness
+        id: runtime
+        shell: bash
+        run: |
+          if [[ -f rust-core/Cargo.lock ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Live engine contract tests deferred: rust-core/Cargo.lock is not committed (Issue #14). Schema self-check still runs."
+          fi
+      - name: Install stable Rust
+        if: steps.runtime.outputs.ready == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - name: Cache Cargo (qa)
+        if: steps.runtime.outputs.ready == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            qa -> qa/target
+      - name: Generate QA workspace lockfile
+        if: steps.runtime.outputs.ready == 'true'
+        run: cargo generate-lockfile --manifest-path qa/Cargo.toml
+      - name: Run contract invariants against live engine output
+        if: steps.runtime.outputs.ready == 'true'
+        run: cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests
+      - name: Emit live engine JSON for schema validation
+        if: steps.runtime.outputs.ready == 'true'
+        run: cargo run --locked --manifest-path qa/Cargo.toml -p contract-tests -- --emit-dir /tmp/engine-outputs
+      - name: Validate emitted engine output against Charter schemas
+        if: steps.runtime.outputs.ready == 'true'
+        run: python scripts/validate_engine_outputs.py /tmp/engine-outputs
+      - name: Report skipped runtime contract tests
+        if: steps.runtime.outputs.ready != 'true'
+        run: |
+          {
+            echo "### Live engine contract tests"
+            echo "SKIPPED: rust-core/Cargo.lock is not committed. Only schema self-validation ran; no live FFI output was tested. See Issue #14."
+          } >> "$GITHUB_STEP_SUMMARY"
