@@ -26,6 +26,5 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Gradle license audit | scripts/check_gradle_licenses.py; scripts/tests/test_check_gradle_licenses.py | PR #26 merged; CI Guard unit tests passed; APP task/report still required (Issue #22) |
 | P6 release | docs/release/README.md; .github/workflows/release.yml | PR #15 docs and PR #20 workflow merged; release blocks Issues #2/#14/#22 and skips without Android project; no APK or release claimed |
 | P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml | PR #21/#24/#25/#28 merged; script/workflow succeeded on main, pushes report branch and compare URL; automatic PR creation blocked by repository Actions setting |
-| Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
-
 | Owner authorization memory | docs/agent-platform/OPERATIONAL-OVERRIDES.md | PR #27 merged; original master prompt remains byte-identical |
+| Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
