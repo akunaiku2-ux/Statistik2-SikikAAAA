@@ -86,11 +86,27 @@ class QaWorkflowContractTests(unittest.TestCase):
             self.assertIn(method_id, registry["methods"])
 
     def test_gradle_license_report_uses_gradle9_no_parallel(self):
-        command = "./gradlew --no-parallel :app:generateThirdPartyLicenses"
+        command = "./gradlew --no-parallel --stacktrace :app:generateThirdPartyLicenses"
         self.assertEqual(self.android.count(command), 1)
         self.assertEqual(self.release.count(command), 1)
         self.assertNotIn("./gradlew :app:generateThirdPartyLicenses", self.android)
         self.assertNotIn("./gradlew :app:generateThirdPartyLicenses", self.release)
+
+    def test_gradle_license_diagnostics_preserve_failure_and_upload_logs(self):
+        for workflow in (self.android, self.release):
+            self.assertIn("set -euo pipefail", workflow)
+            self.assertIn(
+                '2>&1 | tee "$RUNNER_TEMP/gradle-license-report.log"', workflow
+            )
+            self.assertIn(
+                '2>&1 | tee -a "$RUNNER_TEMP/gradle-license-report.log"', workflow
+            )
+            self.assertIn("Upload Gradle license diagnostics", workflow)
+            self.assertIn(
+                "if: always() && steps.detect.outputs.available == 'true'", workflow
+            )
+            self.assertIn("${{ runner.temp }}/gradle-license-report.log", workflow)
+            self.assertIn("retention-days: 7", workflow)
 
     def test_release_workflow_does_not_run_for_generic_qa_tests(self):
         self.assertNotIn('      - "scripts/tests/**"', self.release)

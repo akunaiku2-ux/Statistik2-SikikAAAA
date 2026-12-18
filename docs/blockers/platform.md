@@ -81,8 +81,8 @@
 
 
 ## BPLATFORM-0012: APP Gradle project configuration blocks license report and Android build
-- Evidence snapshot: APP PR #53 head `d2c2ac5ece5ef3f1358fca296a6fa40d92d363f1`, CI Android run #50241634827. JDK setup, Android SDK setup, SDK diagnostics, Gradle setup, and wrapper verification passed; the license-report step failed and tests/lint/APK were skipped. The preceding head `461cd32107fa827819eb67913a263862aec21584` run #50240889009 supplied the exact error: `org.jetbrains.kotlin.android` v2.5.0 is obsolete with AGP 9 built-in Kotlin. At this snapshot, the head still declares that plugin statically; its exact stderr was not accessible through the available API.
+- Evidence snapshot: APP PR #53 head `1ff52efdbf854c0f08ad601079ad3a2a8f9667f8`, CI Android run #50242721759. JDK setup, Android SDK setup, SDK diagnostics, Gradle setup, and wrapper verification passed; the license-report step failed and tests/lint/APK were skipped. CI Guard run #50242721831 passed. This head no longer declares `kotlin-android`; the earlier AGP 9 obsolete-Kotlin error from head `461cd32`/run #50240889009 is historical and is not asserted as the current root cause. Exact stderr was not accessible through the available API/web log views.
 - Impact: THIRD_PARTY_LICENSES JSON/Markdown were not generated; the license validator, JVM tests, lint, and assembleDebug were skipped. No Android build is claimed.
 - Tracking: APP Issue #68; Issue #22 remains open because the license report has not been generated and validated.
-- Action: APP owner must remove the obsolete plugin/configure Kotlin according to AGP 9 built-in Kotlin guidance, then rerun the full Android workflow. Release now gates Issue #68 in addition to #2/#14/#22/#40.
+- Action: APP owner must rerun with the merged PLATFORM `--no-parallel` invocation and the accompanying `--stacktrace`/log-artifact diagnostics, then provide the complete stderr and actual report/validator/test/lint/APK evidence. Do not assume the historical Kotlin error is the current cause. Release now gates Issue #68 in addition to #2/#14/#22/#40.
 - Status: OPEN (APP-owned).

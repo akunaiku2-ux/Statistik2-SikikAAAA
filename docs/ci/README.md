@@ -6,8 +6,8 @@
 - `.github/workflows/ci-rust.yml`: deteksi perubahan workspace; Rust fmt/Clippy/test/cargo-deny untuk CORE; format/Clippy/test workspace QA bila lockfile CORE tersedia; unggah lockfile runner sebagai artefak 7 hari.
 - `.github/workflows/ci-oracle.yml`: jalankan generator R (target 32 kasus deterministik setelah ekspansi 2026-12-18), validasi fixture JSON, lalu coba lockfile CORE sementara untuk perubahan runtime; readiness harness berjalan bila resolusi berhasil. PR #72 CI Oracle run #50242363543 lulus generation/schema/coverage; runtime harness ditunda karena crate yanked Issue #14. Workflow juga dapat dijalankan manual dan sekali seminggu, dan perubahan schema fixture/validator memicu validasi ulang. Hanya blocker versi yanked yang dikenal ditunda secara eksplisit.
 - `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; coba lockfile CORE sementara untuk perubahan runtime dan jalankan tes kontrak FFI hidup bila resolusi berhasil; blocker yanked yang dikenal dilaporkan sebagai defer.
-- `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; license report menggunakan `--no-parallel` untuk kompatibilitas multi-project Gradle 9; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
-- `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; license report menggunakan `--no-parallel`; gate lisensi/bridge tetap fail-closed.
+- `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; license report menggunakan `--no-parallel --stacktrace` untuk kompatibilitas/diagnostik multi-project Gradle 9 dan mengunggah log 7 hari; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
+- `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; license report menggunakan `--no-parallel --stacktrace` dan mengunggah log diagnostik 7 hari; gate lisensi/bridge tetap fail-closed.
 - `.github/workflows/status-monitor.yml`: membuat ringkasan status pada branch `agent-platform/status-report`.
 
 ## Trigger dan penghematan kuota
