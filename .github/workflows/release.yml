@@ -65,8 +65,8 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         run: |
           test -f rust-core/Cargo.lock || { echo "::error::rust-core/Cargo.lock is required for release reproducibility."; exit 1; }
-          cargo install cargo-deny --locked
-          cargo deny --manifest-path rust-core/Cargo.toml check
+          cargo install cargo-deny --version 0.22.3 --locked
+          cd rust-core && cargo deny --config ../deny.toml check
       - name: Set up JDK
         if: steps.detect.outputs.available == 'true'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
