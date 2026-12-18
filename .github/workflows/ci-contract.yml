@@ -8,7 +8,7 @@ on:
       - "contracts/v1/**"
       - "scripts/check_contract_schema.py"
       - "scripts/validate_engine_outputs.py"
-      - "qa/contract-tests/**"
+      - "qa/**"
       - "qa/Cargo.toml"
       - ".github/workflows/ci-contract.yml"
   push:
@@ -18,7 +18,7 @@ on:
       - "contracts/v1/**"
       - "scripts/check_contract_schema.py"
       - "scripts/validate_engine_outputs.py"
-      - "qa/contract-tests/**"
+      - "qa/**"
       - "qa/Cargo.toml"
       - ".github/workflows/ci-contract.yml"
 
