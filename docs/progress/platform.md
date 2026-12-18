@@ -117,3 +117,5 @@
 - `docs/CHARTER.md` was verified byte-for-byte identical to Part A of the saved master prompt (24,899 characters); CI Guard now enforces this with `scripts/tests/test_charter_copy.py`. The new QA Rust crates have not yet compiled or run, and no numeric Rust-vs-R comparison or APK build is claimed.
 
 - Verified `docs/CHARTER.md` is byte-for-byte identical to Part A extracted from `docs/agent-platform/MASTER-PROMPT.md` (24,899 characters); added `scripts/tests/test_charter_copy.py` so CI Guard detects future drift.
+
+- GitHub branch cleanup: PR #43 was merged and PR #38 was closed as superseded. The connected GitHub interface does not expose a branch-delete operation, so `agent-platform/qa-contract-harness` and the superseded `arena/298a2f07-statistik2-sikikaaaa` refs remain; no branch deletion is claimed.
