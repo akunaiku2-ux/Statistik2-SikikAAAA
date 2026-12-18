@@ -15,10 +15,10 @@
 - Status: OPEN.
 
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
-- Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
-- Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
-- Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
-- Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
+- Evidence: PR #43 merged the QA workspace, live catalog/session readiness harness, contract tests, 121-ID frozen Charter A.8 registry, and schema validation. Main CI Oracle run #50237649002 generated and schema-validated four R fixtures; CI Contract #50237648950 passed schema/registry smoke checks. A read-only comparison confirmed CORE PR #6 `METHOD_IDS` matches the 121/121 A.8 registry exactly.
+- Impact: the oracle harness currently classifies fixture IDs/status against the live catalog and reports `INCOMPLETE`; it does not compare numeric Rust results. Main still exposes only two catalog IDs. CI Oracle/Contract attempted ephemeral lockfile generation but deferred runtime checks because baseline `serde 1.0.229` is yanked (Issue #14). QA Rust compile/Clippy/tests, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance remain unproven.
+- Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs), Issue #42 (APP Gradle wrapper).
+- Action: when CORE PR #6 reaches main with a resolvable manifest/lockfile, CI Oracle/Contract will run the live readiness/contract tests. Add numeric comparison only when the `run_method`/Job interface can actually be invoked and expected values can be extracted. Keep E2E/perf deferred until APP/CORE runtime dependencies exist.
 - Status: PARTIALLY RESOLVED.
 
 ## BPLATFORM-0004: Native bridge handoff still lacks committed lockfile
