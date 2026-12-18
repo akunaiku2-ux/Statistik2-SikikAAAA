@@ -119,3 +119,11 @@
 - Verified `docs/CHARTER.md` is byte-for-byte identical to Part A extracted from `docs/agent-platform/MASTER-PROMPT.md` (24,899 characters); added `scripts/tests/test_charter_copy.py` so CI Guard detects future drift.
 
 - GitHub branch cleanup: PR #43 was merged and PR #38 was closed as superseded. The connected GitHub interface does not expose a branch-delete operation, so `agent-platform/qa-contract-harness` and the superseded `arena/298a2f07-statistik2-sikikaaaa` refs remain; no branch deletion is claimed.
+
+
+## P6 release hardening (2026-12-18)
+
+- PR #50 merged to `main` as `e67c4d0bc9be031f4ba816551a66ca12487b3084`. A `v*` tag is now an explicit release intent: if executable `android-app/gradlew` and Android settings are unavailable, `release.yml` fails closed instead of reporting a green no-op. Ordinary non-tag pushes to `main` may still skip while APP is incomplete.
+- CI Guard run #50238798487 passed actionlint, shell syntax, PLATFORM Python tests (including the release-tag regression and signing-doc checks), YAML validation, ownership, and repository hygiene.
+- `docs/release/README.md` now accurately records that release workflow exists but no APK/build has succeeded; it documents the one-time owner setup for `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. No credentials or keystore were added to Git.
+- Production release remains blocked by missing APP wrapper/API (Issue #42), CORE Cargo.lock/native bridge verification (Issue #14), GPL policy (Issue #2), and Gradle license report (Issue #22). No APK, AAB, ELF alignment pass, or production release is claimed.
