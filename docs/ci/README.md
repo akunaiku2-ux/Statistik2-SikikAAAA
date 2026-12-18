@@ -25,8 +25,8 @@ CORE wajib mengirim `rust-core/Cargo.lock` ke `main`. CI Rust mencoba menghasilk
 Workspace `qa/` adalah workspace dev-time terpisah dan tidak ditautkan ke APK. Karena bergantung pada `rust-core/stat-ffi`, Clippy/test QA, oracle readiness harness, dan live contract tests ditunda bila lockfile CORE belum tersedia. CI tetap menjalankan validasi skema dan R fixtures; status job menyatakan skip secara eksplisit, bukan melaporkannya sebagai pass runtime.
 
 Saat lockfile tersedia:
-- `qa/oracle-harness` memuat fixture R dan mencocokkan ID/status metode terhadap katalog FFI hidup.
-- `qa/contract-tests` memeriksa `engine_info`, katalog, sesi, format ID, konsistensi status, dan kebocoran teks panic.
+- `qa/oracle-harness` memuat fixture R dan mencocokkan ID/status metode terhadap katalog FFI hidup; fixture yang ID-nya tidak ada di katalog adalah kegagalan kontrak.
+- `qa/contract-tests` memeriksa `engine_info`, katalog, seluruh 121 ID beku Charter A.8, sesi, format ID, konsistensi status, dan kebocoran teks panic.
 - Perbandingan numerik Rust-vs-R dan invarian Job/poll/cancel/determinisme baru boleh diklaim setelah entry point `run_method`/Job tersedia di `main` dan harness benar-benar menjalankannya. Saat ini status `pending_engine_interface` dilaporkan jujur; belum ada klaim konformansi numerik.
 
 ## Android bridge readiness
