@@ -65,7 +65,7 @@ jobs:
 
           root = Path('.')
           files = sorted((root / 'tools/oracle_r/fixtures').rglob('*.json'))
-          assert len(files) >= 18, f'expected at least 18 oracle fixtures, found {len(files)}'
+          assert len(files) >= 32, f'expected at least 32 oracle fixtures, found {len(files)}'
           registry = json.loads((root / 'contracts/v1/method-registry.json').read_text())
           registry_ids = {item for item in registry['methods']}
           seen = set()

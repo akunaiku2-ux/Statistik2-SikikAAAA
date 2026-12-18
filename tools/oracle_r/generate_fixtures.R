@@ -354,4 +354,6 @@ write_fixture("general.anova.twoway", "r_toothgrowth_twoway", tooth_request,
        dose = as.list(as.character(tooth$dose))), tooth_expected,
   list(name = "R stats::aov with interaction on datasets::ToothGrowth", package = "stats"))
 
+source(file.path(root, "tools", "oracle_r", "generate_additional_fixtures.R"))
+
 cat(sprintf("Oracle fixture generation complete: %d cases; R=%s\n", generated_cases, R.version.string))
