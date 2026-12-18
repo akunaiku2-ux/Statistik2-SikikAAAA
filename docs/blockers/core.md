@@ -12,8 +12,10 @@
 ## BCORE-0002: Audit dependency transitif dan Android belum lengkap
 
 - Dampak: versi, lisensi transitif, kompatibilitas target Android, dan build aktual belum terbukti.
-- Kandidat yang telah diperiksa: proptest 1.12.0 (dev-only, default features off, `std` only), MSRV 1.88, dual MIT/Apache menurut registry metadata; workspace MSRV 1.89. Dependency tree transitif belum diaudit.
-- Tindakan: setelah runner tersedia, buat Cargo.lock, audit `cargo tree`/lisensi, compile target Android, dan catat bukti.
+- Audit registry langsung dicatat di `docs/adr/CORE-0006-dependency-registry-audit.md`. `nalgebra 0.35.0` (Apache-2.0, MSRV 1.89), `serde_json 1.0.157` (MIT/Apache), `uniffi 0.33.0` (metadata lisensi tepat masih perlu konfirmasi), dan `proptest 1.12.0` (dev-only, MIT/Apache) telah diperiksa pada tingkat paket.
+- Temuan korektif: `serde 1.0.229`/`serde_core`/`serde_derive` 1.0.229 telah yanked; pin workspace diperbarui ke `serde = 1.0.230` agar resolusi baru tidak bergantung pada versi yanked.
+- MSRV workspace 1.89 sesuai dengan nalgebra 0.35.0; versi lain memiliki MSRV lebih rendah. Dependency graph transitif belum diaudit.
+- Tindakan setelah runner tersedia: hasilkan Cargo.lock, jalankan `cargo tree`/`cargo deny` atau `cargo license`, konfirmasi metadata MPL UniFFI 0.33.0, dan compile target Android.
 - Status: OPEN.
 
 ## BCORE-0003: Konflik sinyal lisensi repository
