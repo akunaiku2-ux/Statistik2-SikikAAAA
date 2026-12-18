@@ -77,6 +77,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Change detection: rust=$rust_changed qa=$qa_changed deny=$deny_changed (range: ${range:-full-tree fallback})"
       - name: Install stable Rust
+        if: steps.changes.outputs.rust == 'true' || steps.changes.outputs.qa == 'true' || steps.changes.outputs.deny == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
