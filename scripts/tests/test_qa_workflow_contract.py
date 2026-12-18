@@ -33,7 +33,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
         self.assertIn("if [[ -f rust-core/Cargo.lock ]]", self.contract)
         self.assertIn("if: steps.runtime.outputs.ready == 'true'", self.contract)
-        self.assertIn("No live FFI output was tested", self.contract)
+        self.assertIn("no live FFI output was tested", self.contract)
 
 
 if __name__ == "__main__":
