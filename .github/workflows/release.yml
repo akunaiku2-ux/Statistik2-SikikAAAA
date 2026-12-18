@@ -202,6 +202,13 @@ jobs:
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           [[ -n "$apk" ]] || { echo "No APK found after build." >&2; exit 1; }
           scripts/verify_elf_alignment.sh "$apk"
+      - name: Generate APK SHA-256 checksum
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
+          [[ -n "$apk" ]] || { echo "No APK found for checksum." >&2; exit 1; }
+          sha256sum "$apk" > android-app/app/build/outputs/SHA256SUMS
       - name: Generate release notes from all agent progress
         if: steps.detect.outputs.available == 'true'
         env:
@@ -244,6 +251,7 @@ jobs:
             android-app/app/build/outputs/THIRD_PARTY_LICENSES.json
             android-app/app/build/outputs/THIRD_PARTY_LICENSES.md
             android-app/app/build/outputs/RELEASE_NOTES.md
+            android-app/app/build/outputs/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
       - name: Publish GitHub release (tag only)
@@ -254,7 +262,7 @@ jobs:
         run: |
           apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
           if [[ "$SIGNING_MODE" == "release" ]]; then
-            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json android-app/app/build/outputs/RELEASE_NOTES.md --verify-tag --title "StatForge $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/statforge-release-notes.md"
+            gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json android-app/app/build/outputs/RELEASE_NOTES.md android-app/app/build/outputs/SHA256SUMS --verify-tag --title "StatForge $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/statforge-release-notes.md"
           else
             gh release create "$GITHUB_REF_NAME" "$apk" android-app/app/build/outputs/THIRD_PARTY_LICENSES.md android-app/app/build/outputs/THIRD_PARTY_LICENSES.json android-app/app/build/outputs/RELEASE_NOTES.md --verify-tag --prerelease --title "StatForge $GITHUB_REF_NAME (debug-signed)" --notes-file "$RUNNER_TEMP/statforge-release-notes.md"
           fi
