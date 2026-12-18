@@ -1387,7 +1387,7 @@ pub fn engine_info() -> String {
             "contract_version":"1.0",
             "git_sha":option_env!("GITHUB_SHA").unwrap_or("unknown"),
             "methods_implemented":["general.descriptives.summary","general.reg.ols"],
-            "methods_planned":METHOD_IDS.iter().filter(|id|*id!="general.descriptives.summary" && *id!="general.reg.ols").copied().collect::<Vec<_>>()
+            "methods_planned":METHOD_IDS.iter().filter(|id|**id!="general.descriptives.summary" && **id!="general.reg.ols").copied().collect::<Vec<_>>()
         })
     })
 }
