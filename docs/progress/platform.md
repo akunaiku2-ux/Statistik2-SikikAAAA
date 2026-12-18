@@ -132,3 +132,8 @@
 - Release workflow now gates Issue #40 in addition to #2/#14/#22, generates release notes from `docs/progress/core.md`, `app.md`, and `platform.md`, writes portable APK `SHA256SUMS`, attaches license/notes/checksum assets, and publishes tags using `--verify-tag --notes-file`. Debug-signed tag builds remain prereleases with explicit warnings.
 - `docs/release/README.md` and `docs/release/CHECKLIST.md` document prerequisites, signing handoff, audit gates, and post-release evidence. CI Guard asserts all four issue gates, release notes, checksum, and checklist presence.
 - This is workflow/documentation hardening only. No APK, production signature, 16 KB ELF pass, or GitHub Release is claimed; APP Gradle wrapper/engine API, committed CORE lockfile, and open license/stub issues remain blockers.
+
+## Android SDK CI failure and remediation (2026-12-18)
+
+- APP PR #53 now supplies an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and passed JDK setup, then failed at `Set up Android SDK`; the log identifies the exact cause: old `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current Google SDK repository returned `Failed to find package 'tools'`.
+- PLATFORM upgraded `actions/setup-java` to pinned v6.3.0 (Node 24) and `android-actions/setup-android` to pinned v4.0.4, explicitly requesting `platform-tools platforms;android-36`. CI and release workflows share the fix; Python regression tests assert these versions/packages. Validation is pending in this PR; no Gradle tests/license report/assemble result is claimed yet.
