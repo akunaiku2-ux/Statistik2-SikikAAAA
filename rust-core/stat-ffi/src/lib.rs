@@ -571,7 +571,10 @@ fn execute_request(
         }
         "general.reg.ols" => {
             let dependent_names = parse_column_list(roles.and_then(|value| value.get("dependent")));
-            let dependent = dependent_names.first().map(String::as_str).unwrap_or_default();
+            let dependent = dependent_names
+                .first()
+                .map(String::as_str)
+                .unwrap_or_default();
             let independent = parse_column_list(
                 roles
                     .and_then(|value| value.get("independent"))
@@ -1128,7 +1131,8 @@ impl Session {
             let profile = profile_value.unwrap_or("neutral");
             let method_implemented =
                 method == "general.descriptives.summary" || method == "general.reg.ols";
-            let profile_known = ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile);
+            let profile_known =
+                ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile);
             let profile_allowed = profile_value.is_some()
                 && profile_known
                 && (!method_implemented || profile == "neutral");
@@ -1571,12 +1575,20 @@ mod tests {
         session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
         let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"spss","roles":{"dependent":["y"],"independent":["x"]},"options":{},"seed":1}"#;
         let value: Value = serde_json::from_str(
-            &session.validate_request(request.into()).expect("validation response"),
-        ).expect("JSON");
+            &session
+                .validate_request(request.into())
+                .expect("validation response"),
+        )
+        .expect("JSON");
         assert_eq!(value["ok"], false);
-        assert!(value["issues"].as_array().expect("issues").iter().any(
-            |issue| issue["message_en"] == "This method does not implement the requested compatibility profile."
-        ));
+        assert!(
+            value["issues"]
+                .as_array()
+                .expect("issues")
+                .iter()
+                .any(|issue| issue["message_en"]
+                    == "This method does not implement the requested compatibility profile.")
+        );
     }
 
     #[test]
@@ -1585,8 +1597,11 @@ mod tests {
         session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
         let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":["y"],"independent":["x","y"]},"options":{},"seed":1}"#;
         let value: Value = serde_json::from_str(
-            &session.validate_request(request.into()).expect("validation response"),
-        ).expect("JSON");
+            &session
+                .validate_request(request.into())
+                .expect("validation response"),
+        )
+        .expect("JSON");
         assert_eq!(value["ok"], false);
         assert!(value["issues"].as_array().expect("issues").iter().any(
             |issue| issue["message_en"] == "OLS predictors must be unique and must not duplicate the dependent variable."
