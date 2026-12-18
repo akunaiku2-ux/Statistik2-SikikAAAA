@@ -955,6 +955,16 @@ mod tests {
     }
 
     #[test]
+    fn request_guard_rejects_constant_ols_predictors() {
+        let session=new_session();
+        session.dataset_create_json(r#"{"id":"d1","name":"constant","columns":[{"name":"x","values":[1,1,1,1]},{"name":"y","values":[2,3,4,5]}]}"#.into()).expect("dataset create");
+        let request=r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":1}"#;
+        let value:Value=serde_json::from_str(&session.validate_request(request.into()).expect("validation response")).expect("JSON");
+        assert_eq!(value["ok"],false);
+        assert!(value["issues"].as_array().expect("issues").iter().any(|issue|issue["code"]=="E_ZERO_VARIANCE"));
+    }
+
+    #[test]
     fn ols_job_executes_through_the_ffi_contract() {
         let session=new_session();
         session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
