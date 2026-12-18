@@ -47,6 +47,6 @@
 
 
 ## Follow-up Issue #14 — lockfile handoff
-- PR #31 menjalankan `cargo generate-lockfile` jika belum ada sebelum quality gates, lalu upload-artifact `rust-core/Cargo.lock` dengan `if: always()`, peringatan bila file tidak ada, dan retensi 7 hari. Run pertama menunjukkan rustfmt pada kode CORE masih gagal sebelum Cargo menghasilkan lockfile; langkah generate eksplisit mengatasi urutan ini tanpa menyentuh source CORE.
+- PR #31 menjalankan `cargo generate-lockfile` jika belum ada sebelum quality gates, lalu upload-artifact `rust-core/Cargo.lock` dengan `if: always()`, peringatan bila file tidak ada, dan retensi 7 hari. Run pada branch PLATFORM menemukan versi serde 1.0.229 yang yanked di `main`; PR CORE memakai 1.0.230. Karena itu Rust CI PR tidak dipicu oleh perubahan workflow/dokumen PLATFORM saja; validasi Rust berjalan pada PR yang menyentuh `rust-core/**` dan menghasilkan lockfile dari manifest CORE yang sudah diperbaiki.
 - Tujuan: CORE mengunduh lockfile hasil resolusi Cargo aktual dari GitHub Actions, bukan lockfile yang disintesis manual. PLATFORM tidak mengubah `rust-core/**`.
 - Artefak baru dapat diverifikasi setelah workflow berjalan pada commit PR yang mengandung perubahan ini.
