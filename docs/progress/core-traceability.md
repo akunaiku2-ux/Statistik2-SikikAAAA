@@ -31,7 +31,8 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.6 BridgeError/error codes | UniFFI `BridgeError::Failure { error_json }`, common JSON error shape | Partial; all codes and panic-boundary integration need compile/contract verification |
 | A.7.7 sample datasets | Four fixed IDs, deterministic embedded JSON fixtures loaded with `include_bytes!` | Partial; C2-quality benchmark samples not yet complete |
 | B.2 workspace | Five required crates | Implemented in source; uncompiled |
-| A.9 dependency verification | Direct package review in ADR CORE-0006; Serde 1.0.229 yanked pin corrected to 1.0.230 | Partial; transitive graph/license and Android build not verified |\n| B.3 numerical foundation | SVD OLS; NIST StRD Norris certified coefficients/R²/residual-SD fixture with 1e-10 tolerances; fixed-seed proptest affine recovery and residual orthogonality | Partial; tests not executed; QR/Cholesky/Eigen and broader edge suites absent |
+| A.9 dependency verification | Direct package review in ADR CORE-0006; Serde 1.0.229 yanked pin corrected to 1.0.230 | Partial; transitive graph/license and Android build not verified |
+| B.3 numerical foundation | SVD OLS; NIST StRD Norris certified coefficients/R²/residual-SD fixture with 1e-10 tolerances; fixed-seed proptest affine recovery and residual orthogonality | Partial; tests not executed; QR/Cholesky/Eigen and broader edge suites absent |
 | B.4 data engine/I/O | Numeric Dataset, row pagination, basic edit, undo/redo | Partial; Polars/I/O/format adapters/transforms/labels/missing codes absent |
 | B.5 compatibility profiles | Profile names in catalogue and request validation | Not implemented; conventions absent |
 | B.6 general methods | Descriptives summary and OLS | Partial; all other general methods planned |
@@ -51,7 +52,8 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 - GitHub contents request for `.github/workflows`: HTTP 404.
 - GitHub commit status/workflow queries on inspected C1 PR head: empty status list and empty workflow-run list.
 - Static review fixes committed: cooperative Job cancellation state transition/test; NIST known-answer tolerances tightened to 1e-10 and residual standard deviation added.
-- Direct dependency review found `serde 1.0.229` yanked; manifest pin corrected to `1.0.230` and documented in ADR CORE-0006.\n- No `Cargo.lock` generated.
+- Direct dependency review found `serde 1.0.229` yanked; manifest pin corrected to `1.0.230` and documented in ADR CORE-0006.
+- No `Cargo.lock` generated.
 - No Cargo fmt/clippy/test output exists.
 - No UniFFI Kotlin bindings generated.
 - No Android `arm64-v8a` build or ELF 16 KB inspection.
