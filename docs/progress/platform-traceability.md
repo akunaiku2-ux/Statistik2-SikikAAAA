@@ -101,3 +101,5 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Repository status registry count | `scripts/status.sh` | Frozen A.8 registry count is reported separately from unavailable runtime implemented/planned counts. |
 
 | Android SDK/JDK CI setup | `.github/workflows/ci-android.yml`, `.github/workflows/release.yml`, `scripts/tests/test_android_bridge_workflow.py`, `scripts/tests/test_qa_workflow_contract.py` | Run #50239045663 proved v3 failed because `sdkmanager tools` is no longer served. Updated to `android-actions/setup-android@v4.0.4` with `platform-tools platforms;android-36` and `actions/setup-java@v6.3.0` (Node 24); CI validation pending. |
+
+| Android SDK/JDK setup remediation | `.github/workflows/ci-android.yml`, `.github/workflows/release.yml`, `scripts/tests/test_android_bridge_workflow.py`, `scripts/tests/test_qa_workflow_contract.py` | PR #59 merged as `420f98cc`; CI Guard #50240233601 passed. CI Android on the PLATFORM PR was conditional skip; actual v4 SDK installation awaits APP PR #53 base refresh (Issue #62). |
