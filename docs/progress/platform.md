@@ -27,3 +27,16 @@
 - Repository GPL policy decision remains open in Issue #2.
 - GitHub-hosted build/test execution is pending the first CI run; issue #3 remains open.
 - Android, oracle R, contract runtime, ELF inspection, and release APK are blocked by the corresponding product paths not yet existing on main. Add those workflows only when the actual tech stack/files are introduced.
+
+## P1 — GitHub-hosted validation evidence (2026-12-18)
+- `CI Guard` run #1 failed because the ownership map omitted the PLATFORM-owned `docs/agent-platform/**` reference path. The map was corrected.
+- The same guard run proved: actionlint 1.7.12 passed; PyYAML parsed all three YAML files successfully; the ownership check then failed only on the omitted path; secret/file-size scan was not reached in that run.
+- `CI Guard` run #4 after the allowlist correction passed ownership and repository hygiene; actionlint and YAML parsing also passed. The run completed successfully.
+- The initial `CI Rust` run reached GitHub-hosted Ubuntu and confirmed the Rust toolchain/cache actions execute. `cargo fmt --check` failed on formatting in CORE-owned `rust-core/stat-linalg/src/lib.rs`; Clippy, tests, and cargo-deny were skipped. PLATFORM opened Issue #9 and did not edit CORE paths.
+- Rust CI paths were narrowed to Rust/QA source changes, not workflow-only edits, to avoid spending CI quota on documentation/config-only changes. Future CORE code changes will rerun it.
+- Full AGEN-3 prompt saved at `docs/agent-platform/MASTER-PROMPT.md`; fetched back from GitHub and compared with the uploaded source: exact text match. Reference card and SHA-256 recorded.
+- Shared Charter copied from the existing AGEN-2 master prompt's identical Bagian A section to `docs/CHARTER.md`.
+
+## Current state
+- PR #8 remains open; it must not be merged until the latest PR checks have been observed and the merge decision accounts for the outstanding CORE formatting and GPL license issue.
+- Issue #9 records the Rust formatting failure in CORE-owned code.
