@@ -31,6 +31,7 @@ pub enum DatasetError {
     NoColumns,
     EmptyColumnName,
     UnequalColumnLengths,
+    NonFiniteValue,
     DuplicateColumnName(String),
     ColumnNotFound(String),
     RowOutOfBounds(usize),
@@ -48,6 +49,7 @@ impl fmt::Display for DatasetError {
             Self::NoColumns => write!(f, "dataset must contain at least one column"),
             Self::EmptyColumnName => write!(f, "column name must not be empty"),
             Self::UnequalColumnLengths => write!(f, "all dataset columns must have the same row count"),
+            Self::NonFiniteValue => write!(f, "dataset cells must be finite numbers or missing values"),
             Self::DuplicateColumnName(name) => write!(f, "duplicate column name: {name}"),
             Self::ColumnNotFound(name) => write!(f, "column not found: {name}"),
             Self::RowOutOfBounds(row) => write!(f, "row index out of bounds: {row}"),
@@ -150,7 +152,7 @@ impl Dataset {
             return Err(DatasetError::RowOutOfBounds(row));
         }
         if value.is_some_and(|number| !number.is_finite()) {
-            return Err(DatasetError::UnequalColumnLengths);
+            return Err(DatasetError::NonFiniteValue);
         }
         let mut next = self.columns.clone();
         next[column].values[row] = value;
@@ -242,7 +244,7 @@ mod tests {
     #[test]
     fn rejects_non_finite_cell_edits() {
         let mut dataset = sample();
-        assert_eq!(dataset.edit_cell(0, 0, Some(f64::NAN)), Err(DatasetError::UnequalColumnLengths));
+        assert_eq!(dataset.edit_cell(0, 0, Some(f64::NAN)), Err(DatasetError::NonFiniteValue));
         assert_eq!(dataset.revision, 0);
     }
 }
