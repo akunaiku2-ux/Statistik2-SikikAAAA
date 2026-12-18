@@ -24,9 +24,8 @@
 ## Troubleshooting
 Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau path yang melanggar ownership. Untuk Rust, periksa output tahap pertama yang gagal; kegagalan rustfmt pada CORE-owned source dilaporkan melalui Issue #9 dan tidak diperbaiki oleh PLATFORM.
 
-## Android dan release workflow (conditional)
+## Android toolchain pins
 
-- `ci-android.yml` hanya menjalankan Gradle ketika `android-app/gradlew` dan `android-app/settings.gradle.kts` benar-benar ada. PR menjalankan unit test, lint, dan debug APK; push `main` menjalankan tes/lint serta release APK jika signing secrets lengkap, atau debug-signed fallback yang diberi label.
-- Gradle cache hanya diaktifkan setelah wrapper/project Gradle terdeteksi melalui `gradle/actions/setup-gradle`; tidak ada cache ganda dari `setup-java`.
-- `release.yml` mempertahankan concurrency non-cancellable untuk rilis, memblokir rilis selama Issue #2 (GPL policy) masih terbuka, memeriksa alignment 16 KB pada APK final, dan membuat GitHub Release hanya untuk tag `v*`.
-- Selama Android project belum ada, kedua workflow menyelesaikan job dengan notice eksplisit dan tidak membuat APK palsu.
+- Android NDK r30 LTS `30.0.16248370` is installed only when the Android Gradle project is detected; NDK r30 is the currently documented LTS release.
+- Rust Android target: `aarch64-linux-android`; cargo-ndk `4.1.2`; UniFFI CLI `0.33.0`; Cargo-deny `0.22.3` for release license/advisory checks.
+- Native bridge build runs only after both `:engine-api` and `:engine-bridge` Gradle modules exist. The release workflow additionally blocks while Issues #2 and #14 remain open.
