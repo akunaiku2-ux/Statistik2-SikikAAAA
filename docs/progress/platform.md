@@ -13,7 +13,7 @@
 - CI Rust has run on CORE source and failed at rustfmt in CORE-owned `rust-core/stat-linalg/src/lib.rs`; Clippy/tests/cargo-deny were skipped. Issue #9 tracks this; PLATFORM did not edit CORE code.
 - PR #12 merged at `f3a504b29c6795ed557282220878e1cd2b45944c`. Contract schema validator run and CI Guard both completed successfully. Evidence: schema smoke step success; actionlint, YAML, ownership, hygiene steps success. This proves schema/meta-example validity only, not live engine conformance.
 - Existing `scripts/verify_elf_alignment.sh` checks all extracted APK .so PT_LOAD segments for >= 0x4000 alignment; no APK is available yet to run it.
-- P4 R oracle baseline added on current branch: official NIST StRD Longley downloader + R OLS oracle, plus `datasets::sleep` one-sample t-test and `datasets::PlantGrowth` one-way ANOVA. CI installs R/jsonlite, runs fixture generation, and uploads the JSON outputs. No runtime differential claim until the harness exists.
+- P4 R oracle baseline added on current branch: official NIST StRD Longley downloader + R OLS oracle, plus `datasets::sleep` one-sample t-test and `datasets::PlantGrowth` one-way ANOVA. CI installs R/jsonlite, runs fixture generation, validates each generated envelope against `contracts/v1/oracle-fixture.schema.json`, and uploads JSON outputs. No runtime differential claim until the harness exists.
 
 ## Open blockers / peer dependencies
 - Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9's APK dependency license policy. Keep deny allowlist strict; do not change license without a documented legal basis.
