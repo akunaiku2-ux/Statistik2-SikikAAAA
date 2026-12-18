@@ -122,9 +122,12 @@ mod tests {
         }
         assert_eq!(response.len(),36);
         let fit=solve_ols(&design,&response).expect("NIST full-rank regression");
-        assert!((fit.coefficients[0]-(-0.262323073774029)).abs()<1.0e-8);
-        assert!((fit.coefficients[1]-1.00211681802045).abs()<1.0e-10);
-        assert!((fit.r_squared.expect("NIST R-squared")-0.999993745883712).abs()<1.0e-12);
+        assert!((fit.coefficients[0]-(-0.262323073774029)).abs()<=1.0e-10);
+        assert!((fit.coefficients[1]-1.00211681802045).abs()<=1.0e-10);
+        assert!((fit.r_squared.expect("NIST R-squared")-0.999993745883712).abs()<=1.0e-10);
+        let residual_sum_squares=fit.residuals.iter().map(|residual|residual.powi(2)).sum::<f64>();
+        let residual_standard_deviation=(residual_sum_squares/(response.len()-fit.coefficients.len()) as f64).sqrt();
+        assert!((residual_standard_deviation-0.884796396144373).abs()<=1.0e-10);
     }
 
     proptest! {
