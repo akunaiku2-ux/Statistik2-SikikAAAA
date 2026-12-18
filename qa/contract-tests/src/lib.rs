@@ -122,7 +122,13 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
                 "{where_} (`{id}`): status {status:?} not in {ALLOWED_STATUSES:?}"
             ));
         }
-        for field in ["title_id", "title_en", "description_id", "description_en", "family"] {
+        for field in [
+            "title_id",
+            "title_en",
+            "description_id",
+            "description_en",
+            "family",
+        ] {
             match method.get(field).and_then(Value::as_str) {
                 Some(text) if !text.is_empty() => {}
                 _ => violations.push(format!(
@@ -140,7 +146,9 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
                 }
             }
         } else {
-            violations.push(format!("{where_} (`{id}`): `profiles_supported` must be an array"));
+            violations.push(format!(
+                "{where_} (`{id}`): `profiles_supported` must be an array"
+            ));
         }
         for field in ["slots", "options", "references"] {
             if !method.get(field).is_some_and(Value::is_array) {
@@ -148,7 +156,9 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
             }
         }
         if !method.get("supports_canvas").is_some_and(Value::is_bool) {
-            violations.push(format!("{where_} (`{id}`): `supports_canvas` must be a boolean"));
+            violations.push(format!(
+                "{where_} (`{id}`): `supports_canvas` must be a boolean"
+            ));
         }
     }
     violations
@@ -157,13 +167,18 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
 /// Exact frozen method IDs derived from Charter A.8. CORE may add IDs,
 /// but the existing registry entries must remain present in the live catalog.
 pub fn method_registry_ids() -> BTreeSet<String> {
-    let value: Value = serde_json::from_str(include_str!("../../../contracts/v1/method-registry.json"))
-        .expect("Charter A.8 method registry must be valid JSON");
+    let value: Value =
+        serde_json::from_str(include_str!("../../../contracts/v1/method-registry.json"))
+            .expect("Charter A.8 method registry must be valid JSON");
     value["methods"]
         .as_array()
         .expect("method registry must contain a methods array")
         .iter()
-        .map(|item| item.as_str().expect("registry IDs must be strings").to_string())
+        .map(|item| {
+            item.as_str()
+                .expect("registry IDs must be strings")
+                .to_string()
+        })
         .collect()
 }
 
@@ -190,9 +205,7 @@ pub fn engine_info_violations(info: &Value, catalog: &Value) -> Vec<String> {
     }
     match info.get("engine_version").and_then(Value::as_str) {
         Some(v) if !v.is_empty() => {}
-        _ => violations.push(
-            "engine_info `engine_version` must be a non-empty string".to_string(),
-        ),
+        _ => violations.push("engine_info `engine_version` must be a non-empty string".to_string()),
     }
     if info.get("git_sha").is_none() {
         violations.push("engine_info `git_sha` missing".to_string());
@@ -263,7 +276,9 @@ pub fn engine_info_violations(info: &Value, catalog: &Value) -> Vec<String> {
 /// No bridge string may leak a Rust panic message (Charter A.7.1/A.7.6).
 pub fn panic_leak_violations(label: &str, raw: &str) -> Vec<String> {
     if raw.contains(PANIC_MARKER) {
-        vec![format!("{label} output contains a panic leak (`panicked at`)")]
+        vec![format!(
+            "{label} output contains a panic leak (`panicked at`)
+        )]
     } else {
         Vec::new()
     }
@@ -295,7 +310,10 @@ mod tests {
 
     #[test]
     fn registry_checker_detects_a_missing_catalog_id() {
-        let id = method_registry_ids().into_iter().next().expect("non-empty registry");
+        let id = method_registry_ids()
+            .into_iter()
+            .next()
+            .expect("non-empty registry");
         let broken = serde_json::json!({"contract": "1.0", "methods": []});
         let violations = registry_violations(&broken);
         assert!(violations.iter().any(|v| v.contains(&id)), "{violations:?}");
@@ -314,7 +332,10 @@ mod tests {
 
     #[test]
     fn bridge_strings_never_leak_panics() {
-        for (label, raw) in [("engine_info", engine_info_raw()), ("list_methods", catalog_raw())] {
+        for (label, raw) in [
+            ("engine_info", engine_info_raw()),
+            ("list_methods", catalog_raw()),
+        ] {
             let violations = panic_leak_violations(label, &raw);
             assert!(violations.is_empty(), "{violations:?}");
         }
@@ -365,7 +386,9 @@ mod tests {
         });
         let violations = engine_info_violations(&info, &cat);
         assert!(
-            violations.iter().any(|v| v.contains("as implemented but catalog status is `planned`")),
+            violations
+                .iter()
+                .any(|v| v.contains("as implemented but catalog status is `planned`")),
             "{violations:?}"
         );
     }
