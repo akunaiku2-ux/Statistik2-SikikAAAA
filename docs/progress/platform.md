@@ -144,3 +144,8 @@
 - checker ELF diperbaiki untuk APK tanpa `.so`; mode executable untuk `build_android_engine.sh`, `status.sh`, dan `verify_elf_alignment.sh` diperbaiki. Tes lokal menggunakan ELF/APK sementara: aligned `0x4000` lulus, `0x1000` gagal, APK tanpa native library gagal.
 - Bukti lokal yang benar-benal dijalankan: 28 tes Python lulus, schema/meta-smoke lulus, YAML lulus, shell/Python syntax lulus, dan master prompt byte-identical. `actionlint` lokal tidak dijalankan karena sandbox tidak dapat mengakses release asset; actionlint tetap wajib pada CI Guard. R, Cargo, dan Gradle belum tersedia lokal, sehingga hasilnya diverifikasi melalui Actions, bukan diklaim lokal.
 - Blokade yang tetap nyata: Issue #2 (kebijakan GPL/workspace), #14 (Cargo.lock/native handoff), #22 (laporan lisensi Gradle), #40 (FFI stub CORE), dan #42 (wrapper APP). Tidak ada APK, NativeEngineGateway, E2E emulator, benchmark, atau release yang diklaim selesai.
+
+## Android SDK CI failure and remediation (2026-12-18)
+
+- APP PR #53 now supplies an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and passed JDK setup, then failed at `Set up Android SDK`; the log identifies the exact cause: old `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current Google SDK repository returned `Failed to find package 'tools'`.
+- PLATFORM upgraded `actions/setup-java` to pinned v6.3.0 (Node 24) and `android-actions/setup-android` to pinned v4.0.4, explicitly requesting `platform-tools platforms;android-36`. CI and release workflows share the fix; Python regression tests assert these versions/packages. Validation is pending in this PR; no Gradle tests/license report/assemble result is claimed yet.
