@@ -375,12 +375,6 @@ pub fn run(options: &RunOptions) -> Report {
         cases.push(outcome);
     }
 
-    if cases.is_empty() {
-        notes.push(
-            "no fixture JSON files found; honest zero-case run (not a comparison claim)"
-                .to_string(),
-        );
-    }
     let planned: Vec<&str> = catalog
         .iter()
         .filter(|(_, status)| status == "planned")
@@ -501,7 +495,7 @@ mod tests {
 
         let missing = classify(&case("causal.did.event_study"), &catalog);
         assert_eq!(missing.status, CaseStatus::MissingFromCatalog);
-        assert!(!missing.status.is_failure());
+        assert!(missing.status.is_failure());
 
         let invalid = classify(&case("weird.status"), &catalog);
         assert_eq!(invalid.status, CaseStatus::InvalidCatalog);
