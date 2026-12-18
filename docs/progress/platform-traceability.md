@@ -21,3 +21,8 @@ Status snapshot: initial bootstrap, 2026-12-18. Evidence is intentionally marked
 | E2E/performance | Not implemented yet | Android runtime and QA harness absent |
 | Release APK | Not implemented yet | Android app absent |
 | Completion audit, two passes | Not complete | Must wait for all PLATFORM requirements and peer DoD states |
+
+| Exact PLATFORM prompt preservation | `docs/agent-platform/MASTER-PROMPT.md` and reference card | Fetched-back exact text comparison: PASS |
+| Shared Charter copy | `docs/CHARTER.md` extracted from AGEN-2 prompt's Bagian A | Source section boundaries verified; copy committed |
+| Guard workflow validation | PR #8 CI Guard | actionlint PASS; YAML parse PASS; ownership/hygiene PASS on run #4 |
+| Rust workspace format | PR #8 CI Rust run #1 | FAIL in CORE-owned stat-linalg; Issue #9 opened; not modified by PLATFORM |
