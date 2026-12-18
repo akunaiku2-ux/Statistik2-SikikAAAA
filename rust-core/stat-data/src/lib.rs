@@ -48,8 +48,12 @@ impl fmt::Display for DatasetError {
             Self::EmptyName => write!(f, "dataset name must not be empty"),
             Self::NoColumns => write!(f, "dataset must contain at least one column"),
             Self::EmptyColumnName => write!(f, "column name must not be empty"),
-            Self::UnequalColumnLengths => write!(f, "all dataset columns must have the same row count"),
-            Self::NonFiniteValue => write!(f, "dataset cells must be finite numbers or missing values"),
+            Self::UnequalColumnLengths => {
+                write!(f, "all dataset columns must have the same row count")
+            }
+            Self::NonFiniteValue => {
+                write!(f, "dataset cells must be finite numbers or missing values")
+            }
             Self::DuplicateColumnName(name) => write!(f, "duplicate column name: {name}"),
             Self::ColumnNotFound(name) => write!(f, "column not found: {name}"),
             Self::RowOutOfBounds(row) => write!(f, "row index out of bounds: {row}"),
@@ -64,7 +68,11 @@ impl fmt::Display for DatasetError {
 impl std::error::Error for DatasetError {}
 
 impl Dataset {
-    pub fn new(id: String, name: String, columns: Vec<NumericColumn>) -> Result<Self, DatasetError> {
+    pub fn new(
+        id: String,
+        name: String,
+        columns: Vec<NumericColumn>,
+    ) -> Result<Self, DatasetError> {
         if id.trim().is_empty() {
             return Err(DatasetError::EmptyId);
         }
@@ -87,7 +95,10 @@ impl Dataset {
             return Err(DatasetError::NoColumns);
         }
         let expected_rows = columns[0].values.len();
-        if columns.iter().any(|column| column.values.len() != expected_rows) {
+        if columns
+            .iter()
+            .any(|column| column.values.len() != expected_rows)
+        {
             return Err(DatasetError::UnequalColumnLengths);
         }
         let mut names = HashSet::new();
@@ -95,7 +106,12 @@ impl Dataset {
             if column.name.trim().is_empty() {
                 return Err(DatasetError::EmptyColumnName);
             }
-            if column.values.iter().flatten().any(|value| !value.is_finite()) {
+            if column
+                .values
+                .iter()
+                .flatten()
+                .any(|value| !value.is_finite())
+            {
                 return Err(DatasetError::NonFiniteValue);
             }
             if !names.insert(column.name.as_str()) {
@@ -107,7 +123,10 @@ impl Dataset {
 
     fn commit_columns(&mut self, next: Vec<NumericColumn>) -> Result<(), DatasetError> {
         Self::validate_columns(&next)?;
-        let next_revision = self.revision.checked_add(1).ok_or(DatasetError::RevisionOverflow)?;
+        let next_revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(DatasetError::RevisionOverflow)?;
         self.undo_stack.push(self.columns.clone());
         self.redo_stack.clear();
         self.columns = next;
@@ -147,7 +166,12 @@ impl Dataset {
         self.commit_columns(next)
     }
 
-    pub fn edit_cell(&mut self, column: usize, row: usize, value: Option<f64>) -> Result<(), DatasetError> {
+    pub fn edit_cell(
+        &mut self,
+        column: usize,
+        row: usize,
+        value: Option<f64>,
+    ) -> Result<(), DatasetError> {
         if column >= self.columns.len() {
             return Err(DatasetError::ColumnNotFound(column.to_string()));
         }
@@ -166,7 +190,10 @@ impl Dataset {
         if self.undo_stack.is_empty() {
             return Err(DatasetError::NoUndo);
         }
-        let next_revision = self.revision.checked_add(1).ok_or(DatasetError::RevisionOverflow)?;
+        let next_revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(DatasetError::RevisionOverflow)?;
         let previous = self.undo_stack.pop().ok_or(DatasetError::NoUndo)?;
         self.redo_stack.push(self.columns.clone());
         self.columns = previous;
@@ -178,7 +205,10 @@ impl Dataset {
         if self.redo_stack.is_empty() {
             return Err(DatasetError::NoRedo);
         }
-        let next_revision = self.revision.checked_add(1).ok_or(DatasetError::RevisionOverflow)?;
+        let next_revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(DatasetError::RevisionOverflow)?;
         let next = self.redo_stack.pop().ok_or(DatasetError::NoRedo)?;
         self.undo_stack.push(self.columns.clone());
         self.columns = next;
@@ -204,19 +234,35 @@ mod tests {
             "d1".into(),
             "sample".into(),
             vec![
-                NumericColumn { name: "x".into(), values: vec![Some(1.0), Some(2.0)] },
-                NumericColumn { name: "y".into(), values: vec![Some(3.0), None] },
+                NumericColumn {
+                    name: "x".into(),
+                    values: vec![Some(1.0), Some(2.0)],
+                },
+                NumericColumn {
+                    name: "y".into(),
+                    values: vec![Some(3.0), None],
+                },
             ],
-        ).expect("valid dataset")
+        )
+        .expect("valid dataset")
     }
 
     #[test]
     fn enforces_rectangular_data() {
         let columns = vec![
-            NumericColumn { name: "x".into(), values: vec![Some(1.0), Some(2.0)] },
-            NumericColumn { name: "y".into(), values: vec![Some(3.0)] },
+            NumericColumn {
+                name: "x".into(),
+                values: vec![Some(1.0), Some(2.0)],
+            },
+            NumericColumn {
+                name: "y".into(),
+                values: vec![Some(3.0)],
+            },
         ];
-        assert_eq!(Dataset::new("d1".into(), "sample".into(), columns), Err(DatasetError::UnequalColumnLengths));
+        assert_eq!(
+            Dataset::new("d1".into(), "sample".into(), columns),
+            Err(DatasetError::UnequalColumnLengths)
+        );
     }
 
     #[test]
@@ -229,7 +275,9 @@ mod tests {
     #[test]
     fn undo_redo_increments_revision_monotonically() {
         let mut dataset = sample();
-        dataset.rename_column(0, "predictor".into()).expect("rename");
+        dataset
+            .rename_column(0, "predictor".into())
+            .expect("rename");
         assert_eq!(dataset.revision, 1);
         assert!(dataset.can_undo());
         dataset.undo().expect("undo");
@@ -245,21 +293,34 @@ mod tests {
         let mut dataset = Dataset::new(
             "d2".into(),
             "single".into(),
-            vec![NumericColumn { name: "x".into(), values: vec![Some(1.0)] }],
-        ).expect("valid");
+            vec![NumericColumn {
+                name: "x".into(),
+                values: vec![Some(1.0)],
+            }],
+        )
+        .expect("valid");
         assert_eq!(dataset.drop_column(0), Err(DatasetError::LastColumn));
     }
 
     #[test]
     fn rejects_non_finite_values_at_dataset_creation() {
-        let columns=vec![NumericColumn{name:"x".into(),values:vec![Some(f64::INFINITY)]}];
-        assert_eq!(Dataset::new("d3".into(),"invalid".into(),columns),Err(DatasetError::NonFiniteValue));
+        let columns = vec![NumericColumn {
+            name: "x".into(),
+            values: vec![Some(f64::INFINITY)],
+        }];
+        assert_eq!(
+            Dataset::new("d3".into(), "invalid".into(), columns),
+            Err(DatasetError::NonFiniteValue)
+        );
     }
 
     #[test]
     fn rejects_non_finite_cell_edits() {
         let mut dataset = sample();
-        assert_eq!(dataset.edit_cell(0, 0, Some(f64::NAN)), Err(DatasetError::NonFiniteValue));
+        assert_eq!(
+            dataset.edit_cell(0, 0, Some(f64::NAN)),
+            Err(DatasetError::NonFiniteValue)
+        );
         assert_eq!(dataset.revision, 0);
     }
 }

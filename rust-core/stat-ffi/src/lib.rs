@@ -3,11 +3,11 @@
 //! All public bridge operations return UTF-8 JSON strings except object
 //! handles and the cancellation command. Panics are contained at the bridge.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use stat_data::{Dataset, NumericColumn};
 use stat_engine::{descriptive_summary, ordinary_least_squares};
 use std::collections::HashMap;
-use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -182,7 +182,9 @@ where
     let payload = safe_json(operation);
     let parsed: Value = serde_json::from_str(&payload).unwrap_or_else(|_| internal_error());
     if parsed.get("code").is_some() {
-        Err(BridgeError::Failure { error_json: payload })
+        Err(BridgeError::Failure {
+            error_json: payload,
+        })
     } else {
         Ok(payload)
     }
@@ -234,7 +236,8 @@ fn sample_dataset(sample_id: &str) -> Option<Dataset> {
     let payload: Value = serde_json::from_slice(bytes).ok()?;
     let id = payload.get("id")?.as_str()?.to_string();
     let name = payload.get("name")?.as_str()?.to_string();
-    let columns: Vec<NumericColumn> = serde_json::from_value(payload.get("columns")?.clone()).ok()?;
+    let columns: Vec<NumericColumn> =
+        serde_json::from_value(payload.get("columns")?.clone()).ok()?;
     Dataset::new(id, name, columns).ok()
 }
 
@@ -324,7 +327,11 @@ impl Job {
     fn queued(stage: &str) -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(JobSnapshot {
-                state: "queued".into(), progress: 0, stage: stage.into(), result: None, error: None,
+                state: "queued".into(),
+                progress: 0,
+                stage: stage.into(),
+                result: None,
+                error: None,
             }),
             cancelled: AtomicBool::new(false),
         })
@@ -333,7 +340,11 @@ impl Job {
     fn failed(error: Value) -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(JobSnapshot {
-                state: "failed".into(), progress: 100, stage: "failed".into(), result: None, error: Some(error),
+                state: "failed".into(),
+                progress: 100,
+                stage: "failed".into(),
+                result: None,
+                error: Some(error),
             }),
             cancelled: AtomicBool::new(false),
         })
@@ -345,54 +356,81 @@ impl Job {
     {
         let job = Self::queued(stage);
         let worker_job = Arc::clone(&job);
-        let spawned = thread::Builder::new().name("statforge-job".into()).spawn(move || {
-            {
-                let mut state = worker_job.state.lock().unwrap_or_else(|poison| poison.into_inner());
+        let spawned = thread::Builder::new()
+            .name("statforge-job".into())
+            .spawn(move || {
+                {
+                    let mut state = worker_job
+                        .state
+                        .lock()
+                        .unwrap_or_else(|poison| poison.into_inner());
+                    if worker_job.cancelled.load(Ordering::Acquire) {
+                        state.state = "cancelled".into();
+                        state.progress = 100;
+                        state.stage = "cancelled".into();
+                        state.result = None;
+                        state.error = Some(error_value(
+                            "E_CANCELLED",
+                            "Pekerjaan dibatalkan.",
+                            "The job was cancelled.",
+                            json!({}),
+                        ));
+                        return;
+                    }
+                    state.state = "running".into();
+                    state.progress = 10;
+                    state.stage = "computing".into();
+                }
+                let outcome = catch_unwind(AssertUnwindSafe(|| operation(&worker_job.cancelled)))
+                    .unwrap_or_else(|_| Err(internal_error()));
+                let mut state = worker_job
+                    .state
+                    .lock()
+                    .unwrap_or_else(|poison| poison.into_inner());
                 if worker_job.cancelled.load(Ordering::Acquire) {
                     state.state = "cancelled".into();
                     state.progress = 100;
                     state.stage = "cancelled".into();
                     state.result = None;
-                    state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
-                    return;
-                }
-                state.state = "running".into();
-                state.progress = 10;
-                state.stage = "computing".into();
-            }
-            let outcome = catch_unwind(AssertUnwindSafe(|| operation(&worker_job.cancelled))).unwrap_or_else(|_| Err(internal_error()));
-            let mut state = worker_job.state.lock().unwrap_or_else(|poison| poison.into_inner());
-            if worker_job.cancelled.load(Ordering::Acquire) {
-                state.state = "cancelled".into();
-                state.progress = 100;
-                state.stage = "cancelled".into();
-                state.result = None;
-                state.error = Some(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
-            } else {
-                match outcome {
-                    Ok(result) => {
-                        state.state = "succeeded".into();
-                        state.progress = 100;
-                        state.stage = "completed".into();
-                        state.result = Some(result);
-                        state.error = None;
-                    }
-                    Err(error) => {
-                        state.state = "failed".into();
-                        state.progress = 100;
-                        state.stage = "failed".into();
-                        state.result = None;
-                        state.error = Some(error);
+                    state.error = Some(error_value(
+                        "E_CANCELLED",
+                        "Pekerjaan dibatalkan.",
+                        "The job was cancelled.",
+                        json!({}),
+                    ));
+                } else {
+                    match outcome {
+                        Ok(result) => {
+                            state.state = "succeeded".into();
+                            state.progress = 100;
+                            state.stage = "completed".into();
+                            state.result = Some(result);
+                            state.error = None;
+                        }
+                        Err(error) => {
+                            state.state = "failed".into();
+                            state.progress = 100;
+                            state.stage = "failed".into();
+                            state.result = None;
+                            state.error = Some(error);
+                        }
                     }
                 }
-            }
-        });
+            });
         if let Err(error) = spawned {
-            let mut state = job.state.lock().unwrap_or_else(|poison| poison.into_inner());
+            let mut state = job
+                .state
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             state.state = "failed".into();
             state.progress = 100;
             state.stage = "failed".into();
-            state.error = Some(error_value("E_INTERNAL","Pekerjaan tidak dapat dimulai.","The job could not be started.",json!({"technical":error.to_string()})));
+            state.error = Some(error_value(
+                "E_INTERNAL",
+                "Pekerjaan tidak dapat dimulai.",
+                "The job could not be started.",
+                json!({"technical":error.to_string()}),
+            ));
         }
         job
     }
@@ -402,14 +440,20 @@ impl Job {
 impl Job {
     pub fn poll(&self) -> String {
         safe_json(|| {
-            let state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
+            let state = self
+                .state
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             serde_json::to_value(&*state).unwrap_or_else(|_| internal_error())
         })
     }
 
     pub fn cancel(&self) {
         let _ = catch_unwind(AssertUnwindSafe(|| {
-            let state = self.state.lock().unwrap_or_else(|poison| poison.into_inner());
+            let state = self
+                .state
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             if state.state == "queued" || state.state == "running" {
                 self.cancelled.store(true, Ordering::Release);
             }
@@ -419,47 +463,97 @@ impl Job {
 
 fn parse_column_list(value: Option<&Value>) -> Vec<String> {
     match value {
-        Some(Value::Array(values)) => values.iter().filter_map(Value::as_str).map(str::to_owned).collect(),
+        Some(Value::Array(values)) => values
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect(),
         Some(Value::String(value)) => vec![value.clone()],
         _ => Vec::new(),
     }
 }
 
-fn execute_request(request: Value, dataset: Dataset, cancelled: &AtomicBool) -> Result<Value, Value> {
+fn execute_request(
+    request: Value,
+    dataset: Dataset,
+    cancelled: &AtomicBool,
+) -> Result<Value, Value> {
     if cancelled.load(Ordering::Acquire) {
-        return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+        return Err(error_value(
+            "E_CANCELLED",
+            "Pekerjaan dibatalkan.",
+            "The job was cancelled.",
+            json!({}),
+        ));
     }
-    let method_id = request.get("method_id").and_then(Value::as_str).unwrap_or_default();
-    let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
+    let method_id = request
+        .get("method_id")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let profile = request
+        .get("profile")
+        .and_then(Value::as_str)
+        .unwrap_or("neutral");
     let seed = request.get("seed").and_then(Value::as_u64).unwrap_or(0);
     if request.get("contract").and_then(Value::as_str) != Some("1.0") {
-        return Err(error_value("E_INVALID_REQUEST","Versi kontrak request harus 1.0.","The request contract version must be 1.0.",json!({"contract":request.get("contract")})));
+        return Err(error_value(
+            "E_INVALID_REQUEST",
+            "Versi kontrak request harus 1.0.",
+            "The request contract version must be 1.0.",
+            json!({"contract":request.get("contract")}),
+        ));
     }
     let roles = request.get("roles");
     match method_id {
         "general.descriptives.summary" => {
-            let variables = roles.and_then(|value| value.get("variables")).or_else(|| roles.and_then(|value| value.get("variable")));
+            let variables = roles
+                .and_then(|value| value.get("variables"))
+                .or_else(|| roles.and_then(|value| value.get("variable")));
             let names = parse_column_list(variables);
             if names.len() != 1 {
-                return Err(error_value("E_INVALID_REQUEST","Pilih tepat satu variabel untuk statistik deskriptif.","Select exactly one variable for descriptive statistics.",json!({"slot":"variables"})));
+                return Err(error_value(
+                    "E_INVALID_REQUEST",
+                    "Pilih tepat satu variabel untuk statistik deskriptif.",
+                    "Select exactly one variable for descriptive statistics.",
+                    json!({"slot":"variables"}),
+                ));
             }
-            let index = dataset.column_index(&names[0]).ok_or_else(|| error_value("E_INVALID_REQUEST","Variabel tidak ditemukan pada dataset.","The selected variable was not found in the dataset.",json!({"column":names[0]})))?;
+            let index = dataset.column_index(&names[0]).ok_or_else(|| {
+                error_value(
+                    "E_INVALID_REQUEST",
+                    "Variabel tidak ditemukan pada dataset.",
+                    "The selected variable was not found in the dataset.",
+                    json!({"column":names[0]}),
+                )
+            })?;
             if cancelled.load(Ordering::Acquire) {
-                return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+                return Err(error_value(
+                    "E_CANCELLED",
+                    "Pekerjaan dibatalkan.",
+                    "The job was cancelled.",
+                    json!({}),
+                ));
             }
-            let summary = descriptive_summary(&dataset.columns[index]).map_err(|error| error_value("E_NOT_ENOUGH_OBS","Tidak ada observasi numerik yang valid.","No valid numeric observations are available.",json!({"technical":error.to_string()})))?;
+            let summary = descriptive_summary(&dataset.columns[index]).map_err(|error| {
+                error_value(
+                    "E_NOT_ENOUGH_OBS",
+                    "Tidak ada observasi numerik yang valid.",
+                    "No valid numeric observations are available.",
+                    json!({"technical":error.to_string()}),
+                )
+            })?;
             let rows = vec![
-                json!(["N",summary.n]),
-                json!(["Missing",summary.missing]),
-                json!(["Mean",summary.mean]),
-                json!(["Std. deviation",summary.standard_deviation]),
-                json!(["Std. error",summary.standard_error]),
-                json!(["Median",summary.median]),
-                json!(["Q1",summary.q1]),
-                json!(["Q3",summary.q3]),
-                json!(["IQR",summary.iqr]),
-                json!(["Skewness",summary.skewness]),
-                json!(["Excess kurtosis",summary.excess_kurtosis])
+                json!(["N", summary.n]),
+                json!(["Missing", summary.missing]),
+                json!(["Mean", summary.mean]),
+                json!(["Std. deviation", summary.standard_deviation]),
+                json!(["Std. error", summary.standard_error]),
+                json!(["Median", summary.median]),
+                json!(["Q1", summary.q1]),
+                json!(["Q3", summary.q3]),
+                json!(["IQR", summary.iqr]),
+                json!(["Skewness", summary.skewness]),
+                json!(["Excess kurtosis", summary.excess_kurtosis]),
             ];
             Ok(json!({
                 "contract":"1.0","method_id":method_id,"profile":profile,"seed":seed,
@@ -473,21 +567,62 @@ fn execute_request(request: Value, dataset: Dataset, cancelled: &AtomicBool) -> 
             }))
         }
         "general.reg.ols" => {
-            let dependent = roles.and_then(|value| value.get("dependent")).and_then(Value::as_str).unwrap_or_default();
+            let dependent = roles
+                .and_then(|value| value.get("dependent"))
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             let independent = parse_column_list(roles.and_then(|value| value.get("independent")));
             if dependent.is_empty() || independent.is_empty() {
-                return Err(error_value("E_INVALID_REQUEST","Tentukan satu variabel dependen dan minimal satu variabel independen.","Provide one dependent variable and at least one independent variable.",json!({"required_slots":["dependent","independent"]})));
+                return Err(error_value(
+                    "E_INVALID_REQUEST",
+                    "Tentukan satu variabel dependen dan minimal satu variabel independen.",
+                    "Provide one dependent variable and at least one independent variable.",
+                    json!({"required_slots":["dependent","independent"]}),
+                ));
             }
-            let dependent_index = dataset.column_index(dependent).ok_or_else(|| error_value("E_INVALID_REQUEST","Variabel dependen tidak ditemukan.","The dependent variable was not found.",json!({"column":dependent})))?;
-            let independent_indices: Vec<usize> = independent.iter().map(|name| dataset.column_index(name).ok_or_else(|| error_value("E_INVALID_REQUEST","Variabel independen tidak ditemukan.","An independent variable was not found.",json!({"column":name})))).collect::<Result<_,_>>()?;
+            let dependent_index = dataset.column_index(dependent).ok_or_else(|| {
+                error_value(
+                    "E_INVALID_REQUEST",
+                    "Variabel dependen tidak ditemukan.",
+                    "The dependent variable was not found.",
+                    json!({"column":dependent}),
+                )
+            })?;
+            let independent_indices: Vec<usize> = independent
+                .iter()
+                .map(|name| {
+                    dataset.column_index(name).ok_or_else(|| {
+                        error_value(
+                            "E_INVALID_REQUEST",
+                            "Variabel independen tidak ditemukan.",
+                            "An independent variable was not found.",
+                            json!({"column":name}),
+                        )
+                    })
+                })
+                .collect::<Result<_, _>>()?;
             let mut design = Vec::new();
             let mut response = Vec::new();
             for row in 0..dataset.row_count() {
                 if cancelled.load(Ordering::Acquire) {
-                    return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({"row":row})));
+                    return Err(error_value(
+                        "E_CANCELLED",
+                        "Pekerjaan dibatalkan.",
+                        "The job was cancelled.",
+                        json!({"row":row}),
+                    ));
                 }
-                let Some(y) = dataset.columns[dependent_index].values[row].filter(|value| value.is_finite()) else { continue };
-                let predictors: Option<Vec<f64>> = independent_indices.iter().map(|index| dataset.columns[*index].values[row].filter(|value| value.is_finite())).collect();
+                let Some(y) =
+                    dataset.columns[dependent_index].values[row].filter(|value| value.is_finite())
+                else {
+                    continue;
+                };
+                let predictors: Option<Vec<f64>> = independent_indices
+                    .iter()
+                    .map(|index| {
+                        dataset.columns[*index].values[row].filter(|value| value.is_finite())
+                    })
+                    .collect();
                 if let Some(predictors) = predictors {
                     let mut values = Vec::with_capacity(predictors.len() + 1);
                     values.push(1.0);
@@ -497,12 +632,24 @@ fn execute_request(request: Value, dataset: Dataset, cancelled: &AtomicBool) -> 
                 }
             }
             if design.len() <= independent_indices.len() {
-                return Err(error_value("E_NOT_ENOUGH_OBS","Observasi lengkap tidak cukup untuk mengestimasi model.","There are not enough complete observations to estimate the model.",json!({"n":design.len(),"predictors":independent_indices.len()})));
+                return Err(error_value(
+                    "E_NOT_ENOUGH_OBS",
+                    "Observasi lengkap tidak cukup untuk mengestimasi model.",
+                    "There are not enough complete observations to estimate the model.",
+                    json!({"n":design.len(),"predictors":independent_indices.len()}),
+                ));
             }
-            let fit = ordinary_least_squares(&design,&response).map_err(|error| error_value("E_SINGULAR_MATRIX","Matriks desain singular atau tidak dapat diestimasi.","The design matrix is singular or could not be estimated.",json!({"technical":error.to_string()})))?;
-            let mut coefficient_rows = vec![json!(["(Intercept)",fit.coefficients[0]])];
+            let fit = ordinary_least_squares(&design, &response).map_err(|error| {
+                error_value(
+                    "E_SINGULAR_MATRIX",
+                    "Matriks desain singular atau tidak dapat diestimasi.",
+                    "The design matrix is singular or could not be estimated.",
+                    json!({"technical":error.to_string()}),
+                )
+            })?;
+            let mut coefficient_rows = vec![json!(["(Intercept)", fit.coefficients[0]])];
             for (name, coefficient) in independent.iter().zip(fit.coefficients.iter().skip(1)) {
-                coefficient_rows.push(json!([name,coefficient]));
+                coefficient_rows.push(json!([name, coefficient]));
             }
             Ok(json!({
                 "contract":"1.0","method_id":method_id,"profile":profile,"seed":seed,
@@ -515,7 +662,12 @@ fn execute_request(request: Value, dataset: Dataset, cancelled: &AtomicBool) -> 
                 }]
             }))
         }
-        _ => Err(error_value("E_METHOD_NOT_IMPLEMENTED","Metode ini belum tersedia pada mesin statistik.","This method is not yet implemented in the statistical engine.",json!({"method_id":method_id}))),
+        _ => Err(error_value(
+            "E_METHOD_NOT_IMPLEMENTED",
+            "Metode ini belum tersedia pada mesin statistik.",
+            "This method is not yet implemented in the statistical engine.",
+            json!({"method_id":method_id}),
+        )),
     }
 }
 
@@ -528,18 +680,34 @@ pub struct Session {
 impl Session {
     fn create() -> Arc<Self> {
         let sequence = NEXT_SESSION_ID.fetch_add(1, Ordering::Relaxed);
-        Arc::new(Self { id: format!("session-{sequence}"), datasets: Mutex::new(HashMap::new()) })
+        Arc::new(Self {
+            id: format!("session-{sequence}"),
+            datasets: Mutex::new(HashMap::new()),
+        })
     }
 
     fn dataset_error(error: impl std::fmt::Display) -> Value {
-        error_value("E_INVALID_REQUEST","Operasi dataset tidak dapat dilakukan.","The dataset operation could not be completed.",json!({"technical":error.to_string()}))
+        error_value(
+            "E_INVALID_REQUEST",
+            "Operasi dataset tidak dapat dilakukan.",
+            "The dataset operation could not be completed.",
+            json!({"technical":error.to_string()}),
+        )
     }
 
     fn register_dataset(&self, dataset: Dataset) -> Value {
         let info = dataset_info(&dataset);
-        let mut datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+        let mut datasets = self
+            .datasets
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         if datasets.contains_key(&dataset.id) {
-            return error_value("E_INVALID_REQUEST","ID dataset sudah digunakan dalam sesi ini.","The dataset ID is already used in this session.",json!({"dataset_id":dataset.id}));
+            return error_value(
+                "E_INVALID_REQUEST",
+                "ID dataset sudah digunakan dalam sesi ini.",
+                "The dataset ID is already used in this session.",
+                json!({"dataset_id":dataset.id}),
+            );
         }
         datasets.insert(dataset.id.clone(), dataset);
         info
@@ -554,7 +722,8 @@ impl Session {
     }
 
     pub fn session_id(&self) -> String {
-        catch_unwind(AssertUnwindSafe(|| self.id.clone())).unwrap_or_else(|_| "session-error".into())
+        catch_unwind(AssertUnwindSafe(|| self.id.clone()))
+            .unwrap_or_else(|_| "session-error".into())
     }
 
     /// Additive C1 in-memory fixture ingress; file adapters remain in C2.
@@ -562,151 +731,371 @@ impl Session {
         bridge_json(|| {
             let payload: Value = match serde_json::from_str(&dataset_json) {
                 Ok(value) => value,
-                Err(error) => return error_value("E_INVALID_REQUEST","JSON dataset tidak valid.","Dataset JSON is invalid.",json!({"technical":error.to_string()})),
+                Err(error) => {
+                    return error_value(
+                        "E_INVALID_REQUEST",
+                        "JSON dataset tidak valid.",
+                        "Dataset JSON is invalid.",
+                        json!({"technical":error.to_string()}),
+                    );
+                }
             };
-            let id = payload.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
-            let name = payload.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
-            let columns: Vec<NumericColumn> = match serde_json::from_value(payload.get("columns").cloned().unwrap_or(Value::Null)) {
+            let id = payload
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let name = payload
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let columns: Vec<NumericColumn> = match serde_json::from_value(
+                payload.get("columns").cloned().unwrap_or(Value::Null),
+            ) {
                 Ok(value) => value,
-                Err(error) => return error_value("E_INVALID_REQUEST","Format kolom dataset tidak valid.","Dataset column format is invalid.",json!({"technical":error.to_string()})),
+                Err(error) => {
+                    return error_value(
+                        "E_INVALID_REQUEST",
+                        "Format kolom dataset tidak valid.",
+                        "Dataset column format is invalid.",
+                        json!({"technical":error.to_string()}),
+                    );
+                }
             };
-            match Dataset::new(id,name,columns) {
+            match Dataset::new(id, name, columns) {
                 Ok(dataset) => self.register_dataset(dataset),
                 Err(error) => Self::dataset_error(error),
             }
         })
     }
 
-    pub fn dataset_open(&self, path: String, format: String, _options_json: String) -> Result<String, BridgeError> {
+    pub fn dataset_open(
+        &self,
+        path: String,
+        format: String,
+        _options_json: String,
+    ) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let supported = ["csv","tsv","parquet","sav","zsav","dta","sforge"];
+            let supported = ["csv", "tsv", "parquet", "sav", "zsav", "dta", "sforge"];
             if !supported.contains(&format.as_str()) {
-                return error_value("E_FILE_FORMAT_UNSUPPORTED","Format berkas tidak didukung.","The requested file format is not supported.",json!({"format":format}));
+                return error_value(
+                    "E_FILE_FORMAT_UNSUPPORTED",
+                    "Format berkas tidak didukung.",
+                    "The requested file format is not supported.",
+                    json!({"format":format}),
+                );
             }
-            error_value("E_METHOD_NOT_IMPLEMENTED","Adapter impor berkas dijadwalkan pada fase C2.","File import adapters are scheduled for phase C2.",json!({"path":path,"format":format}))
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Adapter impor berkas dijadwalkan pada fase C2.",
+                "File import adapters are scheduled for phase C2.",
+                json!({"path":path,"format":format}),
+            )
         })
     }
 
     pub fn load_sample_dataset(&self, sample_id: String) -> Result<String, BridgeError> {
         bridge_json(|| match sample_dataset(&sample_id) {
             Some(dataset) => self.register_dataset(dataset),
-            None => error_value("E_DATASET_NOT_FOUND","Dataset contoh tidak ditemukan.","The requested sample dataset was not found.",json!({"sample_id":sample_id})),
+            None => error_value(
+                "E_DATASET_NOT_FOUND",
+                "Dataset contoh tidak ditemukan.",
+                "The requested sample dataset was not found.",
+                json!({"sample_id":sample_id}),
+            ),
         })
     }
 
-    pub fn dataset_rows(&self, dataset_id: String, offset: u64, limit: u32, cols: Vec<u32>) -> Result<String, BridgeError> {
+    pub fn dataset_rows(
+        &self,
+        dataset_id: String,
+        offset: u64,
+        limit: u32,
+        cols: Vec<u32>,
+    ) -> Result<String, BridgeError> {
         bridge_json(|| {
             if limit == 0 || limit > 10_000 {
-                return error_value("E_INVALID_REQUEST","Batas baris harus antara 1 dan 10.000.","Row limit must be between 1 and 10,000.",json!({"limit":limit}));
+                return error_value(
+                    "E_INVALID_REQUEST",
+                    "Batas baris harus antara 1 dan 10.000.",
+                    "Row limit must be between 1 and 10,000.",
+                    json!({"limit":limit}),
+                );
             }
-            let datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+            let datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             let Some(dataset) = datasets.get(&dataset_id) else {
-                return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan pada sesi ini.","The dataset was not found in this session.",json!({"dataset_id":dataset_id}));
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan pada sesi ini.",
+                    "The dataset was not found in this session.",
+                    json!({"dataset_id":dataset_id}),
+                );
             };
-            let selected: Vec<usize> = if cols.is_empty() { (0..dataset.columns.len()).collect() } else { cols.iter().map(|index| *index as usize).collect() };
+            let selected: Vec<usize> = if cols.is_empty() {
+                (0..dataset.columns.len()).collect()
+            } else {
+                cols.iter().map(|index| *index as usize).collect()
+            };
             if selected.iter().any(|index| *index >= dataset.columns.len()) {
-                return error_value("E_INVALID_REQUEST","Indeks kolom berada di luar rentang dataset.","A requested column index is outside the dataset range.",json!({"columns":cols}));
+                return error_value(
+                    "E_INVALID_REQUEST",
+                    "Indeks kolom berada di luar rentang dataset.",
+                    "A requested column index is outside the dataset range.",
+                    json!({"columns":cols}),
+                );
             }
-            let start = usize::try_from(offset).unwrap_or(usize::MAX).min(dataset.row_count());
-            let end = start.saturating_add(limit as usize).min(dataset.row_count());
-            let columns: Vec<Value> = selected.iter().map(|index| {
-                let column = &dataset.columns[*index];
-                json!({
-                    "index":index,"name":column.name,
-                    "values":column.values[start..end],
-                    "user_missing_flags":vec![false;end-start]
+            let start = usize::try_from(offset)
+                .unwrap_or(usize::MAX)
+                .min(dataset.row_count());
+            let end = start
+                .saturating_add(limit as usize)
+                .min(dataset.row_count());
+            let columns: Vec<Value> = selected
+                .iter()
+                .map(|index| {
+                    let column = &dataset.columns[*index];
+                    json!({
+                        "index":index,"name":column.name,
+                        "values":column.values[start..end],
+                        "user_missing_flags":vec![false;end-start]
+                    })
                 })
-            }).collect();
+                .collect();
             json!({"dataset_id":dataset.id,"revision":dataset.revision,"offset":offset,"row_count":end-start,"columns":columns})
         })
     }
 
-    pub fn dataset_column_profile(&self, dataset_id: String, col: u32) -> Result<String, BridgeError> {
+    pub fn dataset_column_profile(
+        &self,
+        dataset_id: String,
+        col: u32,
+    ) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+            let datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             let Some(dataset) = datasets.get(&dataset_id) else {
-                return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan.",
+                    "The dataset was not found.",
+                    json!({"dataset_id":dataset_id}),
+                );
             };
             let Some(column) = dataset.columns.get(col as usize) else {
-                return error_value("E_INVALID_REQUEST","Indeks kolom tidak valid.","The column index is invalid.",json!({"column":col}));
+                return error_value(
+                    "E_INVALID_REQUEST",
+                    "Indeks kolom tidak valid.",
+                    "The column index is invalid.",
+                    json!({"column":col}),
+                );
             };
-            let values: Vec<f64> = column.values.iter().flatten().copied().filter(|value|value.is_finite()).collect();
-            let missing = column.values.len()-values.len();
+            let values: Vec<f64> = column
+                .values
+                .iter()
+                .flatten()
+                .copied()
+                .filter(|value| value.is_finite())
+                .collect();
+            let missing = column.values.len() - values.len();
             let mut unique = values.clone();
             unique.sort_by(f64::total_cmp);
-            unique.dedup_by(|left,right|left.total_cmp(right).is_eq());
+            unique.dedup_by(|left, right| left.total_cmp(right).is_eq());
             let stats = descriptive_summary(column).ok();
-            let mut bins = vec![0_u64;16];
-            if let (Some(min),Some(max))=(values.iter().copied().reduce(f64::min),values.iter().copied().reduce(f64::max)) {
-                if max>min {
+            let mut bins = vec![0_u64; 16];
+            if let (Some(min), Some(max)) = (
+                values.iter().copied().reduce(f64::min),
+                values.iter().copied().reduce(f64::max),
+            ) {
+                if max > min {
                     for value in &values {
-                        let bin=((((value-min)/(max-min))*16.0).floor() as usize).min(15);
-                        bins[bin]+=1;
+                        let bin = ((((value - min) / (max - min)) * 16.0).floor() as usize).min(15);
+                        bins[bin] += 1;
                     }
-                } else if !values.is_empty() { bins[0]=values.len() as u64; }
+                } else if !values.is_empty() {
+                    bins[0] = values.len() as u64;
+                }
             }
             json!({"dataset_id":dataset_id,"column":col,"missing_count":missing,"n_unique":unique.len(),"stats":stats,"sparkline_bins":bins})
         })
     }
 
-    pub fn dataset_apply(&self, dataset_id: String, op_json: String) -> Result<String, BridgeError> {
+    pub fn dataset_apply(
+        &self,
+        dataset_id: String,
+        op_json: String,
+    ) -> Result<String, BridgeError> {
         bridge_json(|| {
             let operation: Value = match serde_json::from_str(&op_json) {
-                Ok(value)=>value,
-                Err(error)=>return error_value("E_INVALID_REQUEST","Operasi dataset bukan JSON valid.","Dataset operation is not valid JSON.",json!({"technical":error.to_string()})),
+                Ok(value) => value,
+                Err(error) => {
+                    return error_value(
+                        "E_INVALID_REQUEST",
+                        "Operasi dataset bukan JSON valid.",
+                        "Dataset operation is not valid JSON.",
+                        json!({"technical":error.to_string()}),
+                    );
+                }
             };
-            let action=operation.get("action").and_then(Value::as_str).unwrap_or_default();
-            let mut datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
-            let Some(dataset)=datasets.get_mut(&dataset_id) else {
-                return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));
+            let action = operation
+                .get("action")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let mut datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            let Some(dataset) = datasets.get_mut(&dataset_id) else {
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan.",
+                    "The dataset was not found.",
+                    json!({"dataset_id":dataset_id}),
+                );
             };
-            let result=match action {
-                "rename_column"=>{
-                    let index=operation.get("column").and_then(Value::as_u64).unwrap_or(u64::MAX) as usize;
-                    let name=operation.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
-                    dataset.rename_column(index,name)
-                },
-                "drop_column"=>{
-                    let index=operation.get("column").and_then(Value::as_u64).unwrap_or(u64::MAX) as usize;
+            let result = match action {
+                "rename_column" => {
+                    let index = operation
+                        .get("column")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(u64::MAX) as usize;
+                    let name = operation
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string();
+                    dataset.rename_column(index, name)
+                }
+                "drop_column" => {
+                    let index = operation
+                        .get("column")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(u64::MAX) as usize;
                     dataset.drop_column(index)
-                },
-                "edit_cell"=>{
-                    let column=operation.get("column").and_then(Value::as_u64).unwrap_or(u64::MAX) as usize;
-                    let row=operation.get("row").and_then(Value::as_u64).unwrap_or(u64::MAX) as usize;
-                    let value=match operation.get("value") {
-                        Some(Value::Null)|None=>None,
-                        Some(number)=>match number.as_f64(){Some(value)=>Some(value),None=>return error_value("E_INVALID_REQUEST","Nilai sel harus berupa angka atau null.","Cell value must be numeric or null.",json!({}))}
+                }
+                "edit_cell" => {
+                    let column = operation
+                        .get("column")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(u64::MAX) as usize;
+                    let row = operation
+                        .get("row")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(u64::MAX) as usize;
+                    let value = match operation.get("value") {
+                        Some(Value::Null) | None => None,
+                        Some(number) => match number.as_f64() {
+                            Some(value) => Some(value),
+                            None => {
+                                return error_value(
+                                    "E_INVALID_REQUEST",
+                                    "Nilai sel harus berupa angka atau null.",
+                                    "Cell value must be numeric or null.",
+                                    json!({}),
+                                );
+                            }
+                        },
                     };
-                    dataset.edit_cell(column,row,value)
-                },
-                _=>return error_value("E_METHOD_NOT_IMPLEMENTED","Operasi ini dijadwalkan untuk fase C2.","This dataset operation is scheduled for phase C2.",json!({"action":action}))
+                    dataset.edit_cell(column, row, value)
+                }
+                _ => {
+                    return error_value(
+                        "E_METHOD_NOT_IMPLEMENTED",
+                        "Operasi ini dijadwalkan untuk fase C2.",
+                        "This dataset operation is scheduled for phase C2.",
+                        json!({"action":action}),
+                    );
+                }
             };
-            match result { Ok(())=>dataset_info(dataset),Err(error)=>Self::dataset_error(error) }
+            match result {
+                Ok(()) => dataset_info(dataset),
+                Err(error) => Self::dataset_error(error),
+            }
         })
     }
 
     pub fn dataset_undo(&self, dataset_id: String) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let mut datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
-            let Some(dataset)=datasets.get_mut(&dataset_id) else {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));};
-            match dataset.undo(){Ok(())=>dataset_info(dataset),Err(error)=>Self::dataset_error(error)}
+            let mut datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            let Some(dataset) = datasets.get_mut(&dataset_id) else {
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan.",
+                    "The dataset was not found.",
+                    json!({"dataset_id":dataset_id}),
+                );
+            };
+            match dataset.undo() {
+                Ok(()) => dataset_info(dataset),
+                Err(error) => Self::dataset_error(error),
+            }
         })
     }
 
     pub fn dataset_redo(&self, dataset_id: String) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let mut datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
-            let Some(dataset)=datasets.get_mut(&dataset_id) else {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));};
-            match dataset.redo(){Ok(())=>dataset_info(dataset),Err(error)=>Self::dataset_error(error)}
+            let mut datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            let Some(dataset) = datasets.get_mut(&dataset_id) else {
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan.",
+                    "The dataset was not found.",
+                    json!({"dataset_id":dataset_id}),
+                );
+            };
+            match dataset.redo() {
+                Ok(()) => dataset_info(dataset),
+                Err(error) => Self::dataset_error(error),
+            }
         })
     }
 
-    pub fn dataset_save(&self, dataset_id: String, path: String, format: String) -> Result<String, BridgeError> {
+    pub fn dataset_save(
+        &self,
+        dataset_id: String,
+        path: String,
+        format: String,
+    ) -> Result<String, BridgeError> {
         bridge_json(|| {
-            let supported=["csv","tsv","parquet","sav","zsav","dta"];
-            if !supported.contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format ekspor tidak didukung.","The requested export format is not supported.",json!({"format":format}));}
-            if !self.datasets.lock().unwrap_or_else(|poison|poison.into_inner()).contains_key(&dataset_id) {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));}
-            error_value("E_METHOD_NOT_IMPLEMENTED","Adapter ekspor berkas dijadwalkan pada fase C2.","File export adapters are scheduled for phase C2.",json!({"path":path,"format":format}))
+            let supported = ["csv", "tsv", "parquet", "sav", "zsav", "dta"];
+            if !supported.contains(&format.as_str()) {
+                return error_value(
+                    "E_FILE_FORMAT_UNSUPPORTED",
+                    "Format ekspor tidak didukung.",
+                    "The requested export format is not supported.",
+                    json!({"format":format}),
+                );
+            }
+            if !self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner())
+                .contains_key(&dataset_id)
+            {
+                return error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan.",
+                    "The dataset was not found.",
+                    json!({"dataset_id":dataset_id}),
+                );
+            }
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Adapter ekspor berkas dijadwalkan pada fase C2.",
+                "File export adapters are scheduled for phase C2.",
+                json!({"path":path,"format":format}),
+            )
         })
     }
 
@@ -714,24 +1103,32 @@ impl Session {
         bridge_json(|| {
             let request: Value = match serde_json::from_str(&request_json) {
                 Ok(value) => value,
-                Err(error) => return json!({"ok":false,"issues":[{
-                    "severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST",
-                    "message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.",
-                    "fix":null,"technical":error.to_string()
-                }]}),
+                Err(error) => {
+                    return json!({"ok":false,"issues":[{
+                        "severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST",
+                        "message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.",
+                        "fix":null,"technical":error.to_string()
+                    }]});
+                }
             };
             let mut issues = Vec::new();
-            let method = request.get("method_id").and_then(Value::as_str).unwrap_or_default();
+            let method = request
+                .get("method_id")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             if request.get("contract").and_then(Value::as_str) != Some("1.0") {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Versi kontrak harus 1.0.","message_en":"Contract version must be 1.0.","fix":null}));
             }
-            let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
+            let profile = request
+                .get("profile")
+                .and_then(Value::as_str)
+                .unwrap_or("neutral");
             let profile_allowed = if method == "general.descriptives.summary" {
-                ["neutral","spss","stata","eviews","smartpls"].contains(&profile)
+                ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile)
             } else if method.starts_with("sem.") {
-                ["neutral","smartpls"].contains(&profile)
+                ["neutral", "smartpls"].contains(&profile)
             } else {
-                ["neutral","spss","stata","eviews"].contains(&profile)
+                ["neutral", "spss", "stata", "eviews"].contains(&profile)
             };
             if !profile_allowed {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas tidak didukung metode ini.","message_en":"The compatibility profile is not supported by this method.","fix":null}));
@@ -747,8 +1144,14 @@ impl Session {
             } else if method != "general.descriptives.summary" && method != "general.reg.ols" {
                 issues.push(json!({"severity":"warning","slot":null,"column":null,"code":"E_METHOD_NOT_IMPLEMENTED","message_id":"Metode tercatat tetapi belum diimplementasikan.","message_en":"The method is registered but not implemented yet.","fix":null}));
             }
-            let dataset_id = request.get("dataset_id").and_then(Value::as_str).unwrap_or_default();
-            let datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
+            let dataset_id = request
+                .get("dataset_id")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let datasets = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
             let dataset = datasets.get(dataset_id);
             if dataset.is_none() {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_DATASET_NOT_FOUND","message_id":"Dataset tidak ditemukan pada sesi ini.","message_en":"Dataset was not found in this session.","fix":null}));
@@ -757,13 +1160,19 @@ impl Session {
                 let roles = request.get("roles");
                 let mut selected = Vec::new();
                 if method == "general.descriptives.summary" {
-                    selected = parse_column_list(roles.and_then(|value| value.get("variables")).or_else(|| roles.and_then(|value| value.get("variable"))));
+                    selected = parse_column_list(
+                        roles
+                            .and_then(|value| value.get("variables"))
+                            .or_else(|| roles.and_then(|value| value.get("variable"))),
+                    );
                     if selected.len() != 1 {
                         issues.push(json!({"severity":"error","slot":"variables","column":null,"code":"E_INVALID_REQUEST","message_id":"Pilih tepat satu variabel.","message_en":"Select exactly one variable.","fix":null}));
                     }
                 } else if method == "general.reg.ols" {
-                    let dependent = parse_column_list(roles.and_then(|value| value.get("dependent")));
-                    let independent = parse_column_list(roles.and_then(|value| value.get("independent")));
+                    let dependent =
+                        parse_column_list(roles.and_then(|value| value.get("dependent")));
+                    let independent =
+                        parse_column_list(roles.and_then(|value| value.get("independent")));
                     if dependent.len() != 1 || independent.is_empty() {
                         issues.push(json!({"severity":"error","slot":"dependent/independent","column":null,"code":"E_INVALID_REQUEST","message_id":"OLS memerlukan satu variabel dependen dan minimal satu variabel independen.","message_en":"OLS requires one dependent and at least one independent variable.","fix":null}));
                     }
@@ -773,8 +1182,22 @@ impl Session {
                 for name in &selected {
                     if let Some(index) = dataset.column_index(name) {
                         let column = &dataset.columns[index];
-                        if method == "general.reg.ols" && name != &parse_column_list(roles.and_then(|value| value.get("dependent"))).first().cloned().unwrap_or_default() {
-                            let finite: Vec<f64> = column.values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
+                        if method == "general.reg.ols"
+                            && name
+                                != &parse_column_list(
+                                    roles.and_then(|value| value.get("dependent")),
+                                )
+                                .first()
+                                .cloned()
+                                .unwrap_or_default()
+                        {
+                            let finite: Vec<f64> = column
+                                .values
+                                .iter()
+                                .flatten()
+                                .copied()
+                                .filter(|value| value.is_finite())
+                                .collect();
                             if finite.len() > 1 && finite.iter().all(|value| *value == finite[0]) {
                                 issues.push(json!({
                                     "severity":"error","slot":"independent","column":name,"code":"E_ZERO_VARIANCE",
@@ -788,47 +1211,107 @@ impl Session {
                     }
                 }
             }
-            let ok = !issues.iter().any(|issue| issue.get("severity").and_then(Value::as_str) == Some("error"));
+            let ok = !issues
+                .iter()
+                .any(|issue| issue.get("severity").and_then(Value::as_str) == Some("error"));
             json!({"ok":ok,"issues":issues})
         })
     }
 
     pub fn run_method(&self, request_json: String) -> Arc<Job> {
         match catch_unwind(AssertUnwindSafe(|| {
-            let request:Value=match serde_json::from_str(&request_json) {
-                Ok(value)=>value,
-                Err(error)=>return Job::failed(error_value("E_INVALID_REQUEST","JSON permintaan tidak valid.","Request JSON is invalid.",json!({"technical":error.to_string()}))),
+            let request: Value = match serde_json::from_str(&request_json) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Job::failed(error_value(
+                        "E_INVALID_REQUEST",
+                        "JSON permintaan tidak valid.",
+                        "Request JSON is invalid.",
+                        json!({"technical":error.to_string()}),
+                    ));
+                }
             };
             let validation_json = match self.validate_request(request_json.clone()) {
                 Ok(value) => value,
-                Err(error) => return Job::failed(error_value("E_INVALID_REQUEST","Validasi request gagal.","Request validation failed.",json!({"technical":error.to_string()}))),
+                Err(error) => {
+                    return Job::failed(error_value(
+                        "E_INVALID_REQUEST",
+                        "Validasi request gagal.",
+                        "Request validation failed.",
+                        json!({"technical":error.to_string()}),
+                    ));
+                }
             };
-            let validation: Value = serde_json::from_str(&validation_json).unwrap_or_else(|_| json!({"ok":false,"issues":[]}));
+            let validation: Value = serde_json::from_str(&validation_json)
+                .unwrap_or_else(|_| json!({"ok":false,"issues":[]}));
             if validation.get("ok").and_then(Value::as_bool) != Some(true) {
-                let first = validation.get("issues").and_then(Value::as_array).and_then(|items| items.iter().find(|item| item.get("severity").and_then(Value::as_str) == Some("error"))).cloned().unwrap_or(json!({}));
+                let first = validation
+                    .get("issues")
+                    .and_then(Value::as_array)
+                    .and_then(|items| {
+                        items.iter().find(|item| {
+                            item.get("severity").and_then(Value::as_str) == Some("error")
+                        })
+                    })
+                    .cloned()
+                    .unwrap_or(json!({}));
                 return Job::failed(error_value(
-                    first.get("code").and_then(Value::as_str).unwrap_or("E_INVALID_REQUEST"),
-                    first.get("message_id").and_then(Value::as_str).unwrap_or("Request tidak valid."),
-                    first.get("message_en").and_then(Value::as_str).unwrap_or("Request is invalid."),
-                    json!({"issues":validation.get("issues")})
+                    first
+                        .get("code")
+                        .and_then(Value::as_str)
+                        .unwrap_or("E_INVALID_REQUEST"),
+                    first
+                        .get("message_id")
+                        .and_then(Value::as_str)
+                        .unwrap_or("Request tidak valid."),
+                    first
+                        .get("message_en")
+                        .and_then(Value::as_str)
+                        .unwrap_or("Request is invalid."),
+                    json!({"issues":validation.get("issues")}),
                 ));
             }
-            let dataset_id=request.get("dataset_id").and_then(Value::as_str).unwrap_or_default();
-            let dataset=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner()).get(dataset_id).cloned();
-            let Some(dataset)=dataset else {
-                return Job::failed(error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan pada sesi ini.","Dataset was not found in this session.",json!({"dataset_id":dataset_id})));
+            let dataset_id = request
+                .get("dataset_id")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let dataset = self
+                .datasets
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner())
+                .get(dataset_id)
+                .cloned();
+            let Some(dataset) = dataset else {
+                return Job::failed(error_value(
+                    "E_DATASET_NOT_FOUND",
+                    "Dataset tidak ditemukan pada sesi ini.",
+                    "Dataset was not found in this session.",
+                    json!({"dataset_id":dataset_id}),
+                ));
             };
-            Job::spawn("queued",move|cancelled|execute_request(request,dataset,cancelled))
+            Job::spawn("queued", move |cancelled| {
+                execute_request(request, dataset, cancelled)
+            })
         })) {
-            Ok(job)=>job,
-            Err(_)=>Job::failed(internal_error())
+            Ok(job) => job,
+            Err(_) => Job::failed(internal_error()),
         }
     }
 
-    pub fn run_script(&self, language: String, source: String, dataset_id_or_empty: String) -> Arc<Job> {
+    pub fn run_script(
+        &self,
+        language: String,
+        source: String,
+        dataset_id_or_empty: String,
+    ) -> Arc<Job> {
         match catch_unwind(AssertUnwindSafe(|| {
-            let _=(language,source,dataset_id_or_empty);
-            Job::failed(error_value("E_METHOD_NOT_IMPLEMENTED","Interpreter skrip dijadwalkan pada fase C6.","The script interpreter is scheduled for phase C6.",json!({})))
+            let _ = (language, source, dataset_id_or_empty);
+            Job::failed(error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Interpreter skrip dijadwalkan pada fase C6.",
+                "The script interpreter is scheduled for phase C6.",
+                json!({}),
+            ))
         })) {
             Ok(job) => job,
             Err(_) => Job::failed(internal_error()),
@@ -837,36 +1320,76 @@ impl Session {
 
     pub fn model_import(&self, path: String, format: String) -> Result<String, BridgeError> {
         bridge_json(|| {
-            if !["splsm","wf1"].contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format model tidak didukung.","The model format is not supported.",json!({"format":format}));}
-            error_value("E_METHOD_NOT_IMPLEMENTED","Impor model dijadwalkan pada fase C5.","Model import is scheduled for phase C5.",json!({"path":path,"format":format}))
+            if !["splsm", "wf1"].contains(&format.as_str()) {
+                return error_value(
+                    "E_FILE_FORMAT_UNSUPPORTED",
+                    "Format model tidak didukung.",
+                    "The model format is not supported.",
+                    json!({"format":format}),
+                );
+            }
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Impor model dijadwalkan pada fase C5.",
+                "Model import is scheduled for phase C5.",
+                json!({"path":path,"format":format}),
+            )
         })
     }
 
     pub fn project_save(&self, path: String, project_json: String) -> Result<String, BridgeError> {
-        bridge_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Penyimpanan proyek dijadwalkan pada fase C5.","Project persistence is scheduled for phase C5.",json!({"path":path,"project_json_length":project_json.len()})))
+        bridge_json(|| {
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Penyimpanan proyek dijadwalkan pada fase C5.",
+                "Project persistence is scheduled for phase C5.",
+                json!({"path":path,"project_json_length":project_json.len()}),
+            )
+        })
     }
 
     pub fn project_open(&self, path: String) -> Result<String, BridgeError> {
-        bridge_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Pembukaan proyek dijadwalkan pada fase C5.","Project loading is scheduled for phase C5.",json!({"path":path})))
+        bridge_json(|| {
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Pembukaan proyek dijadwalkan pada fase C5.",
+                "Project loading is scheduled for phase C5.",
+                json!({"path":path}),
+            )
+        })
     }
 
     pub fn export_table(&self, table_json: String, format: String) -> Result<String, BridgeError> {
         bridge_json(|| {
-            if !["latex_booktabs","csv","html"].contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format tabel tidak didukung.","The table export format is not supported.",json!({"format":format}));}
-            error_value("E_METHOD_NOT_IMPLEMENTED","Ekspor tabel dijadwalkan pada fase C2/C6.","Table export is scheduled for phase C2/C6.",json!({"format":format,"table_json_length":table_json.len()}))
+            if !["latex_booktabs", "csv", "html"].contains(&format.as_str()) {
+                return error_value(
+                    "E_FILE_FORMAT_UNSUPPORTED",
+                    "Format tabel tidak didukung.",
+                    "The table export format is not supported.",
+                    json!({"format":format}),
+                );
+            }
+            error_value(
+                "E_METHOD_NOT_IMPLEMENTED",
+                "Ekspor tabel dijadwalkan pada fase C2/C6.",
+                "Table export is scheduled for phase C2/C6.",
+                json!({"format":format,"table_json_length":table_json.len()}),
+            )
         })
     }
 }
 
 #[uniffi::export]
 pub fn engine_info() -> String {
-    safe_json(|| json!({
-        "engine_version":env!("CARGO_PKG_VERSION"),
-        "contract_version":"1.0",
-        "git_sha":option_env!("GITHUB_SHA").unwrap_or("unknown"),
-        "methods_implemented":["general.descriptives.summary","general.reg.ols"],
-        "methods_planned":METHOD_IDS.iter().filter(|id|*id!="general.descriptives.summary" && *id!="general.reg.ols").copied().collect::<Vec<_>>()
-    }))
+    safe_json(|| {
+        json!({
+            "engine_version":env!("CARGO_PKG_VERSION"),
+            "contract_version":"1.0",
+            "git_sha":option_env!("GITHUB_SHA").unwrap_or("unknown"),
+            "methods_implemented":["general.descriptives.summary","general.reg.ols"],
+            "methods_planned":METHOD_IDS.iter().filter(|id|*id!="general.descriptives.summary" && *id!="general.reg.ols").copied().collect::<Vec<_>>()
+        })
+    })
 }
 
 #[uniffi::export]
@@ -886,181 +1409,269 @@ pub fn new_session() -> Arc<Session> {
 
 #[cfg(test)]
 mod tests {
-    use super::{engine_info,list_methods,list_sample_datasets,new_session,METHOD_IDS};
+    use super::{METHOD_IDS, engine_info, list_methods, list_sample_datasets, new_session};
     use serde_json::Value;
 
     #[test]
     fn engine_info_obeys_json_string_contract() {
-        let value:Value=serde_json::from_str(&engine_info()).expect("valid JSON");
-        assert_eq!(value["contract_version"],"1.0");
-        assert_eq!(value["methods_implemented"].as_array().map(Vec::len),Some(2));
+        let value: Value = serde_json::from_str(&engine_info()).expect("valid JSON");
+        assert_eq!(value["contract_version"], "1.0");
+        assert_eq!(
+            value["methods_implemented"].as_array().map(Vec::len),
+            Some(2)
+        );
     }
 
     #[test]
     fn method_catalog_contains_the_complete_registry() {
-        let value:Value=serde_json::from_str(&list_methods()).expect("valid JSON");
-        let methods=value["methods"].as_array().expect("methods array");
-        assert_eq!(methods.len(),METHOD_IDS.len());
-        assert_eq!(methods.iter().filter(|method|method["status"]=="implemented").count(),2);
-        let descriptive=methods.iter().find(|method|method["id"]=="general.descriptives.summary").expect("descriptive method");
-        assert_eq!(descriptive["title_id"],"Statistik deskriptif");
-        let ols=methods.iter().find(|method|method["id"]=="general.reg.ols").expect("OLS method");
-        assert_eq!(ols["title_en"],"Ordinary least squares regression");
-        assert_eq!(ols["supports_canvas"],false);
-        let planned=methods.iter().find(|method|method["status"]=="planned").expect("planned method");
-        assert_eq!(planned["profiles_supported"].as_array().map(Vec::len),Some(0));
+        let value: Value = serde_json::from_str(&list_methods()).expect("valid JSON");
+        let methods = value["methods"].as_array().expect("methods array");
+        assert_eq!(methods.len(), METHOD_IDS.len());
+        assert_eq!(
+            methods
+                .iter()
+                .filter(|method| method["status"] == "implemented")
+                .count(),
+            2
+        );
+        let descriptive = methods
+            .iter()
+            .find(|method| method["id"] == "general.descriptives.summary")
+            .expect("descriptive method");
+        assert_eq!(descriptive["title_id"], "Statistik deskriptif");
+        let ols = methods
+            .iter()
+            .find(|method| method["id"] == "general.reg.ols")
+            .expect("OLS method");
+        assert_eq!(ols["title_en"], "Ordinary least squares regression");
+        assert_eq!(ols["supports_canvas"], false);
+        let planned = methods
+            .iter()
+            .find(|method| method["status"] == "planned")
+            .expect("planned method");
+        assert_eq!(
+            planned["profiles_supported"].as_array().map(Vec::len),
+            Some(0)
+        );
     }
 
     #[test]
     fn sample_catalog_has_the_four_fixed_ids() {
-        let value:Value=serde_json::from_str(&list_sample_datasets()).expect("valid JSON");
-        assert_eq!(value.as_array().expect("array").len(),4);
+        let value: Value = serde_json::from_str(&list_sample_datasets()).expect("valid JSON");
+        assert_eq!(value.as_array().expect("array").len(), 4);
     }
 
     #[test]
     fn all_four_sample_datasets_are_embedded_and_loadable() {
-        let session=new_session();
+        let session = new_session();
         for sample_id in [
             "sample.survey_likert_pls",
             "sample.panel_econ_did",
             "sample.timeseries_finance",
             "sample.clinical_experiment",
         ] {
-            let info:Value=serde_json::from_str(&session.load_sample_dataset(sample_id.into()).expect("embedded sample")).expect("JSON");
-            assert_eq!(info["dataset_id"],sample_id);
-            assert!(info["n_rows"].as_u64().unwrap_or(0)>0);
-            assert!(info["n_cols"].as_u64().unwrap_or(0)>0);
+            let info: Value = serde_json::from_str(
+                &session
+                    .load_sample_dataset(sample_id.into())
+                    .expect("embedded sample"),
+            )
+            .expect("JSON");
+            assert_eq!(info["dataset_id"], sample_id);
+            assert!(info["n_rows"].as_u64().unwrap_or(0) > 0);
+            assert!(info["n_cols"].as_u64().unwrap_or(0) > 0);
         }
     }
 
     #[test]
     fn session_can_create_and_page_an_in_memory_dataset() {
-        let session=new_session();
+        let session = new_session();
         let created:Value=serde_json::from_str(&session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,null]},{"name":"y","values":[2,4,6]}]}"#.into()).expect("dataset create")).expect("JSON");
-        assert_eq!(created["n_rows"],3);
-        let rows:Value=serde_json::from_str(&session.dataset_rows("d1".into(),1,1,vec![0]).expect("rows")).expect("JSON");
-        assert_eq!(rows["row_count"],1);
-        assert_eq!(rows["columns"][0]["values"][0],2.0);
+        assert_eq!(created["n_rows"], 3);
+        let rows: Value = serde_json::from_str(
+            &session
+                .dataset_rows("d1".into(), 1, 1, vec![0])
+                .expect("rows"),
+        )
+        .expect("JSON");
+        assert_eq!(rows["row_count"], 1);
+        assert_eq!(rows["columns"][0]["values"][0], 2.0);
     }
 
     #[test]
     fn session_undo_redo_preserves_monotone_revision() {
-        let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into()).expect("dataset create");
-        let renamed:Value=serde_json::from_str(&session.dataset_apply("d1".into(),r#"{"action":"rename_column","column":0,"name":"z"}"#.into()).expect("rename")).expect("JSON");
-        assert_eq!(renamed["revision"],1);
-        let undone:Value=serde_json::from_str(&session.dataset_undo("d1".into()).expect("undo")).expect("JSON");
-        assert_eq!(undone["revision"],2);
-        assert_eq!(undone["columns"][0]["name"],"x");
-        let redone:Value=serde_json::from_str(&session.dataset_redo("d1".into()).expect("redo")).expect("JSON");
-        assert_eq!(redone["revision"],3);
-        assert_eq!(redone["columns"][0]["name"],"z");
+        let session = new_session();
+        session
+            .dataset_create_json(
+                r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into(),
+            )
+            .expect("dataset create");
+        let renamed: Value = serde_json::from_str(
+            &session
+                .dataset_apply(
+                    "d1".into(),
+                    r#"{"action":"rename_column","column":0,"name":"z"}"#.into(),
+                )
+                .expect("rename"),
+        )
+        .expect("JSON");
+        assert_eq!(renamed["revision"], 1);
+        let undone: Value =
+            serde_json::from_str(&session.dataset_undo("d1".into()).expect("undo")).expect("JSON");
+        assert_eq!(undone["revision"], 2);
+        assert_eq!(undone["columns"][0]["name"], "x");
+        let redone: Value =
+            serde_json::from_str(&session.dataset_redo("d1".into()).expect("redo")).expect("JSON");
+        assert_eq!(redone["revision"], 3);
+        assert_eq!(redone["columns"][0]["name"], "z");
     }
 
     #[test]
     fn descriptive_job_retains_its_result_after_completion() {
-        let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,3,4]}]}"#.into()).expect("dataset create");
+        let session = new_session();
+        session
+            .dataset_create_json(
+                r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,3,4]}]}"#.into(),
+            )
+            .expect("dataset create");
         let job=session.run_method(r#"{"contract":"1.0","method_id":"general.descriptives.summary","dataset_id":"d1","profile":"neutral","roles":{"variables":["x"]},"options":{},"seed":7}"#.into());
-        let mut value:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        let mut value: Value = serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
-            if value["state"]=="succeeded" || value["state"]=="failed" {break;}
+            if value["state"] == "succeeded" || value["state"] == "failed" {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(5));
-            value=serde_json::from_str(&job.poll()).expect("JSON");
+            value = serde_json::from_str(&job.poll()).expect("JSON");
         }
-        assert_eq!(value["state"],"succeeded");
-        assert_eq!(value["result"]["method_id"],"general.descriptives.summary");
-        assert_eq!(value["result"]["blocks"][0]["rows"][2][1],2.5);
-        assert_eq!(job.poll(),job.poll());
+        assert_eq!(value["state"], "succeeded");
+        assert_eq!(value["result"]["method_id"], "general.descriptives.summary");
+        assert_eq!(value["result"]["blocks"][0]["rows"][2][1], 2.5);
+        assert_eq!(job.poll(), job.poll());
     }
 
     #[test]
     fn request_guard_rejects_constant_ols_predictors() {
-        let session=new_session();
+        let session = new_session();
         session.dataset_create_json(r#"{"id":"d1","name":"constant","columns":[{"name":"x","values":[1,1,1,1]},{"name":"y","values":[2,3,4,5]}]}"#.into()).expect("dataset create");
-        let request=r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":1}"#;
-        let value:Value=serde_json::from_str(&session.validate_request(request.into()).expect("validation response")).expect("JSON");
-        assert_eq!(value["ok"],false);
-        assert!(value["issues"].as_array().expect("issues").iter().any(|issue|issue["code"]=="E_ZERO_VARIANCE"));
+        let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":1}"#;
+        let value: Value = serde_json::from_str(
+            &session
+                .validate_request(request.into())
+                .expect("validation response"),
+        )
+        .expect("JSON");
+        assert_eq!(value["ok"], false);
+        assert!(
+            value["issues"]
+                .as_array()
+                .expect("issues")
+                .iter()
+                .any(|issue| issue["code"] == "E_ZERO_VARIANCE")
+        );
     }
 
     #[test]
     fn ols_job_executes_through_the_ffi_contract() {
-        let session=new_session();
+        let session = new_session();
         session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
         let job=session.run_method(r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":19}"#.into());
-        let mut state:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        let mut state: Value = serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
-            if state["state"]=="succeeded" || state["state"]=="failed" {break;}
+            if state["state"] == "succeeded" || state["state"] == "failed" {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(5));
-            state=serde_json::from_str(&job.poll()).expect("JSON");
+            state = serde_json::from_str(&job.poll()).expect("JSON");
         }
-        assert_eq!(state["state"],"succeeded");
-        assert_eq!(state["result"]["blocks"][0]["rows"][0][1],1.0);
-        assert_eq!(state["result"]["blocks"][0]["rows"][1][1],2.0);
+        assert_eq!(state["state"], "succeeded");
+        assert_eq!(state["result"]["blocks"][0]["rows"][0][1], 1.0);
+        assert_eq!(state["result"]["blocks"][0]["rows"][1][1], 2.0);
     }
 
     #[test]
     fn bridge_errors_preserve_machine_readable_error_json() {
-        let session=new_session();
-        let error=session.dataset_rows("missing".into(),0,10,vec![]).expect_err("missing dataset must fail");
-        let json=match error { super::BridgeError::Failure{error_json}=>error_json };
-        let value:Value=serde_json::from_str(&json).expect("error JSON");
-        assert_eq!(value["code"],"E_DATASET_NOT_FOUND");
+        let session = new_session();
+        let error = session
+            .dataset_rows("missing".into(), 0, 10, vec![])
+            .expect_err("missing dataset must fail");
+        let json = match error {
+            super::BridgeError::Failure { error_json } => error_json,
+        };
+        let value: Value = serde_json::from_str(&json).expect("error JSON");
+        assert_eq!(value["code"], "E_DATASET_NOT_FOUND");
         assert!(value["message_id"].is_string());
         assert!(value["message_en"].is_string());
     }
 
     #[test]
     fn job_cancellation_is_cooperative_and_persistent() {
-        use std::sync::atomic::{AtomicBool,Ordering};
         use std::sync::Arc;
-        let started=Arc::new(AtomicBool::new(false));
-        let release=Arc::new(AtomicBool::new(false));
-        let worker_started=Arc::clone(&started);
-        let worker_release=Arc::clone(&release);
-        let job=super::Job::spawn("test",move|cancelled|{
-            worker_started.store(true,Ordering::Release);
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let started = Arc::new(AtomicBool::new(false));
+        let release = Arc::new(AtomicBool::new(false));
+        let worker_started = Arc::clone(&started);
+        let worker_release = Arc::clone(&release);
+        let job = super::Job::spawn("test", move |cancelled| {
+            worker_started.store(true, Ordering::Release);
             while !worker_release.load(Ordering::Acquire) {
                 std::thread::sleep(std::time::Duration::from_millis(1));
             }
             if cancelled.load(Ordering::Acquire) {
-                Err(super::error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",serde_json::json!({})))
+                Err(super::error_value(
+                    "E_CANCELLED",
+                    "Pekerjaan dibatalkan.",
+                    "The job was cancelled.",
+                    serde_json::json!({}),
+                ))
             } else {
                 Ok(serde_json::json!({"value":1}))
             }
         });
         for _ in 0..100 {
-            if started.load(Ordering::Acquire) {break;}
+            if started.load(Ordering::Acquire) {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
         assert!(started.load(Ordering::Acquire));
         job.cancel();
-        let pending:Value=serde_json::from_str(&job.poll()).expect("JSON");
-        assert_eq!(pending["state"],"running","cancel must request cancellation, not claim it completed");
-        release.store(true,Ordering::Release);
-        let mut state:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        let pending: Value = serde_json::from_str(&job.poll()).expect("JSON");
+        assert_eq!(
+            pending["state"], "running",
+            "cancel must request cancellation, not claim it completed"
+        );
+        release.store(true, Ordering::Release);
+        let mut state: Value = serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
-            if state["state"]=="cancelled" {break;}
+            if state["state"] == "cancelled" {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(5));
-            state=serde_json::from_str(&job.poll()).expect("JSON");
+            state = serde_json::from_str(&job.poll()).expect("JSON");
         }
-        assert_eq!(state["state"],"cancelled");
-        assert_eq!(job.poll(),job.poll());
+        assert_eq!(state["state"], "cancelled");
+        assert_eq!(job.poll(), job.poll());
     }
 
     #[test]
     fn invalid_method_returns_a_human_readable_failed_job() {
-        let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into()).expect("dataset create");
-        let job=session.run_method(r#"{"contract":"1.0","method_id":"not.a.method","dataset_id":"d1"}"#.into());
-        let mut value:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        let session = new_session();
+        session
+            .dataset_create_json(
+                r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into(),
+            )
+            .expect("dataset create");
+        let job = session.run_method(
+            r#"{"contract":"1.0","method_id":"not.a.method","dataset_id":"d1"}"#.into(),
+        );
+        let mut value: Value = serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
-            if value["state"]=="failed" {break;}
+            if value["state"] == "failed" {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(5));
-            value=serde_json::from_str(&job.poll()).expect("JSON");
+            value = serde_json::from_str(&job.poll()).expect("JSON");
         }
-        let result:Value=serde_json::from_str(&job.poll()).expect("JSON");
-        assert_eq!(result["state"],"failed");
+        let result: Value = serde_json::from_str(&job.poll()).expect("JSON");
+        assert_eq!(result["state"], "failed");
     }
 }

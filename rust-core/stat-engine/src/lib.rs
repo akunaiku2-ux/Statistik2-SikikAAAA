@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 use stat_data::NumericColumn;
-use stat_linalg::{solve_ols, LinearAlgebraError, OlsSolution};
+use stat_linalg::{LinearAlgebraError, OlsSolution, solve_ols};
 use std::fmt;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -54,7 +54,13 @@ fn quantile(sorted: &[f64], probability: f64) -> f64 {
 /// Summarize finite observations; null and non-finite values count as missing.
 /// Quantiles use the linear interpolation convention (R type 7).
 pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary, EngineError> {
-    let values: Vec<f64> = column.values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
+    let values: Vec<f64> = column
+        .values
+        .iter()
+        .flatten()
+        .copied()
+        .filter(|value| value.is_finite())
+        .collect();
     let missing = column.values.len() - values.len();
     if values.is_empty() {
         return Err(EngineError::NoValidObservations);
@@ -77,8 +83,16 @@ pub fn descriptive_summary(column: &NumericColumn) -> Result<DescriptiveSummary,
         None
     };
     let standard_error = standard_deviation.map(|sd| sd / (n as f64).sqrt());
-    let skewness = if n >= 3 && m2 > 0.0 { Some(m3 / m2.powf(1.5)) } else { None };
-    let excess_kurtosis = if n >= 4 && m2 > 0.0 { Some(m4 / m2.powi(2) - 3.0) } else { None };
+    let skewness = if n >= 3 && m2 > 0.0 {
+        Some(m3 / m2.powf(1.5))
+    } else {
+        None
+    };
+    let excess_kurtosis = if n >= 4 && m2 > 0.0 {
+        Some(m4 / m2.powi(2) - 3.0)
+    } else {
+        None
+    };
 
     Ok(DescriptiveSummary {
         n,
@@ -126,7 +140,8 @@ mod tests {
         let fit = ordinary_least_squares(
             &[vec![1.0, 1.0], vec![1.0, 2.0], vec![1.0, 3.0]],
             &[3.0, 5.0, 7.0],
-        ).expect("full-rank design");
+        )
+        .expect("full-rank design");
         assert!((fit.coefficients[1] - 2.0).abs() < 1.0e-10);
     }
 }

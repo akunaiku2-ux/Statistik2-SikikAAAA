@@ -19,14 +19,24 @@ pub enum LinearAlgebraError {
 impl fmt::Display for LinearAlgebraError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::EmptyDesign => write!(f, "design matrix must contain at least one row and column"),
-            Self::DimensionMismatch => write!(f, "design matrix and response dimensions do not match"),
-            Self::NonFiniteInput => write!(f, "design matrix and response must contain only finite values"),
+            Self::EmptyDesign => {
+                write!(f, "design matrix must contain at least one row and column")
+            }
+            Self::DimensionMismatch => {
+                write!(f, "design matrix and response dimensions do not match")
+            }
+            Self::NonFiniteInput => write!(
+                f,
+                "design matrix and response must contain only finite values"
+            ),
             Self::RankDeficient { rank, columns } => write!(
                 f,
                 "design matrix is rank deficient (rank {rank}, {columns} columns); remove collinear predictors"
             ),
-            Self::SolverFailure => write!(f, "least-squares solver could not produce a finite solution"),
+            Self::SolverFailure => write!(
+                f,
+                "least-squares solver could not produce a finite solution"
+            ),
         }
     }
 }
@@ -47,10 +57,7 @@ pub struct OlsSolution {
 /// Rank is assessed relative to the largest singular value and matrix
 /// dimensions. Rank-deficient designs are rejected rather than silently
 /// returning an unstable coefficient vector.
-pub fn solve_ols(
-    design: &[Vec<f64>],
-    response: &[f64],
-) -> Result<OlsSolution, LinearAlgebraError> {
+pub fn solve_ols(design: &[Vec<f64>], response: &[f64]) -> Result<OlsSolution, LinearAlgebraError> {
     if design.is_empty() || design[0].is_empty() {
         return Err(LinearAlgebraError::EmptyDesign);
     }
@@ -59,7 +66,12 @@ pub fn solve_ols(
     if response.len() != rows || design.iter().any(|row| row.len() != columns) {
         return Err(LinearAlgebraError::DimensionMismatch);
     }
-    if design.iter().flatten().chain(response.iter()).any(|x| !x.is_finite()) {
+    if design
+        .iter()
+        .flatten()
+        .chain(response.iter())
+        .any(|x| !x.is_finite())
+    {
         return Err(LinearAlgebraError::NonFiniteInput);
     }
 
@@ -69,13 +81,19 @@ pub fn solve_ols(
     let svd = matrix.clone().svd(true, true);
     let largest = svd.singular_values.iter().copied().fold(0.0_f64, f64::max);
     let tolerance = f64::EPSILON * rows.max(columns) as f64 * largest;
-    let rank = svd.singular_values.iter().filter(|&&value| value > tolerance).count();
+    let rank = svd
+        .singular_values
+        .iter()
+        .filter(|&&value| value > tolerance)
+        .count();
 
     if rank < columns {
         return Err(LinearAlgebraError::RankDeficient { rank, columns });
     }
 
-    let beta = svd.solve(&vector, tolerance).map_err(|_| LinearAlgebraError::SolverFailure)?;
+    let beta = svd
+        .solve(&vector, tolerance)
+        .map_err(|_| LinearAlgebraError::SolverFailure)?;
     if beta.iter().any(|value| !value.is_finite()) {
         return Err(LinearAlgebraError::SolverFailure);
     }
@@ -83,8 +101,14 @@ pub fn solve_ols(
     let fitted_vector = matrix * &beta;
     let residual_vector = &vector - &fitted_vector;
     let mean = response.iter().sum::<f64>() / rows as f64;
-    let total_sum_squares = response.iter().map(|value| (value - mean).powi(2)).sum::<f64>();
-    let residual_sum_squares = residual_vector.iter().map(|value| value.powi(2)).sum::<f64>();
+    let total_sum_squares = response
+        .iter()
+        .map(|value| (value - mean).powi(2))
+        .sum::<f64>();
+    let residual_sum_squares = residual_vector
+        .iter()
+        .map(|value| value.powi(2))
+        .sum::<f64>();
     let r_squared = if total_sum_squares > 0.0 {
         Some(1.0 - residual_sum_squares / total_sum_squares)
     } else if residual_sum_squares <= f64::EPSILON {
@@ -104,30 +128,49 @@ pub fn solve_ols(
 
 #[cfg(test)]
 mod tests {
-    use super::{solve_ols, LinearAlgebraError};
+    use super::{LinearAlgebraError, solve_ols};
     use proptest::prelude::*;
     use proptest::test_runner::RngSeed;
 
     #[test]
     fn matches_nist_stard_norris_certified_ols_values() {
-        let mut design=Vec::new();
-        let mut response=Vec::new();
-        for line in include_str!("../tests/data/nist_norris.csv").lines().skip(1) {
-            let mut fields=line.split(',');
-            let y:f64=fields.next().expect("response field").parse().expect("valid response");
-            let x:f64=fields.next().expect("predictor field").parse().expect("valid predictor");
-            assert!(fields.next().is_none(),"fixture must contain exactly two fields");
+        let mut design = Vec::new();
+        let mut response = Vec::new();
+        for line in include_str!("../tests/data/nist_norris.csv")
+            .lines()
+            .skip(1)
+        {
+            let mut fields = line.split(',');
+            let y: f64 = fields
+                .next()
+                .expect("response field")
+                .parse()
+                .expect("valid response");
+            let x: f64 = fields
+                .next()
+                .expect("predictor field")
+                .parse()
+                .expect("valid predictor");
+            assert!(
+                fields.next().is_none(),
+                "fixture must contain exactly two fields"
+            );
             response.push(y);
-            design.push(vec![1.0,x]);
+            design.push(vec![1.0, x]);
         }
-        assert_eq!(response.len(),36);
-        let fit=solve_ols(&design,&response).expect("NIST full-rank regression");
-        assert!((fit.coefficients[0]-(-0.262323073774029)).abs()<=1.0e-10);
-        assert!((fit.coefficients[1]-1.00211681802045).abs()<=1.0e-10);
-        assert!((fit.r_squared.expect("NIST R-squared")-0.999993745883712).abs()<=1.0e-10);
-        let residual_sum_squares=fit.residuals.iter().map(|residual|residual.powi(2)).sum::<f64>();
-        let residual_standard_deviation=(residual_sum_squares/(response.len()-fit.coefficients.len()) as f64).sqrt();
-        assert!((residual_standard_deviation-0.884796396144373).abs()<=1.0e-10);
+        assert_eq!(response.len(), 36);
+        let fit = solve_ols(&design, &response).expect("NIST full-rank regression");
+        assert!((fit.coefficients[0] - (-0.262323073774029)).abs() <= 1.0e-10);
+        assert!((fit.coefficients[1] - 1.00211681802045).abs() <= 1.0e-10);
+        assert!((fit.r_squared.expect("NIST R-squared") - 0.999993745883712).abs() <= 1.0e-10);
+        let residual_sum_squares = fit
+            .residuals
+            .iter()
+            .map(|residual| residual.powi(2))
+            .sum::<f64>();
+        let residual_standard_deviation =
+            (residual_sum_squares / (response.len() - fit.coefficients.len()) as f64).sqrt();
+        assert!((residual_standard_deviation - 0.884796396144373).abs() <= 1.0e-10);
     }
 
     proptest! {
@@ -159,7 +202,12 @@ mod tests {
 
     #[test]
     fn recovers_exact_line_with_intercept() {
-        let design = vec![vec![1.0, 1.0], vec![1.0, 2.0], vec![1.0, 3.0], vec![1.0, 4.0]];
+        let design = vec![
+            vec![1.0, 1.0],
+            vec![1.0, 2.0],
+            vec![1.0, 3.0],
+            vec![1.0, 4.0],
+        ];
         let response = vec![3.0, 5.0, 7.0, 9.0];
         let fit = solve_ols(&design, &response).expect("full-rank design should solve");
         assert!((fit.coefficients[0] - 1.0).abs() < 1.0e-10);
@@ -181,7 +229,10 @@ mod tests {
     fn rejects_non_finite_values() {
         let design = vec![vec![1.0], vec![f64::NAN]];
         let response = vec![1.0, 2.0];
-        assert_eq!(solve_ols(&design, &response), Err(LinearAlgebraError::NonFiniteInput));
+        assert_eq!(
+            solve_ols(&design, &response),
+            Err(LinearAlgebraError::NonFiniteInput)
+        );
     }
 
     #[test]
