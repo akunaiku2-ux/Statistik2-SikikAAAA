@@ -25,6 +25,11 @@ class QaWorkflowContractTests(unittest.TestCase):
 
     def test_oracle_workflow_runs_r_and_uploads_per_case_report(self):
         self.assertIn("Rscript tools/oracle_r/generate_fixtures.R", self.oracle)
+        self.assertIn("workflow_dispatch:", self.oracle)
+        self.assertIn("schedule:", self.oracle)
+        self.assertIn('- "contracts/v1/**"', self.oracle)
+        self.assertIn('- "scripts/check_contract_schema.py"', self.oracle)
+        self.assertIn("Verify oracle fixture coverage and request consistency", self.oracle)
         self.assertIn("Classify fixtures against live catalog", self.oracle)
         self.assertIn("Resolve CORE and QA lockfiles", self.oracle)
         self.assertIn("grep -qi yanked", self.oracle)
