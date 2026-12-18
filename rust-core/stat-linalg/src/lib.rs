@@ -14,6 +14,32 @@ pub enum LinearAlgebraError {
     NonFiniteInput,
     RankDeficient { rank: usize, columns: usize },
     SolverFailure,
+    #[test]
+    fn rejects_underdetermined_design() {
+        let design = vec![vec![1.0, 0.0, 1.0], vec![0.0, 1.0, 1.0]];
+        let response = vec![1.0, 2.0];
+        assert!(matches!(
+            solve_ols(&design, &response),
+            Err(LinearAlgebraError::RankDeficient { .. })
+        ));
+    }
+
+    #[test]
+    fn preserves_coefficients_across_extreme_scales() {
+        for scale in [1.0e-9, 1.0e9] {
+            let design = vec![
+                vec![scale, scale],
+                vec![scale, 2.0 * scale],
+                vec![scale, 3.0 * scale],
+                vec![scale, 4.0 * scale],
+            ];
+            let response = vec![3.0 * scale, 5.0 * scale, 7.0 * scale, 9.0 * scale];
+            let fit = solve_ols(&design, &response).expect("scaled full-rank design");
+            assert!((fit.coefficients[0] - 1.0).abs() < 1.0e-8);
+            assert!((fit.coefficients[1] - 2.0).abs() < 1.0e-8);
+        }
+    }
+
 }
 
 impl fmt::Display for LinearAlgebraError {
