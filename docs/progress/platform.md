@@ -19,7 +19,6 @@
 ## Open blockers / peer dependencies
 - Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9 APK dependency policy. Release workflow blocks while open.
 - Issue #3: hosted toolchain/branch-protection request remains open; Rust Actions active, but branch-protection read through integration returned 403, so enforcement is not asserted.
-- Issue #9: CORE rustfmt correction remains with CORE.
 - Issue #14: CORE Cargo.lock missing and stat-ffi cdylib target name not explicitly statforge; release workflow blocks while open.
 - Android Gradle project and engine-api are absent on main. Conditional Android workflows skip explicitly; bridge Gradle module not yet created to avoid breaking APP's conditional inclusion.
 - Runtime oracle harness, contract tests, E2E, and performance require merged Rust JSON runtime and qa/ project.
@@ -50,3 +49,7 @@
 - PR #31 menjalankan `cargo generate-lockfile` jika belum ada sebelum quality gates, lalu upload-artifact `rust-core/Cargo.lock` dengan `if: always()`, peringatan bila file tidak ada, dan retensi 7 hari. Run pada branch PLATFORM menemukan versi serde 1.0.229 yang yanked di `main`; PR CORE memakai 1.0.230. Karena itu Rust CI PR tidak dipicu oleh perubahan workflow/dokumen PLATFORM saja; validasi Rust berjalan pada PR yang menyentuh `rust-core/**` dan menghasilkan lockfile dari manifest CORE yang sudah diperbaiki.
 - Tujuan: CORE mengunduh lockfile hasil resolusi Cargo aktual dari GitHub Actions, bukan lockfile yang disintesis manual. PLATFORM tidak mengubah `rust-core/**`.
 - Artefak baru dapat diverifikasi setelah workflow berjalan pada commit PR yang mengandung perubahan ini.
+
+## Issue-state correction
+- Issue #9 is closed; it is no longer an open blocker. Rust CI on the current CORE PR head has passed rustfmt, Clippy, and all 35 unit tests; the remaining cargo-deny failure is the tracked GPL license policy issue #2.
+- Issue #3 is partially fulfilled by active GitHub-hosted Rust, Android-conditional, and R-oracle workflows. Branch-protection state remains unverified because the integration cannot read the required repository settings endpoint (403); no protection is claimed.
