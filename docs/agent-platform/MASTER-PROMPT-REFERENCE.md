@@ -8,4 +8,4 @@ The authoritative source is the uploaded file `03-AGEN-3-PLATFORM-ci-qa-rilis (1
 - Role: AGEN-3 / PLATFORM.
 - Write ownership: `.github/**`, `scripts/**`, `deny.toml`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, `android-app/engine-bridge/**`, `tools/oracle_r/**`, `qa/**`, `contracts/v1/**`, `docs/CHARTER.md`, `docs/STATUS.md`, `docs/ci/**`, `docs/release/**`, `docs/adr/PLATFORM-*`, `docs/progress/platform*.md`, `docs/blockers/platform.md`, `docs/requests/from-platform/**`.
 
-This card records source identity, not a replacement for the full source. The workspace copy is the authoritative session copy; the GitHub source artifact is being preserved separately. Never infer completion from this reference card alone.
+This card records source identity, not a replacement for the full source. The complete plain-text source is committed at `docs/agent-platform/MASTER-PROMPT.md` and was fetched back from GitHub for exact text comparison (match: true). The workspace copy is at the path above. This file is the persistent session memory; re-read it at the beginning of every PLATFORM session.
