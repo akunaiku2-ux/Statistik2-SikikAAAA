@@ -40,3 +40,10 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Lockfile Cargo untuk bridge | `.github/workflows/ci-rust.yml` | PR #31 merged; run main #50231297028 gagal pada lockfile generation akibat `serde 1.0.229` yanked; tidak ada artefak Cargo.lock yang dihasilkan. |
 | Rust-vs-R runtime conformance | `qa/oracle-harness/**` | Belum ada harness di `main`; fixture R hanya referensi, tidak boleh dilaporkan sebagai perbandingan Rust. |
 | Android bridge dan rilis | `android-app/engine-bridge/**`, `release.yml` | `android-app/` belum ada di `main`; tidak ada APK atau verifikasi ELF 16 KB. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| P3 conditional Android bridge module | `android-app/engine-bridge/build.gradle.kts`, `README.md`, `consumer-rules.pro` | Module scaffold added in PLATFORM PR #34 (replacement PR pending). Uses APP version catalog/shared SDK properties; native task skips if CORE workspace or lockfile is absent. Gradle execution is not yet possible because APP root Gradle project is not on `main`. |
+| P3 generated JNA runtime dependency | Conditional JNA 5.19.1 dependency in bridge Gradle file; `docs/ci/engine-bridge.md` | Version confirmed in Maven Central; official UniFFI Kotlin guide requires JNA >=5.12.0. JNA is dual licensed (LGPL OR Apache); APP must select Apache-2.0 explicitly in its license report (Issue #22). No license-gate pass claimed. |
+| P3 NativeEngineGateway | Not yet implemented | CORE FFI currently lacks the full A.7.1 method surface and APP `:engine-api` is not on `main`; no guessed adapter or production stub added. |
