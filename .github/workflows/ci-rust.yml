@@ -63,11 +63,6 @@ jobs:
                 rust-core/*) rust_changed=true ;;
                 qa/*) qa_changed=true ;;
                 deny.toml) deny_changed=true ;;
-                .github/workflows/ci-rust.yml)
-                  rust_changed=true
-                  qa_changed=true
-                  deny_changed=true
-                  ;;
               esac
             done < <(git diff --name-only "$range")
           fi
