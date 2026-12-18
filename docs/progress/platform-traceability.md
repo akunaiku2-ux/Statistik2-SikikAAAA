@@ -47,3 +47,11 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P3 conditional Android bridge module | `android-app/engine-bridge/build.gradle.kts`, `README.md`, `consumer-rules.pro` | Module scaffold added in PLATFORM PR #34 (replacement PR pending). Uses APP version catalog/shared SDK properties; native task skips if CORE workspace or lockfile is absent. Gradle execution is not yet possible because APP root Gradle project is not on `main`. |
 | P3 generated JNA runtime dependency | Conditional JNA 5.19.1 dependency in bridge Gradle file; `docs/ci/engine-bridge.md` | Version confirmed in Maven Central; official UniFFI Kotlin guide requires JNA >=5.12.0. JNA is dual licensed (LGPL OR Apache); APP must select Apache-2.0 explicitly in its license report (Issue #22). No license-gate pass claimed. |
 | P3 NativeEngineGateway | Not yet implemented | CORE FFI currently lacks the full A.7.1 method surface and APP `:engine-api` is not on `main`; no guessed adapter or production stub added. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Explicit license choice for Gradle multi-license dependencies | \`scripts/check_gradle_licenses.py\`, \`scripts/tests/test_check_gradle_licenses.py\`, \`docs/ci/README.md\` | PR #36 merged. A single license may be implicit; multiple alternatives require \`selected_license\`, which must be declared and allowlisted. CI Guard #50233238782 passed. |
+| APP license-report contract | Issue #22 | Updated to require \`selected_license\` for multi-license metadata and explicit Apache-2.0 selection for JNA. APP report/task remains absent. |
+| Conditional Android bridge scaffold | \`android-app/engine-bridge/**\`, \`docs/ci/engine-bridge.md\` | PR #35 merged. CI Guard passed; Android workflow skipped because APP Gradle root/wrapper/settings are absent. No native build or APK proof. |
+| Descriptive statistics R oracle fixture | \`tools/oracle_r/generate_fixtures.R\` | PR #32 merged; Oracle R + CI Guard passed, four fixture files schema-validated, 3,395-byte artifact uploaded. No Rust runtime comparison. |
