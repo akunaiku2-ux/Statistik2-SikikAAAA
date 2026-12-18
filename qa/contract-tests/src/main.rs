@@ -50,6 +50,7 @@ fn main() -> ExitCode {
     let cat = catalog();
     let mut violations: Vec<String> = Vec::new();
     violations.extend(catalog_violations(&cat));
+    violations.extend(registry_violations(&cat));
     violations.extend(engine_info_violations(&info, &cat));
     violations.extend(panic_leak_violations("engine_info", &engine_info_raw()));
     violations.extend(panic_leak_violations("list_methods", &catalog_raw()));
