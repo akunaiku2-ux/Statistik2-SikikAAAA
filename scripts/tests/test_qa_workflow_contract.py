@@ -42,6 +42,11 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn('tags: ["v*"]', self.release)
         self.assertIn("cancel-in-progress: false", self.release)
 
+    def test_version_tag_release_fails_closed_without_android_project(self):
+        self.assertIn("- name: Require Android project for version-tag releases", self.release)
+        self.assertIn("if: github.ref_type == 'tag' && steps.detect.outputs.available != 'true'", self.release)
+        self.assertIn("refusing a green no-op release", self.release)
+
     def test_contract_workflow_reacts_to_core_and_qa_changes(self):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
         self.assertIn("python scripts/check_contract_schema.py", self.contract)
