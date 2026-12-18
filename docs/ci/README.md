@@ -30,3 +30,9 @@ Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau pat
 - R package cache is managed by the pinned `r-lib/actions/setup-r-dependencies` action.
 - The current baseline downloads official NIST StRD Longley and generates OLS, one-sample t-test, and one-way ANOVA fixtures as a short-lived CI artifact.
 - This job generates independent reference values; it does not compare against Rust until the oracle harness is implemented.
+
+## Android toolchain pins
+
+- Android NDK r30 LTS `30.0.16248370` is installed only when the Android Gradle project is detected; NDK r30 is the currently documented LTS release.
+- Rust Android target: `aarch64-linux-android`; cargo-ndk `4.1.2`; UniFFI CLI `0.33.0`; Cargo-deny `0.22.3` for release license/advisory checks.
+- Native bridge build runs only after both `:engine-api` and `:engine-bridge` Gradle modules exist. The release workflow additionally blocks while Issues #2 and #14 remain open.

@@ -1,0 +1,143 @@
+name: CI Android
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - "rust-core/**"
+      - "scripts/build_android_engine.sh"
+  push:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - "rust-core/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android debug verification (conditional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Detect Android Gradle project
+        id: detect
+        shell: bash
+        run: |
+          if [[ -x android-app/gradlew && ( -f android-app/settings.gradle.kts || -f android-app/settings.gradle ) ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            if [[ -f android-app/engine-bridge/build.gradle.kts && -f android-app/engine-api/build.gradle.kts ]]; then
+              echo "bridge=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "bridge=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Native bridge build deferred until both engine-bridge and engine-api modules exist."
+            fi
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "bridge=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Android build skipped: APP Gradle wrapper/settings are not present yet."
+          fi
+      - name: Set up JDK
+        if: steps.detect.outputs.available == 'true'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        if: steps.detect.outputs.available == 'true'
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Install pinned Android NDK r30 LTS
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          sdkmanager --install "ndk;30.0.16248370"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
+      - name: Set up Rust Android toolchain
+        if: steps.detect.outputs.bridge == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - name: Install pinned cargo-ndk and UniFFI CLI
+        if: steps.detect.outputs.bridge == 'true'
+        run: |
+          cargo install cargo-ndk --version 4.1.2 --locked
+          cargo install uniffi --version 0.33.0 --features cli --bin uniffi-bindgen --locked
+      - name: Set up Gradle and cache
+        if: steps.detect.outputs.available == 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Build Rust bridge and generate Kotlin bindings
+        if: steps.detect.outputs.bridge == 'true'
+        run: scripts/build_android_engine.sh
+      - name: Verify Gradle wrapper
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: ./gradlew --version
+      - name: Unit tests, lint, and debug APK (pull request)
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'pull_request'
+        working-directory: android-app
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Unit tests and lint (main)
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
+        working-directory: android-app
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug
+      - name: Detect signing configuration
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
+        id: signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signing secrets unavailable; producing a debug-signed non-release APK."
+          fi
+      - name: Prepare keystore for release signing
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push' && steps.signing.outputs.mode == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/statforge-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/statforge-release.jks" >> "$GITHUB_ENV"
+      - name: Build release APK (main, signing configured)
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push' && steps.signing.outputs.mode == 'release'
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease
+      - name: Build debug-signed fallback APK (main, no signing secrets)
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push' && steps.signing.outputs.mode == 'debug'
+        working-directory: android-app
+        run: ./gradlew :app:assembleDebug
+      - name: Verify 16 KB ELF alignment
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
+        shell: bash
+        run: |
+          apk=$(find android-app/app/build/outputs/apk -type f -name '*.apk' | sort | tail -n1)
+          [[ -n "$apk" ]] || { echo "No APK found after build." >&2; exit 1; }
+          scripts/verify_elf_alignment.sh "$apk"
+      - name: Upload main APK artifact
+        if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-${{ steps.signing.outputs.mode }}-apk
+          path: android-app/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
