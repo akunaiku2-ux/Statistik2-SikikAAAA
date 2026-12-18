@@ -435,6 +435,9 @@ fn execute_request(request: Value, dataset: Dataset) -> Result<Value, Value> {
     let method_id = request.get("method_id").and_then(Value::as_str).unwrap_or_default();
     let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
     let seed = request.get("seed").and_then(Value::as_u64).unwrap_or(0);
+    if request.get("contract").and_then(Value::as_str) != Some("1.0") {
+        return Err(error_value("E_INVALID_REQUEST","Versi kontrak request harus 1.0.","The request contract version must be 1.0.",json!({"contract":request.get("contract")})));
+    }
     let roles = request.get("roles");
     match method_id {
         "general.descriptives.summary" => {
@@ -709,6 +712,13 @@ impl Session {
             let request:Value=match serde_json::from_str(&request_json){Ok(value)=>value,Err(error)=>return json!({"ok":false,"issues":[{"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.","fix":null,"technical":error.to_string()}]})};
             let mut issues=Vec::new();
             let method=request.get("method_id").and_then(Value::as_str).unwrap_or_default();
+            if request.get("contract").and_then(Value::as_str) != Some("1.0") {
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Versi kontrak harus 1.0.","message_en":"Contract version must be 1.0.","fix":null}));
+            }
+            let profile=request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
+            if !["neutral","spss","stata","eviews","smartpls"].contains(&profile) {
+                issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas tidak dikenal.","message_en":"Unknown compatibility profile.","fix":null}));
+            }
             if !METHOD_IDS.contains(&method) {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_UNKNOWN_METHOD","message_id":"ID metode tidak dikenal.","message_en":"Unknown method identifier.","fix":null}));
             } else if method!="general.descriptives.summary" && method!="general.reg.ols" {
@@ -876,6 +886,50 @@ mod tests {
         assert_eq!(value["state"],"succeeded");
         assert_eq!(value["result"]["method_id"],"general.descriptives.summary");
         assert_eq!(value["result"]["blocks"][0]["rows"][2][1],2.5);
+        assert_eq!(job.poll(),job.poll());
+    }
+
+    #[test]
+    fn ols_job_executes_through_the_ffi_contract() {
+        let session=new_session();
+        session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
+        let job=session.run_method(r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":"y","independent":["x"]},"options":{},"seed":19}"#.into());
+        let mut state:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        for _ in 0..100 {
+            if state["state"]=="succeeded" || state["state"]=="failed" {break;}
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            state=serde_json::from_str(&job.poll()).expect("JSON");
+        }
+        assert_eq!(state["state"],"succeeded");
+        assert_eq!(state["result"]["blocks"][0]["rows"][0][1],1.0);
+        assert_eq!(state["result"]["blocks"][0]["rows"][1][1],2.0);
+    }
+
+    #[test]
+    fn bridge_errors_preserve_machine_readable_error_json() {
+        let session=new_session();
+        let error=session.dataset_rows("missing".into(),0,10,vec![]).expect_err("missing dataset must fail");
+        let json=match error { super::BridgeError::Failure{error_json}=>error_json };
+        let value:Value=serde_json::from_str(&json).expect("error JSON");
+        assert_eq!(value["code"],"E_DATASET_NOT_FOUND");
+        assert!(value["message_id"].is_string());
+        assert!(value["message_en"].is_string());
+    }
+
+    #[test]
+    fn job_cancellation_is_cooperative_and_persistent() {
+        let job=super::Job::spawn("test",||{
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            Ok(serde_json::json!({"value":1}))
+        });
+        job.cancel();
+        let mut state:Value=serde_json::from_str(&job.poll()).expect("JSON");
+        for _ in 0..100 {
+            if state["state"]=="cancelled" {break;}
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            state=serde_json::from_str(&job.poll()).expect("JSON");
+        }
+        assert_eq!(state["state"],"cancelled");
         assert_eq!(job.poll(),job.poll());
     }
 
