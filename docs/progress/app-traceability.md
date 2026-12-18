@@ -46,6 +46,6 @@
 ## Bukti eksekusi terakhir
 
 - Fetch memperbarui `origin/main` ke `420f98c`; PR #53 direbase di atasnya.
-- GitHub run #50240431986: setup JDK/SDK, Gradle wrapper, `./gradlew --version` lulus; `Generate and audit Gradle runtime license report` gagal exit code 1. Tes Kotlin, lint, assemble belum dieksekusi.
-- CI Guard #50240432107 lulus. Build Android belum lulus.
-- Tes Python terdahulu (23 lulus) bukan bukti untuk source Android.
+- GitHub run #50241634827: setup JDK/SDK dan `./gradlew --version` lulus; composite license-report step exit 1. Tes/lint/assemble belum dieksekusi. Detailed log download via `gh run view --log-failed` gagal EOF ke signed Actions results host; check annotations hanya memuat exit code.
+- CI Guard #50241634706 lulus. `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v`: 33 tes repo/platform lulus, bukan bukti Kotlin/Android.
+- Build Android belum lulus; tidak ada klaim test/lint/assemble.
