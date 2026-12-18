@@ -51,7 +51,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
-| Explicit license choice for Gradle multi-license dependencies | \`scripts/check_gradle_licenses.py\`, \`scripts/tests/test_check_gradle_licenses.py\`, \`docs/ci/README.md\` | PR #36 merged. A single license may be implicit; multiple alternatives require \`selected_license\`, which must be declared and allowlisted. CI Guard #50233238782 passed. |
-| APP license-report contract | Issue #22 | Updated to require \`selected_license\` for multi-license metadata and explicit Apache-2.0 selection for JNA. APP report/task remains absent. |
-| Conditional Android bridge scaffold | \`android-app/engine-bridge/**\`, \`docs/ci/engine-bridge.md\` | PR #35 merged. CI Guard passed; Android workflow skipped because APP Gradle root/wrapper/settings are absent. No native build or APK proof. |
-| Descriptive statistics R oracle fixture | \`tools/oracle_r/generate_fixtures.R\` | PR #32 merged; Oracle R + CI Guard passed, four fixture files schema-validated, 3,395-byte artifact uploaded. No Rust runtime comparison. |
+| Explicit license choice for Gradle multi-license dependencies | `scripts/check_gradle_licenses.py`, `scripts/tests/test_check_gradle_licenses.py`, `docs/ci/README.md` | PR #36 merged. A single license may be implicit; multiple alternatives require `selected_license`, which must be declared and allowlisted. CI Guard #50233238782 passed. |
+| APP license-report contract | Issue #22 | Updated to require `selected_license` for multi-license metadata and explicit Apache-2.0 selection for JNA. APP report/task remains absent. |
+| Conditional Android bridge scaffold | `android-app/engine-bridge/**`, `docs/ci/engine-bridge.md` | PR #35 merged. CI Guard passed; Android workflow skipped because APP Gradle root/wrapper/settings are absent. No native build or APK proof. |
+| Descriptive statistics R oracle fixture | `tools/oracle_r/generate_fixtures.R` | PR #32 merged; Oracle R + CI Guard passed, four fixture files schema-validated, 3,395-byte artifact uploaded. No Rust runtime comparison. |

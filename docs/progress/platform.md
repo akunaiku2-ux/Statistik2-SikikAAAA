@@ -1,7 +1,7 @@
 # PLATFORM — Progress Log
 
 ## Status
-- Active phase: P7 status monitor; P3 native bridge and P5 runtime QA remain blocked by APP/CORE dependencies.
+- Active phase: P3 conditional bridge scaffold prepared; NativeEngineGateway awaits CORE's reproducible Cargo.lock/full FFI and APP's Gradle project/engine-api. P4 oracle expansion continues; P5 runtime QA and P6 release remain incomplete. P7 status monitor active.
 - Master prompt: docs/agent-platform/MASTER-PROMPT.md; workspace copy at /mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md; SHA-256 4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec.
 - Repository permissions verified: admin, maintain, push, pull. All changes stay within PLATFORM-owned paths.
 
@@ -82,10 +82,10 @@
 
 ## Siklus P3/P5/P6 — hasil terbaru (2026-12-18)
 
-- PR #32 merged (\`dfbaefd\`): oracle R menambahkan fixture \`general.descriptives.summary\`; CI Oracle #50232590605 dan CI Guard #50232590659 lulus. Empat fixture dihasilkan, lolos JSON Schema, dan artefak 3.395 bytes diunggah dengan retensi 7 hari. Ini bukan runtime conformance Rust.
-- PR #35 merged (\`7be4ea0\`): modul \`android-app/engine-bridge\` disiapkan dengan Gradle task native yang kondisional. CI Guard #50233106599 lulus; Android workflow #50233106559 lulus sebagai conditional skip karena root Gradle APP belum ada. Tidak ada klaim build Gradle/APK.
-- PR #36 merged (\`6c959e7\`): validator lisensi Gradle sekarang mewajibkan \`selected_license\` bila metadata komponen menyatakan lebih dari satu alternatif; nilai pilihan harus terdaftar dan masuk allowlist Charter A.9. Empat tes baru menutup skenario pilihan lisensi ganda. CI Guard #50233238782 lulus; Android workflow #50233238751 conditional skip.
-- Issue #22 diperbarui untuk mewajibkan field \`selected_license\` pada komponen multi-license. JNA harus memilih Apache-2.0 secara eksplisit; sekadar menyertakan Apache di daftar alternatif tidak cukup.
+- PR #32 merged (`dfbaefd`): oracle R menambahkan fixture `general.descriptives.summary`; CI Oracle #50232590605 dan CI Guard #50232590659 lulus. Empat fixture dihasilkan, lolos JSON Schema, dan artefak 3.395 bytes diunggah dengan retensi 7 hari. Ini bukan runtime conformance Rust.
+- PR #35 merged (`7be4ea0`): modul `android-app/engine-bridge` disiapkan dengan Gradle task native yang kondisional. CI Guard #50233106599 lulus; Android workflow #50233106559 lulus sebagai conditional skip karena root Gradle APP belum ada. Tidak ada klaim build Gradle/APK.
+- PR #36 merged (`6c959e7`): validator lisensi Gradle sekarang mewajibkan `selected_license` bila metadata komponen menyatakan lebih dari satu alternatif; nilai pilihan harus terdaftar dan masuk allowlist Charter A.9. Empat tes baru menutup skenario pilihan lisensi ganda. CI Guard #50233238782 lulus; Android workflow #50233238751 conditional skip.
+- Issue #22 diperbarui untuk mewajibkan field `selected_license` pada komponen multi-license. JNA harus memilih Apache-2.0 secara eksplisit; sekadar menyertakan Apache di daftar alternatif tidak cukup.
 - PR #34 ditutup sebagai branch usang dan digantikan PR #35.
-- Hambatan yang tetap terbuka: Issue #2 (GPL workspace/repository policy), #3 (branch protection tidak dapat diverifikasi), #14 (Cargo.lock dan handoff native CORE), #22 (APP belum menyediakan tugas/laporan lisensi Gradle). \`android-app/\` root Gradle, \`:engine-api\`, dan runtime QA harness masih belum ada di \`main\`.
-- Tidak ada APK, binary \`libstatforge.so\`, verifikasi ELF 16 KB, runtime Rust-vs-R conformance, E2E emulator, atau benchmark yang diklaim selesai.
+- Hambatan yang tetap terbuka: Issue #2 (GPL workspace/repository policy), #3 (branch protection tidak dapat diverifikasi), #14 (Cargo.lock dan handoff native CORE), #22 (APP belum menyediakan tugas/laporan lisensi Gradle). `android-app/` root Gradle, `:engine-api`, dan runtime QA harness masih belum ada di `main`.
+- Tidak ada APK, binary `libstatforge.so`, verifikasi ELF 16 KB, runtime Rust-vs-R conformance, E2E emulator, atau benchmark yang diklaim selesai.
