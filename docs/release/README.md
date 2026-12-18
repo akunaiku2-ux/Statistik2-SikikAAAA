@@ -15,7 +15,7 @@ Workflow `.github/workflows/release.yml` sudah tersedia dan dijalankan secara ko
 - Artefak CI disimpan 7 hari. Tag `v*` menerbitkan GitHub Release setelah semua gerbang lulus. Rilis memakai `--verify-tag`; catatan rilis diambil dari file progres CORE, APP, dan PLATFORM.
 - Jika semua secret signing tersedia, workflow membuat APK release-signed. Jika tidak, hanya APK debug-signed yang boleh dibuat dan tag dipublikasikan sebagai prerelease dengan peringatan eksplisit. APK debug-signed bukan artefak produksi.
 
-Filter `paths` pada push `main` dibatasi pada sumber Android/Rust dan skrip build/audit terkait agar perubahan QA umum tidak memicu build rilis. GitHub tidak menerapkan filter path pada push tag; tag `v*` tetap memicu workflow ([dokumentasi GitHub Actions](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)).
+Filter `paths` pada push `main` dibatasi pada sumber Android/Rust dan skrip build/audit terkait agar perubahan QA umum tidak memicu build rilis. GitHub tidak menerapkan filter path pada push tag; tag `v*` tetap memicu workflow ([dokumentasi GitHub Actions](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)). Opsi `--notes-file` dan `--verify-tag` mengikuti [manual resmi `gh release create`](https://cli.github.com/manual/gh_release_create).
 
 ## Kriteria artefak
 
