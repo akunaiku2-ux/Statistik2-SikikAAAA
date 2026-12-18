@@ -160,8 +160,8 @@ impl Dataset {
     }
 
     pub fn undo(&mut self) -> Result<(), DatasetError> {
-        let previous = self.undo_stack.pop().ok_or(DatasetError::NoUndo)?;
         let next_revision = self.revision.checked_add(1).ok_or(DatasetError::RevisionOverflow)?;
+        let previous = self.undo_stack.pop().ok_or(DatasetError::NoUndo)?;
         self.redo_stack.push(self.columns.clone());
         self.columns = previous;
         self.revision = next_revision;
@@ -169,8 +169,8 @@ impl Dataset {
     }
 
     pub fn redo(&mut self) -> Result<(), DatasetError> {
-        let next = self.redo_stack.pop().ok_or(DatasetError::NoRedo)?;
         let next_revision = self.revision.checked_add(1).ok_or(DatasetError::RevisionOverflow)?;
+        let next = self.redo_stack.pop().ok_or(DatasetError::NoRedo)?;
         self.undo_stack.push(self.columns.clone());
         self.columns = next;
         self.revision = next_revision;
