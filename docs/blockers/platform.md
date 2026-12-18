@@ -77,3 +77,11 @@
 - Tracking: Issues #2, #14, #22, #40, and #42.
 - Action: retain fail-closed behavior and run the release workflow only after all gates and the actual APK build/alignment checks pass.
 - Status: OPEN.
+
+
+## BPLATFORM-0012: APP Gradle project configuration blocks license report and Android build
+- Evidence: APP PR #53 head 461cd32107fa827819eb67913a263862aec21584, CI Android run #50240889009. JDK setup, Android SDK setup, SDK diagnostics, Gradle setup, and wrapper verification all passed. The Gradle license task then failed at app/build.gradle.kts line 8 because org.jetbrains.kotlin.android v2.5.0 is no longer required with AGP 9.0 built-in Kotlin; Gradle explicitly instructs removing that plugin from the app module.
+- Impact: THIRD_PARTY_LICENSES JSON/Markdown were not generated; the license validator, JVM tests, lint, and assembleDebug were skipped. No Android build is claimed.
+- Tracking: APP Issue #68; Issue #22 remains open because the license report has not been generated and validated.
+- Action: APP owner must remove the obsolete plugin/configure Kotlin according to AGP 9 built-in Kotlin guidance, then rerun the full Android workflow. Release now gates Issue #68 in addition to #2/#14/#22/#40.
+- Status: OPEN (APP-owned).
