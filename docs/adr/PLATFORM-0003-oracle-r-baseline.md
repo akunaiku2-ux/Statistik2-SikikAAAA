@@ -7,3 +7,4 @@
 - Non-NIST smoke cases: `datasets::sleep` (group 1, one-sample test against zero) and `datasets::PlantGrowth` (one-way ANOVA). These are explicitly labeled R-bundled reference cases, not NIST-certified datasets.
 - Reproducibility: fixture requests use fixed seed 0; deterministic classical methods do not consume random numbers. The CI action's R dependency setup includes package caching. Third-party action tags were resolved to commit SHA `1e03434f9fdf4224c0fdecbfa86c12cc9505979a` before pinning.
 - Scope boundary: CI generates and uploads oracle fixture JSON, but no Rust-vs-R differential test is claimed until a QA harness can call the real Rust JSON entry point. R remains dev-time only and is never linked into APK artifacts.
+\n- Fixture validation: `contracts/v1/oracle-fixture.schema.json` defines the emitted fixture envelope; the oracle workflow validates generated fixture files with the same Draft 2020-12 validator before uploading the artifact.\n
