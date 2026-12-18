@@ -21,6 +21,11 @@ write_fixture <- function(method_id, case_name, request, dataset, expected, sour
     reference_source = source
   ), extra)
   jsonlite::write_json(fixture, target, auto_unbox = TRUE, pretty = TRUE, digits = 17, null = "null", na = "null")
+  # jsonlite encodes an empty unnamed R list as [], but Charter A.7.3 requires
+  # request.options to remain a JSON object. Preserve that wire-level contract.
+  json_text <- paste(readLines(target, warn = FALSE), collapse = "\n")
+  json_text <- gsub('"options": []', '"options": {}', json_text, fixed = TRUE)
+  writeLines(json_text, target, useBytes = TRUE)
   cat(sprintf("WROTE %s\n", substring(target, nchar(root) + 2)))
 }
 
@@ -60,6 +65,38 @@ write_fixture("general.reg.ols", "nist_longley", longley_request,
   tolerance = list(abs = 1e-10, rel = 1e-10),
   extra = list(nist_certified_tolerance = list(abs = 1e-5, rel = 1e-8)))
 
+# Descriptive summary: exact implemented CORE method, including missing-value handling.
+descriptive_values <- c(1, 2, 3, 4, NA_real_)
+descriptive_valid <- descriptive_values[is.finite(descriptive_values)]
+descriptive_mean <- mean(descriptive_valid)
+descriptive_centered <- descriptive_valid - descriptive_mean
+descriptive_m2 <- mean(descriptive_centered^2)
+descriptive_m3 <- mean(descriptive_centered^3)
+descriptive_m4 <- mean(descriptive_centered^4)
+descriptive_quantiles <- stats::quantile(descriptive_valid, probs = c(0.25, 0.5, 0.75),
+                                         type = 7, names = FALSE)
+descriptive_sd <- stats::sd(descriptive_valid)
+descriptive_expected <- list(
+  n = length(descriptive_valid),
+  missing = sum(!is.finite(descriptive_values)),
+  mean = descriptive_mean,
+  standard_deviation = descriptive_sd,
+  standard_error = descriptive_sd / sqrt(length(descriptive_valid)),
+  median = unname(descriptive_quantiles[[2]]),
+  q1 = unname(descriptive_quantiles[[1]]),
+  q3 = unname(descriptive_quantiles[[3]]),
+  iqr = unname(descriptive_quantiles[[3]] - descriptive_quantiles[[1]]),
+  skewness = descriptive_m3 / descriptive_m2^1.5,
+  excess_kurtosis = descriptive_m4 / descriptive_m2^2 - 3
+)
+descriptive_request <- list(contract = "1.0", method_id = "general.descriptives.summary",
+  dataset_id = "fixture.r.descriptives.missing", profile = "neutral",
+  roles = list(variables = list("x")), options = list(), seed = 0)
+write_fixture("general.descriptives.summary", "r_base_missing_type7", descriptive_request,
+  list(x = as.list(descriptive_values)), descriptive_expected,
+  list(name = "R base stats (mean, sd, quantile type 7)", package = "stats"),
+  tolerance = list(abs = 1e-10, rel = 1e-10))
+
 # One-sample t-test: base R datasets::sleep, group 1 extra sleep hours vs zero.
 sleep_values <- datasets::sleep$extra[datasets::sleep$group == "1"]
 tt <- stats::t.test(sleep_values, mu = 0)
@@ -95,4 +132,4 @@ write_fixture("general.anova.oneway", "r_plantgrowth", anova_request,
   list(weight = as.list(pg$weight), group = as.list(as.character(pg$group))),
   anova_expected, list(name = "R datasets::PlantGrowth", package = "datasets"))
 
-cat(sprintf("Oracle fixture generation complete: 3 cases; R=%s\n", R.version.string))
+cat(sprintf("Oracle fixture generation complete: 4 cases; R=%s\n", R.version.string))
