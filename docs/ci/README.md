@@ -4,8 +4,8 @@
 
 - `.github/workflows/ci-guard.yml`: actionlint, YAML, ownership, secret-pattern, ukuran berkas, dan tes Python PLATFORM.
 - `.github/workflows/ci-rust.yml`: deteksi perubahan workspace; Rust fmt/Clippy/test/cargo-deny untuk CORE; format/Clippy/test workspace QA bila lockfile CORE tersedia; unggah lockfile runner sebagai artefak 7 hari.
-- `.github/workflows/ci-oracle.yml`: jalankan generator R, validasi fixture JSON, lalu jalankan readiness harness terhadap katalog hidup hanya bila `rust-core/Cargo.lock` tersedia.
-- `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; tes kontrak terhadap FFI hidup hanya bila lockfile CORE tersedia.
+- `.github/workflows/ci-oracle.yml`: jalankan generator R, validasi fixture JSON, lalu jalankan generator R dan validasi skema, lalu mencoba lockfile CORE sementara untuk perubahan runtime; readiness harness berjalan bila resolusi berhasil. Hanya blocker versi yanked yang dikenal ditunda secara eksplisit.
+- `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; mencoba lockfile CORE sementara untuk perubahan runtime dan menjalankan tes kontrak FFI hidup bila resolusi berhasil; blocker yanked yang dikenal dilaporkan sebagai defer.
 - `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
 - `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; gate lisensi/bridge tetap fail-closed.
 - `.github/workflows/status-monitor.yml`: membuat ringkasan status pada branch `agent-platform/status-report`.
