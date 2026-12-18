@@ -6,4 +6,5 @@
 - Validation: every component must include group, name, version, and one or more SPDX license identifiers. Missing metadata, duplicate coordinates, empty reports, and any identifier outside the Charter allowlist fail the audit. No license is inferred from a dependency name.
 - Tests: Python standard-library unit tests cover all allowlisted IDs, GPL rejection, unknown IDs, missing metadata, empty reports, and duplicate components.
 - Dependency: APP must implement the Gradle task and report format. Issue #22 tracks this handoff. The release workflow blocks while the issue is open and still validates the report after it is closed.
+- CI invocation: use `./gradlew --no-parallel :app:generateThirdPartyLicenses` in Android and release workflows. The APP wrapper inspected at head `1ff52ef` uses Gradle `9.9.4`, and the Gradle License Report v3.1.6 README requires `--no-parallel` for multi-project Gradle 9 setups to avoid unsafe configuration resolution. This is a concurrency mitigation, not a license-policy change or proof of an APP fix.
 - Scope: no APP Gradle files are modified by PLATFORM.

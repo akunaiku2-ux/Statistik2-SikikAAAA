@@ -12,6 +12,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         cls.rust = (ROOT / ".github/workflows/ci-rust.yml").read_text(encoding="utf-8")
         cls.oracle = (ROOT / ".github/workflows/ci-oracle.yml").read_text(encoding="utf-8")
         cls.contract = (ROOT / ".github/workflows/ci-contract.yml").read_text(encoding="utf-8")
+        cls.android = (ROOT / ".github/workflows/ci-android.yml").read_text(encoding="utf-8")
         cls.release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         cls.release_docs = (ROOT / "docs/release/README.md").read_text(encoding="utf-8")
 
@@ -83,6 +84,13 @@ class QaWorkflowContractTests(unittest.TestCase):
             "general.anova.ancova",
         ):
             self.assertIn(method_id, registry["methods"])
+
+    def test_gradle_license_report_uses_gradle9_no_parallel(self):
+        command = "./gradlew --no-parallel :app:generateThirdPartyLicenses"
+        self.assertEqual(self.android.count(command), 1)
+        self.assertEqual(self.release.count(command), 1)
+        self.assertNotIn("./gradlew :app:generateThirdPartyLicenses", self.android)
+        self.assertNotIn("./gradlew :app:generateThirdPartyLicenses", self.release)
 
     def test_release_workflow_does_not_run_for_generic_qa_tests(self):
         self.assertNotIn('      - "scripts/tests/**"', self.release)

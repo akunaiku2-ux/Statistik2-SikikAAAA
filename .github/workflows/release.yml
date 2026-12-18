@@ -185,7 +185,7 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
         run: |
-          ./gradlew :app:generateThirdPartyLicenses
+          ./gradlew --no-parallel :app:generateThirdPartyLicenses
           python ../scripts/check_gradle_licenses.py --json app/build/outputs/THIRD_PARTY_LICENSES.json --markdown app/build/outputs/THIRD_PARTY_LICENSES.md
       - name: Detect signing configuration
         if: steps.detect.outputs.available == 'true'
