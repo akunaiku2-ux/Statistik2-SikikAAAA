@@ -132,3 +132,12 @@
 - Release workflow now gates Issue #40 in addition to #2/#14/#22, generates release notes from `docs/progress/core.md`, `app.md`, and `platform.md`, writes portable APK `SHA256SUMS`, attaches license/notes/checksum assets, and publishes tags using `--verify-tag --notes-file`. Debug-signed tag builds remain prereleases with explicit warnings.
 - `docs/release/README.md` and `docs/release/CHECKLIST.md` document prerequisites, signing handoff, audit gates, and post-release evidence. CI Guard asserts all four issue gates, release notes, checksum, and checklist presence.
 - This is workflow/documentation hardening only. No APK, production signature, 16 KB ELF pass, or GitHub Release is claimed; APP Gradle wrapper/engine API, committed CORE lockfile, and open license/stub issues remain blockers.
+
+## P4 Oracle coverage and ELF verifier hardening (2026-12-18)
+
+- CI Oracle run #50239012618 generated 18 deterministic fixtures across 16 Charter registry IDs with R 4.6.2. Schema, request method ID, seed/tolerance, and duplicate-case consistency checks passed; fixture artifact size was 14,148 bytes and the deferred harness report was 259 bytes. This is reference coverage only, not CORE implementation coverage.
+- ci-oracle.yml now supports manual dispatch and weekly scheduled refresh, and revalidates when contract schemas or the schema validator change. Runtime classification remains explicitly deferred by the yanked baseline dependency.
+- qa/oracle-harness now reports PASS only when differential_comparison.available == true; otherwise it reports INCOMPLETE. Implemented counts derive from live catalog status values, not total catalog entries.
+- Added temporary ELF/APK regression tests: PT_LOAD alignment 0x4000 is accepted; a value below 16 KB and an APK without native .so files are rejected. The checker now handles unzip/no-native-library failures explicitly.
+- Marked scripts/build_android_engine.sh, scripts/status.sh, and scripts/verify_elf_alignment.sh executable. These scripts are invoked directly by CI/Gradle and previously had mode 100644, which would cause permission failures when prerequisites became ready.
+- Added a SHA-256 regression assertion for the saved master prompt. The prompt file itself remains byte-identical; the trailing-newline modification from PR #48 is intentionally excluded.
