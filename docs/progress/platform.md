@@ -1,7 +1,7 @@
 # PLATFORM — Progress Log
 
 ## Status
-- Active phase: P7 status monitor; P3 native bridge and P5 runtime QA remain blocked by APP/CORE dependencies.
+- Active phase: P3 conditional bridge scaffold prepared; NativeEngineGateway awaits CORE's reproducible Cargo.lock/full FFI and APP's Gradle project/engine-api. P4 oracle expansion continues; P5 runtime QA and P6 release remain incomplete. P7 status monitor active.
 - Master prompt: docs/agent-platform/MASTER-PROMPT.md; workspace copy at /mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md; SHA-256 4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec.
 - Repository permissions verified: admin, maintain, push, pull. All changes stay within PLATFORM-owned paths.
 
