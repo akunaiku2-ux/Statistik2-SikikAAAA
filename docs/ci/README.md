@@ -8,7 +8,7 @@
 ## Trigger dan kuota
 
 - Push hanya ke `main`; pull request hanya bila targetnya `main`.
-- `paths` membatasi Rust CI ke `rust-core/**`, `qa/**`, dan workflow Rust itu sendiri.
+- `paths` membatasi Rust CI ke `rust-core/**` dan `qa/**` saja; perubahan konfigurasi saja tidak membangun ulang Rust.
 - Concurrency memakai workflow + ref dan membatalkan pekerjaan lama pada ref yang sama.
 - Semua job memiliki timeout.
 - Belum ada cache Gradle atau R karena direktori/proyeknya belum ada pada `main`. Cache Cargo memakai Swatinem/rust-cache.
