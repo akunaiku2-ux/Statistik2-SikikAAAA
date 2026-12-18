@@ -14,7 +14,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | ELF 16 KB checker | scripts/verify_elf_alignment.sh | Script present; no APK exists to execute it against |
 | P3 native build preflight | scripts/build_android_engine.sh | Merged; fail-closed on missing Cargo.lock, cargo-ndk/UniFFI version mismatch, or non-libstatforge artifact. Runner lockfile artifact handoff added in PLATFORM PR (runtime artifact pending) |
 | P3 bridge Gradle module | android-app/engine-bridge/** | Blocked: APP Gradle project/engine-api absent; CORE PR #6 has set lib name statforge but Cargo.lock remains absent (Issue #14) |
-| P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded |
+| P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded; new fixture for implemented general.descriptives.summary awaits CI on this PR |
 | NIST reference | NIST StRD Longley | Official data downloaded during CI; R OLS fixture generated |
 | General-method references | R datasets::sleep and datasets::PlantGrowth | One-sample t-test and one-way ANOVA fixtures generated |
 | Oracle fixture schema | contracts/v1/oracle-fixture.schema.json | Generated fixtures passed JSON Schema validation in CI |
@@ -30,8 +30,20 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
 
 
+## Siklus verifikasi 2026-12-18
+
+| Persyaratan | Implementasi terkini | Bukti dan batas klaim |
+|---|---|---|
+| Oracle deskriptif untuk metode CORE yang sudah implemented | `tools/oracle_r/generate_fixtures.R`, fixture `general.descriptives.summary/r_base_missing_type7.json` (dihasilkan di CI) | PR #32. Mencakup N/missing, mean, sample SD/SE, median, Type-7 Q1/Q3/IQR, skewness, excess kurtosis. |
+| Kontrak request fixture | `contracts/v1/oracle-fixture.schema.json`, `scripts/check_contract_schema.py` | Validasi CI sempat menemukan `options: []` tidak sesuai kontrak object; generator diperbaiki agar output menjadi `options: {}`. Run #50232590605 sukses pada commit `9f4d2ec3f3ff6a93fd5a2c5d65f7dfc2155e62b0`; empat fixture lolos validasi dan artefak 3.395 bytes diunggah. PR #32 merged (`dfbaefd`). |
+| Validasi guard PR oracle | `.github/workflows/ci-guard.yml`, `scripts/check_ownership.py`, `scripts/check_repo_hygiene.py` | Run #50232590659 sukses: actionlint, shell syntax, PLATFORM Python tests, YAML, ownership, secret/size checks. PR #32 merged. |
+| Lockfile Cargo untuk bridge | `.github/workflows/ci-rust.yml` | PR #31 merged; run main #50231297028 gagal pada lockfile generation akibat `serde 1.0.229` yanked; tidak ada artefak Cargo.lock yang dihasilkan. |
+| Rust-vs-R runtime conformance | `qa/oracle-harness/**` | Belum ada harness di `main`; fixture R hanya referensi, tidak boleh dilaporkan sebagai perbandingan Rust. |
+| Android bridge dan rilis | `android-app/engine-bridge/**`, `release.yml` | `android-app/` belum ada di `main`; tidak ada APK atau verifikasi ELF 16 KB. |
+
+
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
-| P3 conditional Android bridge module | `android-app/engine-bridge/build.gradle.kts`, `README.md`, `consumer-rules.pro` | Module scaffold added in PLATFORM branch. Uses APP version catalog/shared SDK properties; native task skips if CORE workspace or lockfile is absent. Gradle execution is not yet possible because APP root Gradle project is not on `main`. |
+| P3 conditional Android bridge module | `android-app/engine-bridge/build.gradle.kts`, `README.md`, `consumer-rules.pro` | Module scaffold added in PLATFORM PR #34. Uses APP version catalog/shared SDK properties; native task skips if CORE workspace or lockfile is absent. Gradle execution is not yet possible because APP root Gradle project is not on `main`. |
 | P3 generated JNA runtime dependency | Conditional JNA 5.19.1 dependency in bridge Gradle file; `docs/ci/engine-bridge.md` | Version confirmed in Maven Central; official UniFFI Kotlin guide requires JNA >=5.12.0. JNA is dual licensed (LGPL OR Apache); APP must select Apache-2.0 explicitly in its license report (Issue #22). No license-gate pass claimed. |
 | P3 NativeEngineGateway | Not yet implemented | CORE FFI currently lacks the full A.7.1 method surface and APP `:engine-api` is not on `main`; no guessed adapter or production stub added. |
