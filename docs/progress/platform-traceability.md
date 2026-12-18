@@ -89,3 +89,10 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | One-time signing handoff | `docs/release/README.md` | Documents four required GitHub Actions secrets, secure Base64 handling, debug-signed fallback boundary, and no-credential-in-repo rule. No signing secret is assumed to exist and no APK is claimed. |
 
 | P6 release artifact generation | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py`, `docs/release/README.md`, `docs/release/CHECKLIST.md` | Release gate includes Issues #2/#14/#22/#40; release notes from all three agent progress docs, portable APK SHA-256, license assets, `--verify-tag`, debug-signed prerelease warning. CI Guard validates workflow/tests; no APK/release claimed. |
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Expanded Oracle fixture coverage and scheduled refresh | tools/oracle_r/generate_fixtures.R, ci-oracle.yml, tools/oracle_r/README.md | CI Oracle run #50239012618 generated 18 deterministic fixtures across 16 registry IDs; schema and request/seed/tolerance consistency passed; artifact 14,148 bytes. Manual and weekly refresh enabled. No numeric Rust-vs-R comparison. |
+| Honest oracle harness status | qa/oracle-harness/src/main.rs, qa/oracle-harness/src/lib.rs | PASS requires differential comparison availability; otherwise INCOMPLETE. Implemented count comes from catalog statuses. Rust compile/tests still deferred by CORE lockfile issue. |
+| APK ELF alignment regression | scripts/verify_elf_alignment.sh, scripts/tests/test_verify_elf_alignment.py | Temporary ELF/APK tests accept 0x4000 PT_LOAD alignment and reject below 16 KB or APK without native libraries. Shell entrypoints now executable. PR #48 CI Guard #50239012661 passed. |
+| Master prompt integrity | scripts/tests/test_charter_copy.py | SHA-256 regression assertion pins uploaded prompt hash; the prompt file is not changed. |
