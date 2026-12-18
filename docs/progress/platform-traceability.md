@@ -81,3 +81,9 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Charter exact-copy requirement | `docs/CHARTER.md`, `scripts/tests/test_charter_copy.py` | Byte-for-byte comparison against Part A in `docs/agent-platform/MASTER-PROMPT.md` returned exact equality (24,899 characters); regression test added to CI Guard. |
 
 | Post-merge QA CI evidence | `.github/workflows/ci-guard.yml`, `ci-rust.yml`, `ci-contract.yml`, `ci-oracle.yml`, `ci-android.yml` | Main commit `0d8b4c3`: Guard #50237649007 success; Rust #50237649181 success with QA rustfmt pass and runtime tests skipped; Contract #50237648950 schema pass/runtime deferred; Oracle #50237649002 generated and schema-validated 4 fixtures, uploaded fixture/report artifacts, runtime deferred due yanked serde; Android #50237648993 conditional skip. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Version-tag release must not succeed as a no-op | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py` | PR #50 merged as `e67c4d0`; explicit `v*` tag fails when APP Gradle wrapper/settings are unavailable. CI Guard #50238798487 passed regression test. |
+| One-time signing handoff | `docs/release/README.md` | Documents four required GitHub Actions secrets, secure Base64 handling, debug-signed fallback boundary, and no-credential-in-repo rule. No signing secret is assumed to exist and no APK is claimed. |
