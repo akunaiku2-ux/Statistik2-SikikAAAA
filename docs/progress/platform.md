@@ -97,7 +97,7 @@
 - When `:engine-bridge`, `:engine-api`, and committed `rust-core/Cargo.lock` exist, CI can build `libstatforge.so`, generate UniFFI Kotlin bindings, verify 16 KB ELF alignment, and upload the native/binding artifact even if APP has not yet committed `gradlew`. JVM/Gradle tests remain conditional on the wrapper.
 - Main-branch APK creation now fails closed if bridge modules or the committed lockfile are missing.
 - `.github/workflows/ci-rust.yml` adds `workflow_dispatch` so a manual run can generate/upload a lockfile against an agent branch. Default PR/push path filters remain unchanged.
-- This change is pending CI Guard; no native build is claimed until the committed lockfile and both bridge modules are present.
+- CI Guard run #50234196149 passed: actionlint, shell syntax, PLATFORM Python tests (including the new workflow contract tests), YAML, ownership, and repository hygiene. Android run #50234196181 passed as a conditional skip; no NDK/Gradle/native build ran because the required bridge modules and committed lockfile are not present together on this PR. No native build is claimed.
 
 ## Audit silang CORE/APP — 2026-12-18
 
