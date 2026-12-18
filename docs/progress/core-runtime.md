@@ -9,7 +9,7 @@
 - Stateful UniFFI Session with isolated dataset registry.
 - Additive JSON dataset ingress for C1 in-memory use.
 - DatasetInfo, bounded row pagination, column profile, basic edit operations, undo/redo.
-- Four deterministic A.7.7 sample IDs and starter numeric datasets.
+- Four deterministic A.7.7 sample IDs stored in JSON resources and embedded with `include_bytes!`.
 - Request guard for contract, profile, seed, options, method ID, dataset, roles, selected columns, and constant OLS predictors.
 - Background Job lifecycle and persistent polling result.
 - Cooperative cancellation state.
@@ -25,6 +25,10 @@ File format adapters, broad dataset transformations, full Smart Variable Type Gu
 - **No** `cargo fmt`, `cargo clippy`, `cargo test`, UniFFI binding generation, Android arm64 build, or ELF alignment check has run. No test is marked passed.
 - Inspection of GitHub Actions workflow directory returned 404; `main` reports `protected=false`, with no required checks. PLATFORM request remains open in Issue #3.
 - PR #4 is now merged on GitHub (merge commit `fd135c82a83bc0853d82e73dacaddfb16b26eb9c`); CORE did not invoke its merge action. The PR head had no status checks/workflow runs at the time checked. This is recorded as a governance risk in Issue #3.
+
+## PR
+- Draft PR #6: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6.
+- PR head: `agent-core/c1-runtime`; no CI status or workflow run exists.
 
 ## Next
 Run the GitHub-hosted Rust gates once PLATFORM provisions them, correct all failures, finish C1 edge cases, then begin C2 file/data adapters.
