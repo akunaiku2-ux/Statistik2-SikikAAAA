@@ -12,7 +12,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Shared Charter | docs/CHARTER.md | Charter A copied from source |
 | Cache/trigger/concurrency | ci-rust.yml, ci-guard.yml, ci-contract.yml, ci-oracle.yml | CI guard and contract schema checks passed; cache only for existing Cargo/R/Gradle projects |
 | ELF 16 KB checker | scripts/verify_elf_alignment.sh | Script present; no APK exists to execute it against |
-| P3 native build preflight | scripts/build_android_engine.sh | Merged; fail-closed on missing Cargo.lock, cargo-ndk/UniFFI version mismatch, or non-libstatforge artifact |
+| P3 native build preflight | scripts/build_android_engine.sh | Merged; fail-closed on missing Cargo.lock, cargo-ndk/UniFFI version mismatch, or non-libstatforge artifact. CI Rust now uploads generated Cargo.lock for CORE handoff (pending PR merge/run) |
 | P3 bridge Gradle module | android-app/engine-bridge/** | Blocked: APP Gradle project/engine-api absent; CORE Issue #14 open |
 | P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded |
 | NIST reference | NIST StRD Longley | Official data downloaded during CI; R OLS fixture generated |
