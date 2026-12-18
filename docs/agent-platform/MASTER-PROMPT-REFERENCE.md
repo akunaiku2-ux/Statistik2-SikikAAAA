@@ -2,7 +2,8 @@
 
 The authoritative source is the uploaded file `03-AGEN-3-PLATFORM-ci-qa-rilis (1).md`.
 
-- Workspace copy: `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`
+- Workspace copy in this checkout: `docs/agent-platform/MASTER-PROMPT.md` (byte-identical to the uploaded source)
+- Legacy session path recorded by earlier agents: `/mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md`
 - SHA-256: `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec`
 - Size: 42,665 bytes (UTF-8); 356 lines.
 - Role: AGEN-3 / PLATFORM.

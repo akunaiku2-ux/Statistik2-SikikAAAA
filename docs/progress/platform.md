@@ -132,3 +132,15 @@
 - Release workflow now gates Issue #40 in addition to #2/#14/#22, generates release notes from `docs/progress/core.md`, `app.md`, and `platform.md`, writes portable APK `SHA256SUMS`, attaches license/notes/checksum assets, and publishes tags using `--verify-tag --notes-file`. Debug-signed tag builds remain prereleases with explicit warnings.
 - `docs/release/README.md` and `docs/release/CHECKLIST.md` document prerequisites, signing handoff, audit gates, and post-release evidence. CI Guard asserts all four issue gates, release notes, checksum, and checklist presence.
 - This is workflow/documentation hardening only. No APK, production signature, 16 KB ELF pass, or GitHub Release is claimed; APP Gradle wrapper/engine API, committed CORE lockfile, and open license/stub issues remain blockers.
+
+## Siklus audit master prompt dan hardening verifikasi — 2026-12-18
+
+- PR #44 telah tercatat merged ke `main` sebagai `16a864b7e1e768eec09bdb589f1ff43ebefa9347`; branch sesi di-rebase ke commit tersebut sebelum perubahan baru.
+- Master prompt lampiran disalin ulang ke `docs/agent-platform/MASTER-PROMPT.md`. `cmp` dan SHA-256 lokal cocok dengan sumber: `4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec` (42.665 byte). Tes regresi hash ditambahkan; salinan sebelumnya kehilangan newline akhir.
+- Label Charter `for:core`, `for:app`, dan `for:platform` telah dibuat di GitHub dan diterapkan ke issue terkait. Ini memperbaiki konfigurasi metadata, bukan bukti implementasi metode.
+- Oracle R diperluas dari 4 menjadi 18 kasus deterministik dengan base R/`datasets`: deskriptif, OLS, t-test, ANOVA, nonparametrik, normalitas, korelasi, dan chi-square. Fixture tetap harus melewati schema dan runtime harness yang jujur; belum ada klaim numeric Rust-vs-R.
+- CI Oracle sekarang memiliki `workflow_dispatch` dan jadwal mingguan, serta memicu ulang saat `contracts/v1/**` atau `scripts/check_contract_schema.py` berubah.
+- QA harness memperbaiki penghitungan implemented/planned dan mencegah hasil tanpa komparasi numerik ditampilkan sebagai `PASS`.
+- checker ELF diperbaiki untuk APK tanpa `.so`; mode executable untuk `build_android_engine.sh`, `status.sh`, dan `verify_elf_alignment.sh` diperbaiki. Tes lokal menggunakan ELF/APK sementara: aligned `0x4000` lulus, `0x1000` gagal, APK tanpa native library gagal.
+- Bukti lokal yang benar-benal dijalankan: 28 tes Python lulus, schema/meta-smoke lulus, YAML lulus, shell/Python syntax lulus, dan master prompt byte-identical. `actionlint` lokal tidak dijalankan karena sandbox tidak dapat mengakses release asset; actionlint tetap wajib pada CI Guard. R, Cargo, dan Gradle belum tersedia lokal, sehingga hasilnya diverifikasi melalui Actions, bukan diklaim lokal.
+- Blokade yang tetap nyata: Issue #2 (kebijakan GPL/workspace), #14 (Cargo.lock/native handoff), #22 (laporan lisensi Gradle), #40 (FFI stub CORE), dan #42 (wrapper APP). Tidak ada APK, NativeEngineGateway, E2E emulator, benchmark, atau release yang diklaim selesai.

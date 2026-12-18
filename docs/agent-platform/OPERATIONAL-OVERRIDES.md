@@ -22,8 +22,8 @@ This addendum supersedes any wording in the master prompt that would otherwise r
 ## Persistent prompt locations
 
 - GitHub: docs/agent-platform/MASTER-PROMPT.md
-- Workspace: /mnt/data/agent-workspace/AGEN-3-PLATFORM/MASTER-PROMPT.md
-- Workspace state: /mnt/data/agent-workspace/AGEN-3-PLATFORM/WORK-STATE.md
+- Workspace (this checkout): docs/agent-platform/MASTER-PROMPT.md
+- Legacy workspace state recorded by earlier agents: /mnt/data/agent-workspace/AGEN-3-PLATFORM/WORK-STATE.md
 - Master prompt SHA-256: 4f1b5f614ec75410c84ceb68e2a3c2be1dc113ee18346a0563c144e7bf507bec
 
 At the start of future work, read the master prompt and this addendum, then refresh live repository status from GitHub. This addendum is an operational memory of the owner's explicit authorization, not a replacement for the master prompt.

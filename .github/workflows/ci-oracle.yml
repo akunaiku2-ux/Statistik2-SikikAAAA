@@ -14,7 +14,13 @@ on:
       - "rust-core/**"
       - "tools/oracle_r/**"
       - "qa/**"
+      - "contracts/v1/**"
+      - "scripts/check_contract_schema.py"
       - ".github/workflows/ci-oracle.yml"
+  workflow_dispatch:
+  schedule:
+    # Weekly full oracle refresh; PR runs remain path-filtered and lightweight.
+    - cron: "29 3 * * 1"
 
 permissions:
   contents: read
