@@ -22,6 +22,7 @@ Kepemilikan Charter tetap berlaku: CI/CD, Android cross-build, oracle R, QA, dan
 - Dibuka GitHub Issue #3 untuk meminta PLATFORM menyediakan Rust/Cargo, Android SDK/NDK, R oracle, dan GitHub CLI pada GitHub-hosted runners: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3.
 - Acceptance criteria mencakup pinned Actions SHA, least-privilege token, Cargo fmt/clippy/test, Android arm64 dan 16 KB page-size, serta R oracle ketika fixture tersedia.
 - Tidak ada workflow palsu yang hanya mengeluarkan `echo`; tidak ada klaim tes lulus.
+- ADR CORE-0002 mencatat versi kandidat dan bukti metadata sumber; dependency tree lengkap dan kompilasi target Android belum diverifikasi.
 
 ## Batasan dan langkah berikut
 
