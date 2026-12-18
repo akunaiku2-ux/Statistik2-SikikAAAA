@@ -1570,8 +1570,8 @@ mod tests {
     #[test]
     fn request_guard_rejects_unsupported_ols_profile() {
         let session = new_session();
-        session.dataset_create_json(r#"{\"id\":\"d1\",\"name\":\"line\",\"columns\":[{\"name\":\"x\",\"values\":[1,2,3,4]},{\"name\":\"y\",\"values\":[3,5,7,9]}]}"#.into()).expect("dataset create");
-        let request = r#"{\"contract\":\"1.0\",\"method_id\":\"general.reg.ols\",\"dataset_id\":\"d1\",\"profile\":\"spss\",\"roles\":{\"dependent\":[\"y\"],\"independent\":[\"x\"]},\"options\":{},\"seed\":1}"#;
+        session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
+        let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"spss","roles":{"dependent":["y"],"independent":["x"]},"options":{},"seed":1}"#;
         let value: Value = serde_json::from_str(
             &session.validate_request(request.into()).expect("validation response"),
         ).expect("JSON");
@@ -1584,8 +1584,8 @@ mod tests {
     #[test]
     fn request_guard_rejects_dependent_variable_as_ols_predictor() {
         let session = new_session();
-        session.dataset_create_json(r#"{\"id\":\"d1\",\"name\":\"line\",\"columns\":[{\"name\":\"x\",\"values\":[1,2,3,4]},{\"name\":\"y\",\"values\":[3,5,7,9]}]}"#.into()).expect("dataset create");
-        let request = r#"{\"contract\":\"1.0\",\"method_id\":\"general.reg.ols\",\"dataset_id\":\"d1\",\"profile\":\"neutral\",\"roles\":{\"dependent\":[\"y\"],\"independent\":[\"x\",\"y\"]},\"options\":{},\"seed\":1}"#;
+        session.dataset_create_json(r#"{"id":"d1","name":"line","columns":[{"name":"x","values":[1,2,3,4]},{"name":"y","values":[3,5,7,9]}]}"#.into()).expect("dataset create");
+        let request = r#"{"contract":"1.0","method_id":"general.reg.ols","dataset_id":"d1","profile":"neutral","roles":{"dependent":["y"],"independent":["x","y"]},"options":{},"seed":1}"#;
         let value: Value = serde_json::from_str(
             &session.validate_request(request.into()).expect("validation response"),
         ).expect("JSON");
