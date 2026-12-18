@@ -277,7 +277,7 @@ pub fn engine_info_violations(info: &Value, catalog: &Value) -> Vec<String> {
 pub fn panic_leak_violations(label: &str, raw: &str) -> Vec<String> {
     if raw.contains(PANIC_MARKER) {
         vec![format!(
-            "{label} output contains a panic leak (`panicked at`)
+            "{label} output contains a panic leak (`panicked at`)"
         )]
     } else {
         Vec::new()
