@@ -28,3 +28,15 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml | PR #21/#24/#25/#28 merged; script/workflow succeeded on main, pushes report branch and compare URL; automatic PR creation blocked by repository Actions setting |
 | Owner authorization memory | docs/agent-platform/OPERATIONAL-OVERRIDES.md | PR #27 merged; original master prompt remains byte-identical |
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
+
+
+## Siklus verifikasi 2026-12-18
+
+| Persyaratan | Implementasi terkini | Bukti dan batas klaim |
+|---|---|---|
+| Oracle deskriptif untuk metode CORE yang sudah implemented | `tools/oracle_r/generate_fixtures.R`, fixture `general.descriptives.summary/r_base_missing_type7.json` (dihasilkan di CI) | PR #32. Mencakup N/missing, mean, sample SD/SE, median, Type-7 Q1/Q3/IQR, skewness, excess kurtosis. |
+| Kontrak request fixture | `contracts/v1/oracle-fixture.schema.json`, `scripts/check_contract_schema.py` | Validasi CI sempat menemukan `options: []` tidak sesuai kontrak object; generator diperbaiki agar output menjadi `options: {}`. Menunggu run #50232505106 pada commit `af36bf6d4e28bd0645a127d74294e1a4d365ea38`. |
+| Validasi guard PR oracle | `.github/workflows/ci-guard.yml`, `scripts/check_ownership.py`, `scripts/check_repo_hygiene.py` | Run #50232505135 pada commit yang sama: actionlint, shell syntax, PLATFORM Python tests, YAML, ownership, secret/size checks telah selesai sukses; job belum selesai ketika snapshot ini ditulis. |
+| Lockfile Cargo untuk bridge | `.github/workflows/ci-rust.yml` | PR #31 merged; run main #50231297028 gagal pada lockfile generation akibat `serde 1.0.229` yanked; tidak ada artefak Cargo.lock yang dihasilkan. |
+| Rust-vs-R runtime conformance | `qa/oracle-harness/**` | Belum ada harness di `main`; fixture R hanya referensi, tidak boleh dilaporkan sebagai perbandingan Rust. |
+| Android bridge dan rilis | `android-app/engine-bridge/**`, `release.yml` | `android-app/` belum ada di `main`; tidak ada APK atau verifikasi ELF 16 KB. |
