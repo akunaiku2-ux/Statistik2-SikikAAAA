@@ -30,3 +30,8 @@
 3. Add runtime Rust-vs-R tests and method-coverage fixtures once CORE exposes the JSON entry point and catalog.
 4. Complete E2E/performance/license reporting after Android/QA dependencies exist.
 5. Use status-monitor workflow to keep docs/STATUS.md synchronized via reviewable PRs.
+
+## P6 license gate follow-up
+- Added `scripts/check_gradle_licenses.py` with stdlib unit tests and integrated it into conditional Android/release workflows.
+- The validator enforces the exact Charter A.9 SPDX allowlist and fails closed for missing/unknown/copyleft license metadata.
+- APP handoff tracked in Issue #22: implement `:app:generateThirdPartyLicenses` and emit JSON + Markdown reports. No APP Gradle files are changed by PLATFORM.
