@@ -7,13 +7,12 @@
 - Action: keep the APK dependency allowlist strict. Do not change the repository license or add a broad GPL exception without an explicit owner/legal decision.
 - Status: OPEN.
 
-## BPLATFORM-0002: APP Gradle wrapper and engine API not yet on main
-- Evidence: PLATFORM's `android-app/engine-bridge/**` module is on main (PR #35). APP PR #33 contains the root settings and `:engine-api`, but its latest head `fe66f37506186cb209a7a9e059f34d0861765c23` lacks executable `android-app/gradlew` and wrapper JAR. Android CI #50237674514 reports `available=false` and skips JDK/SDK/NDK, Gradle, JVM tests, lint, and APK steps.
-- Impact: Android/JVM tests, Gradle license report, APK assembly, and APK-level ELF alignment cannot yet run on main.
-- Tracking: Issue #42 (Gradle wrapper), Issue #22 (license report).
-- Action: keep Android CI conditional; do not fabricate an APK or claim a Gradle build pass. Once APP wrapper/API land, run debug tests and license audit.
+## BPLATFORM-0002: Android CI SDK setup blocks APP Gradle verification
+- Evidence: APP PR #53 now contains an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and completed JDK setup, then failed in Android SDK setup before wrapper/license/test/lint/assemble steps. The exact SDK error was `sdkmanager tools` → `Failed to find package 'tools'`; Google no longer serves that package. The pinned `android-actions/setup-android@v3` default still requested it. PLATFORM is upgrading to `setup-android@v4.0.4` and `setup-java@v6.3.0`, with explicit `platform-tools platforms;android-36`.
+- Impact: APP Gradle tasks and the license report have not run; the wrapper/API are on PR #53 but are not yet on main.
+- Tracking: Issue #54 (SDK setup), Issue #42 (wrapper), Issue #22 (license report).
+- Action: merge the PLATFORM action fix, refresh APP PR #53 against current main, then require actual Gradle wrapper verification, JVM tests, lint, license report, and debug APK checks. Do not report the failed SDK setup as a build pass.
 - Status: OPEN.
-
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
 - Evidence: PR #43 merged the QA workspace, `qa/oracle-harness`, `qa/contract-tests`, validator, and 121-ID registry to main. CI Oracle #50237471158 generated and schema-validated four fixtures and uploaded fixture + deferred-report artifacts. CI Contract #50237471194 passed schema/registry checks but deferred live FFI tests because CORE lockfile resolution hit the known yanked baseline dependency.
 - Impact: the oracle harness classifies fixture IDs/status against the live catalog but does not compare numeric Rust results. Contract tests enforce all 121 frozen Charter A.8 IDs; main still exposes only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
