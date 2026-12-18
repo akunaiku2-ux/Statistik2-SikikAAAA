@@ -36,7 +36,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Prepare status branch
-        run: git switch -C automation/status-report
+        run: git switch -C agent-platform/status-report
+      - name: Validate status script syntax
+        run: bash -n scripts/status.sh
       - name: Generate docs/STATUS.md
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,17 +53,17 @@ jobs:
           git add docs/STATUS.md
           if git diff --cached --quiet; then
             echo "Status report is unchanged."
-            existing=$(gh pr list --state open --head automation/status-report --json number --jq '.[0].number // empty')
+            existing=$(gh pr list --state open --head agent-platform/status-report --json number --jq '.[0].number // empty')
             if [[ -n "$existing" ]]; then
               gh pr close "$existing" --comment "Status snapshot is current; closing the obsolete report PR."
             fi
             exit 0
           fi
           git commit -m "docs: refresh automated repository status"
-          git push --force origin HEAD:refs/heads/automation/status-report
+          git push --force origin HEAD:refs/heads/agent-platform/status-report
           existing=$(gh pr list --state open --head automation/status-report --json number --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             gh pr edit "$existing" --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
           else
-            gh pr create --base main --head automation/status-report --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
+            gh pr create --base main --head agent-platform/status-report --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
           fi
