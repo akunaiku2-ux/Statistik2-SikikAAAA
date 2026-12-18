@@ -15,7 +15,7 @@
 - Cooperative cancellation state.
 - `run_method` now executes descriptive summary and OLS through the FFI Job path.
 - `BridgeError::Failure { error_json }` is exposed as a UniFFI error.
-- Complete A.8 registry (121 IDs) is represented; only two methods are marked implemented.
+- All 121 A.8 method IDs are represented; per-method titles/descriptions, slots, options, and references remain partial. Only two methods are marked implemented.
 
 ## Explicitly not complete
 File format adapters, broad dataset transformations, full Smart Variable Type Guard, model/project persistence, script interpreters, table export, and all C3-C7 statistical procedures remain for their designated phases. They return explicit not-implemented errors where surfaced. This is not a C1 completion claim.
