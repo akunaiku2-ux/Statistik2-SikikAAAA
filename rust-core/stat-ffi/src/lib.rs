@@ -160,6 +160,34 @@ fn internal_error() -> Value {
     )
 }
 
+#[derive(Debug, uniffi::Error)]
+pub enum BridgeError {
+    Failure { error_json: String },
+}
+
+impl std::fmt::Display for BridgeError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Failure { error_json } => formatter.write_str(error_json),
+        }
+    }
+}
+
+impl std::error::Error for BridgeError {}
+
+fn bridge_json<F>(operation: F) -> Result<String, BridgeError>
+where
+    F: FnOnce() -> Value,
+{
+    let payload = safe_json(operation);
+    let parsed: Value = serde_json::from_str(&payload).unwrap_or_else(|_| internal_error());
+    if parsed.get("code").is_some() {
+        Err(BridgeError::Failure { error_json: payload })
+    } else {
+        Ok(payload)
+    }
+}
+
 fn safe_json<F>(operation: F) -> String
 where
     F: FnOnce() -> Value,
@@ -524,8 +552,8 @@ impl Session {
     }
 
     /// Additive C1 in-memory fixture ingress; file adapters remain in C2.
-    pub fn dataset_create_json(&self, dataset_json: String) -> String {
-        safe_json(|| {
+    pub fn dataset_create_json(&self, dataset_json: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let payload: Value = match serde_json::from_str(&dataset_json) {
                 Ok(value) => value,
                 Err(error) => return error_value("E_INVALID_REQUEST","JSON dataset tidak valid.","Dataset JSON is invalid.",json!({"technical":error.to_string()})),
@@ -543,8 +571,8 @@ impl Session {
         })
     }
 
-    pub fn dataset_open(&self, path: String, format: String, _options_json: String) -> String {
-        safe_json(|| {
+    pub fn dataset_open(&self, path: String, format: String, _options_json: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let supported = ["csv","tsv","parquet","sav","zsav","dta","sforge"];
             if !supported.contains(&format.as_str()) {
                 return error_value("E_FILE_FORMAT_UNSUPPORTED","Format berkas tidak didukung.","The requested file format is not supported.",json!({"format":format}));
@@ -553,15 +581,15 @@ impl Session {
         })
     }
 
-    pub fn load_sample_dataset(&self, sample_id: String) -> String {
-        safe_json(|| match sample_dataset(&sample_id) {
+    pub fn load_sample_dataset(&self, sample_id: String) -> Result<String, BridgeError> {
+        bridge_json(|| match sample_dataset(&sample_id) {
             Some(dataset) => self.register_dataset(dataset),
             None => error_value("E_DATASET_NOT_FOUND","Dataset contoh tidak ditemukan.","The requested sample dataset was not found.",json!({"sample_id":sample_id})),
         })
     }
 
-    pub fn dataset_rows(&self, dataset_id: String, offset: u64, limit: u32, cols: Vec<u32>) -> String {
-        safe_json(|| {
+    pub fn dataset_rows(&self, dataset_id: String, offset: u64, limit: u32, cols: Vec<u32>) -> Result<String, BridgeError> {
+        bridge_json(|| {
             if limit == 0 || limit > 10_000 {
                 return error_value("E_INVALID_REQUEST","Batas baris harus antara 1 dan 10.000.","Row limit must be between 1 and 10,000.",json!({"limit":limit}));
             }
@@ -587,8 +615,8 @@ impl Session {
         })
     }
 
-    pub fn dataset_column_profile(&self, dataset_id: String, col: u32) -> String {
-        safe_json(|| {
+    pub fn dataset_column_profile(&self, dataset_id: String, col: u32) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let datasets = self.datasets.lock().unwrap_or_else(|poison| poison.into_inner());
             let Some(dataset) = datasets.get(&dataset_id) else {
                 return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));
@@ -615,8 +643,8 @@ impl Session {
         })
     }
 
-    pub fn dataset_apply(&self, dataset_id: String, op_json: String) -> String {
-        safe_json(|| {
+    pub fn dataset_apply(&self, dataset_id: String, op_json: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let operation: Value = match serde_json::from_str(&op_json) {
                 Ok(value)=>value,
                 Err(error)=>return error_value("E_INVALID_REQUEST","Operasi dataset bukan JSON valid.","Dataset operation is not valid JSON.",json!({"technical":error.to_string()})),
@@ -651,24 +679,24 @@ impl Session {
         })
     }
 
-    pub fn dataset_undo(&self, dataset_id: String) -> String {
-        safe_json(|| {
+    pub fn dataset_undo(&self, dataset_id: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let mut datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
             let Some(dataset)=datasets.get_mut(&dataset_id) else {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));};
             match dataset.undo(){Ok(())=>dataset_info(dataset),Err(error)=>Self::dataset_error(error)}
         })
     }
 
-    pub fn dataset_redo(&self, dataset_id: String) -> String {
-        safe_json(|| {
+    pub fn dataset_redo(&self, dataset_id: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let mut datasets=self.datasets.lock().unwrap_or_else(|poison|poison.into_inner());
             let Some(dataset)=datasets.get_mut(&dataset_id) else {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));};
             match dataset.redo(){Ok(())=>dataset_info(dataset),Err(error)=>Self::dataset_error(error)}
         })
     }
 
-    pub fn dataset_save(&self, dataset_id: String, path: String, format: String) -> String {
-        safe_json(|| {
+    pub fn dataset_save(&self, dataset_id: String, path: String, format: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let supported=["csv","tsv","parquet","sav","zsav","dta"];
             if !supported.contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format ekspor tidak didukung.","The requested export format is not supported.",json!({"format":format}));}
             if !self.datasets.lock().unwrap_or_else(|poison|poison.into_inner()).contains_key(&dataset_id) {return error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan.","The dataset was not found.",json!({"dataset_id":dataset_id}));}
@@ -676,8 +704,8 @@ impl Session {
         })
     }
 
-    pub fn validate_request(&self, request_json: String) -> String {
-        safe_json(|| {
+    pub fn validate_request(&self, request_json: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             let request:Value=match serde_json::from_str(&request_json){Ok(value)=>value,Err(error)=>return json!({"ok":false,"issues":[{"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"JSON permintaan tidak valid.","message_en":"Request JSON is invalid.","fix":null,"technical":error.to_string()}]})};
             let mut issues=Vec::new();
             let method=request.get("method_id").and_then(Value::as_str).unwrap_or_default();
@@ -735,23 +763,23 @@ impl Session {
         Job::failed(error_value("E_METHOD_NOT_IMPLEMENTED","Interpreter skrip dijadwalkan pada fase C6.","The script interpreter is scheduled for phase C6.",json!({})))
     }
 
-    pub fn model_import(&self, path: String, format: String) -> String {
-        safe_json(|| {
+    pub fn model_import(&self, path: String, format: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             if !["splsm","wf1"].contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format model tidak didukung.","The model format is not supported.",json!({"format":format}));}
             error_value("E_METHOD_NOT_IMPLEMENTED","Impor model dijadwalkan pada fase C5.","Model import is scheduled for phase C5.",json!({"path":path,"format":format}))
         })
     }
 
-    pub fn project_save(&self, path: String, project_json: String) -> String {
-        safe_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Penyimpanan proyek dijadwalkan pada fase C5.","Project persistence is scheduled for phase C5.",json!({"path":path,"project_json_length":project_json.len()})))
+    pub fn project_save(&self, path: String, project_json: String) -> Result<String, BridgeError> {
+        bridge_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Penyimpanan proyek dijadwalkan pada fase C5.","Project persistence is scheduled for phase C5.",json!({"path":path,"project_json_length":project_json.len()})))
     }
 
-    pub fn project_open(&self, path: String) -> String {
-        safe_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Pembukaan proyek dijadwalkan pada fase C5.","Project loading is scheduled for phase C5.",json!({"path":path})))
+    pub fn project_open(&self, path: String) -> Result<String, BridgeError> {
+        bridge_json(|| error_value("E_METHOD_NOT_IMPLEMENTED","Pembukaan proyek dijadwalkan pada fase C5.","Project loading is scheduled for phase C5.",json!({"path":path})))
     }
 
-    pub fn export_table(&self, table_json: String, format: String) -> String {
-        safe_json(|| {
+    pub fn export_table(&self, table_json: String, format: String) -> Result<String, BridgeError> {
+        bridge_json(|| {
             if !["latex_booktabs","csv","html"].contains(&format.as_str()) {return error_value("E_FILE_FORMAT_UNSUPPORTED","Format tabel tidak didukung.","The table export format is not supported.",json!({"format":format}));}
             error_value("E_METHOD_NOT_IMPLEMENTED","Ekspor tabel dijadwalkan pada fase C2/C6.","Table export is scheduled for phase C2/C6.",json!({"format":format,"table_json_length":table_json.len()}))
         })
@@ -813,9 +841,9 @@ mod tests {
     #[test]
     fn session_can_create_and_page_an_in_memory_dataset() {
         let session=new_session();
-        let created:Value=serde_json::from_str(&session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,null]},{"name":"y","values":[2,4,6]}]}"#.into())).expect("JSON");
+        let created:Value=serde_json::from_str(&session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,null]},{"name":"y","values":[2,4,6]}]}"#.into()).expect("dataset create")).expect("JSON");
         assert_eq!(created["n_rows"],3);
-        let rows:Value=serde_json::from_str(&session.dataset_rows("d1".into(),1,1,vec![0])).expect("JSON");
+        let rows:Value=serde_json::from_str(&session.dataset_rows("d1".into(),1,1,vec![0]).expect("rows")).expect("JSON");
         assert_eq!(rows["row_count"],1);
         assert_eq!(rows["columns"][0]["values"][0],2.0);
     }
@@ -823,13 +851,13 @@ mod tests {
     #[test]
     fn session_undo_redo_preserves_monotone_revision() {
         let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into());
-        let renamed:Value=serde_json::from_str(&session.dataset_apply("d1".into(),r#"{"action":"rename_column","column":0,"name":"z"}"#.into())).expect("JSON");
+        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2]}]}"#.into()).expect("dataset create");
+        let renamed:Value=serde_json::from_str(&session.dataset_apply("d1".into(),r#"{"action":"rename_column","column":0,"name":"z"}"#.into()).expect("rename")).expect("JSON");
         assert_eq!(renamed["revision"],1);
-        let undone:Value=serde_json::from_str(&session.dataset_undo("d1".into())).expect("JSON");
+        let undone:Value=serde_json::from_str(&session.dataset_undo("d1".into()).expect("undo")).expect("JSON");
         assert_eq!(undone["revision"],2);
         assert_eq!(undone["columns"][0]["name"],"x");
-        let redone:Value=serde_json::from_str(&session.dataset_redo("d1".into())).expect("JSON");
+        let redone:Value=serde_json::from_str(&session.dataset_redo("d1".into()).expect("redo")).expect("JSON");
         assert_eq!(redone["revision"],3);
         assert_eq!(redone["columns"][0]["name"],"z");
     }
@@ -837,7 +865,7 @@ mod tests {
     #[test]
     fn descriptive_job_retains_its_result_after_completion() {
         let session=new_session();
-        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,3,4]}]}"#.into());
+        session.dataset_create_json(r#"{"id":"d1","name":"sample","columns":[{"name":"x","values":[1,2,3,4]}]}"#.into()).expect("dataset create");
         let job=session.run_method(r#"{"contract":"1.0","method_id":"general.descriptives.summary","dataset_id":"d1","profile":"neutral","roles":{"variables":["x"]},"options":{},"seed":7}"#.into());
         let mut value:Value=serde_json::from_str(&job.poll()).expect("JSON");
         for _ in 0..100 {
