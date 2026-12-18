@@ -40,3 +40,9 @@ Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau pat
 ## Status monitor permissions
 
 The status monitor updates branch `agent-platform/status-report` and refreshes an existing status PR. The repository currently disallows GitHub Actions from creating pull requests, so when no status PR is open the workflow publishes a compare URL in its job summary instead of failing. To enable fully automatic PR creation, a repository administrator can enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General → Workflow permissions. This is a repository setting and is not changed by the workflow.
+
+## Gradle license gate
+
+- APP must expose `:app:generateThirdPartyLicenses` and emit both `app/build/outputs/THIRD_PARTY_LICENSES.json` and `THIRD_PARTY_LICENSES.md`.
+- PLATFORM validates every dependency's SPDX ID against the exact Charter A.9 allowlist using `scripts/check_gradle_licenses.py`; missing/unknown/non-allowlisted metadata fails closed.
+- The validator has stdlib unit tests run by CI Guard. Android CI and release workflows invoke the Gradle task and validator before producing APKs. Release remains blocked while Issue #22 is open.
