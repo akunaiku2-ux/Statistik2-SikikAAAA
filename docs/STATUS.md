@@ -11,7 +11,7 @@ Pembaruan: 2026-12-18. Ringkasan ini disusun dari bukti GitHub yang telah diperi
 | Contract schemas | Tersedia di main | PR #12 merged; schema CI dan smoke tests lulus; belum membuktikan runtime output |
 | Oracle R | Baseline tersedia dan dijalankan | PR #13 merged; CI Oracle run #10 sukses; NIST Longley OLS, one-sample t-test, dan one-way ANOVA fixtures dihasilkan dan divalidasi |
 | Native bridge preflight | Helper tersedia, belum dapat dieksekusi end-to-end | scripts/build_android_engine.sh menunggu Cargo.lock dan nama libstatforge.so dari CORE (Issue #14), serta Gradle/engine-api dari APP |
-| Android CI/release workflow | Dalam PR | PR #20 menambahkan workflow kondisional; build akan skip dengan notice selama proyek Android belum ada |
+| Android CI/release workflow | Merged | PR #20 merged; CI Guard passed; Android job skips with explicit notice until the APP Gradle project exists |
 | Release documentation | Tersedia | PR #15 merged; tidak ada APK yang diklaim atau dirilis |
 | Runtime QA/E2E/performance | Belum tersedia | qa/ dan Rust JSON runtime belum tersedia di main |
 | Lisensi | Konflik belum selesai | Issue #2: GPL-3.0-only versus kebijakan APK Charter A.9; rilis diblokir |
@@ -31,7 +31,7 @@ Pembaruan: 2026-12-18. Ringkasan ini disusun dari bukti GitHub yang telah diperi
 - [PR #12 — Contract schemas (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/12)
 - [PR #13 — R oracle baseline (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/13)
 - [PR #15 — Release documentation (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/15)
-- [PR #20 — Conditional Android CI/release (open)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/20)
+- [PR #20 — Conditional Android CI/release (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/20)
 
 ## Catatan
 Jumlah metode implemented/planned belum ditampilkan karena katalog metode JSON belum tersedia pada main. Fixture R adalah nilai referensi independen, bukan bukti bahwa implementasi Rust sudah cocok. Tidak ada APK, E2E emulator, atau benchmark yang diklaim berhasil.
