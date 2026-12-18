@@ -87,3 +87,11 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 |---|---|---|
 | Version-tag release must not succeed as a no-op | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py` | PR #50 merged as `e67c4d0`; explicit `v*` tag fails when APP Gradle wrapper/settings are unavailable. CI Guard #50238798487 passed regression test. |
 | One-time signing handoff | `docs/release/README.md` | Documents four required GitHub Actions secrets, secure Base64 handling, debug-signed fallback boundary, and no-credential-in-repo rule. No signing secret is assumed to exist and no APK is claimed. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Oracle R fixture coverage and scheduled refresh | `tools/oracle_r/generate_fixtures.R`, `ci-oracle.yml`, `tools/oracle_r/README.md` | PR #48 Oracle run #50239012618 generated 18 deterministic fixtures across 16 registry IDs; schema and request/seed/tolerance checks passed; 14,148-byte fixture artifact uploaded. Manual and weekly refresh added. No numeric Rust-vs-R result. |
+| Honest oracle harness result state | `qa/oracle-harness/src/main.rs`, `qa/oracle-harness/src/lib.rs` | Output now reports PASS only when `differential_comparison.available == true`; otherwise reports INCOMPLETE. Implemented count comes from live catalog status values. Rust compile/test remains deferred by lockfile. |
+| APK ELF alignment regression | `scripts/verify_elf_alignment.sh`, `scripts/tests/test_verify_elf_alignment.py` | Test uses temporary ELF/APK fixtures: accepts 0x4000 PT_LOAD alignment, rejects below 16 KB and APK without .so. PR #48 CI Guard passed; shell entrypoints are executable. |
+| Master prompt source integrity | `scripts/tests/test_charter_copy.py` | SHA-256 assertion pins the uploaded prompt hash; the prompt itself is not modified. |
