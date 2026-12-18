@@ -27,7 +27,8 @@
 | Fake gateway di tes, hasil end-to-end sample, test UI | `src/test`, `src/androidTest` | Belum dibuat ⏳ |
 | Tema API Material 3 Expressive terverifikasi | `core-designsystem`, ADR | Belum diimplementasi/compile; ADR menyatakan secara eksplisit belum terverifikasi ⏳ |
 | Wrapper Gradle dengan checksum (issue #42) | `android-app/gradlew*`, `gradle/wrapper/**` | PR #53 memuat wrapper resmi Gradle 9.9.4; JAR `621008af…cdaf8` dan distribusi `b2e94884…e9f9b` cocok dengan checksums resmi; `./gradlew --version` lulus pada GitHub run #50240431986 ✅ |
-| `assembleDebug`, `testDebugUnitTest`, lint | Gradle CI | Belum berjalan: GitHub run #50240431986 lulus setup SDK/JDK, Gradle wrapper verification, tetapi gagal di license-report step sebelum tes/lint/assemble 🚫 |
+| AGP 9 built-in Kotlin (Issue #68) | Seluruh `android-app/*/build.gradle.kts`, version catalog | `org.jetbrains.kotlin.android` dihapus; build Kotlin memakai built-in AGP, Compose/serialization plugins tetap ada. Belum terverifikasi lewat rerun CI ⏳ |
+| `assembleDebug`, `testDebugUnitTest`, lint | Gradle CI | Run terdahulu berhenti pada config plugin sebelum tes/lint/assemble; koreksi terbaru belum punya hasil CI 🚫 |
 
 ## A2–A7 / DoD APP
 
@@ -38,7 +39,7 @@
 | Output APA, sitasi, grafik, ekspor tabel/SVG/PNG | ⏳ | Belum dimulai |
 | Model Canvas lengkap, undo/redo, auto-save | ⏳ | Belum dimulai |
 | Poles: lokalisasi UI, aksesibilitas, haptik, AMOLED, adaptive/tablet | ⏳ | Belum dimulai |
-| Issue #22: report lisensi dependency Gradle | 🟡 | Implementasi ada di PR #53; GitHub menjalankan step tetapi exit 1. Perlu diagnosa dari log dan perbaikan sebelum dapat dinyatakan lolos |
+| Issue #22: report lisensi dependency Gradle | 🟡 | Formatter SPDX Python + task Gradle ada di PR #53; GitHub run #50240889009 gagal sebelum task report karena plugin Kotlin Android obsolete (Issue #68). Perlu CI rerun setelah plugin dihapus |
 | Enam hukum UX, 3-tap-to-first-result | ⏳ | Belum diimplementasikan/dibuktikan dengan tes |
 | Zero dead UI/semua metode implemented dapat dijalankan | ⏳ | Skeleton bukan aplikasi fungsional |
 | Completion Audit dua putaran | 🚫 | Belum dilakukan; seluruh DoD belum tercapai |

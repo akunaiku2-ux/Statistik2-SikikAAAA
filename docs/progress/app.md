@@ -9,7 +9,7 @@
 ## Audit siklus terbaru
 
 - `git fetch --all` memperbarui `origin/main` sampai `420f98c` (PLATFORM memperbaiki Android SDK setup). Atas Issue #62, branch PR #53 direbase ke `origin/main` lalu di-push; hanya perubahan APP-owned yang dibawa.
-- Issue #42 (wrapper) sudah dipenuhi dalam PR #53 dan wrapper verification sukses di GitHub. Issue #22 (laporan lisensi) diimplementasikan dalam PR #53 tetapi task/audit gagal di CI; tetap terbuka sampai lolos. Isu PLATFORM #54 ditutup setelah perbaikan SDK terverifikasi.
+- Issue #42 (wrapper) sudah dipenuhi dalam PR #53 dan wrapper verification sukses di GitHub. Kegagalan license step ditelusuri pada Issue #68: plugin `org.jetbrains.kotlin.android` konflik dengan built-in Kotlin AGP 9; koreksi APP diterapkan dengan menghapus alias plugin itu dari seluruh modul. Issue #22 (laporan lisensi) masih menunggu rerun yang benar-benar lolos. Isu PLATFORM #54 ditutup setelah perbaikan SDK terverifikasi.
 - `android-app/engine-bridge/` adalah milik PLATFORM dan ada; tidak diedit. Adapter masih menunggu API/operasi CORE lengkap.
 - Toolchain lokal tidak tersedia (`java`, `javac`, `gradle`, Android SDK); sesuai arahan pemilik, wrapper/build dijalankan melalui GitHub Actions.
 
@@ -26,14 +26,15 @@
 - Gradle Wrapper checksum: `./gradlew` lolos `bash -n`; wrapper JAR SHA-256 cocok dengan checksum resmi Gradle; distribution checksum resmi dipin.
 - `git diff --check`: dijalankan sebelum commit perubahan dokumentasi; ulangi pada pemeriksaan final.
 - Pemeriksaan Java/Gradle lokal: `java`, `javac`, `gradle` tidak ditemukan. Sesuai arahan pemilik, build dipicu di GitHub melalui PR #53.
-- GitHub Actions run `50241634827` (head `d2c2ac5`): SDK, JDK, `./gradlew --version` lulus; composite step `Generate and audit Gradle runtime license report` gagal exit 1. Unit tests/lint/assembleDebug dilewati. `gh run view --log-failed` mencoba mengambil log tetapi GitHub mengarahkan ke host Actions results yang tidak dapat diakses sandbox (EOF); check-run annotations hanya memberi exit code.
+- Run #50240889009 menampilkan error Gradle eksplisit: plugin `org.jetbrains.kotlin.android` tidak diperlukan sejak AGP 9.0 dan harus dihapus dari `app/build.gradle.kts` (Issue #68). SDK/JDK dan wrapper berhasil; license step gagal sebelum tes/lint/assemble.
+- Run #50241941223 pada head lama `ba70ddb` masih gagal di license step karena plugin tersebut masih ada; tidak dianggap bukti terhadap koreksi baru. Setelah koreksi AGP 9, GitHub API mencapai rate-limit sehingga status run baru belum bisa dibaca saat catatan ini ditulis.
 - CI Guard `50241634706` lulus. SDK issue #54 ditutup setelah PR PLATFORM #59 terbukti lulus setup.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v`: **33 tes lulus** (tes repo/platform, bukan tes Android/Kotlin).
 
 ## Hambatan dan tindak lanjut
 
 - **Issue #42 / wrapper:** wrapper resmi Gradle 9.9.4 ada di PR #53. Distribution SHA-256 `b2e948…f9b` dipin dan JAR SHA-256 `621008…daf8` cocok dengan daftar resmi. GitHub CI `./gradlew --version` lulus setelah SDK fix.
-- **Issue #22 / lisensi:** task memakai Gradle License Report 3.1.6, normalisasi SPDX, pilihan eksplisit Apache-2.0 untuk JNA, output JSON/Markdown, validasi fail-closed, dan diagnostik GitHub annotation. CI masih gagal pada composite step `Generate and audit Gradle runtime license report`; penyebab spesifik belum terbaca dari log host GitHub Actions. Belum diklaim lulus.
+- **Issue #22 / lisensi:** task memakai Gradle License Report 3.1.6, normalisasi SPDX, pilihan eksplisit Apache-2.0 untuk JNA, output JSON/Markdown, dan validator fail-closed. CI gagal sebelum menghasilkan report karena Kotlin Android plugin obsolete di AGP 9. Issue #68 berisi reproduksi nyata; semua aplikasi Android sekarang mengandalkan built-in Kotlin AGP, dengan Compose/serialization compiler plugins tetap aktif. Menunggu verifikasi rerun; belum diklaim lulus.
 - JDK/Gradle/SDK lokal absen, tetapi remote CI sudah melewati setup dan wrapper. Tes/lint/assemble belum berjalan karena gate lisensi gagal.
 - A1 belum memiliki `FakeEngineGateway`, test Compose, atau jalur sampel end-to-end. UI workspace saat ini baru navigasi kerangka.
 
