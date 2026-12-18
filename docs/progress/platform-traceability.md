@@ -1,31 +1,26 @@
 # PLATFORM — Requirement Traceability
 
-Snapshot: 2026-12-18. A source file being present is distinguished from a command actually executed and passing. Charter A is authoritative.
+Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reported separately. Charter A remains authoritative.
 
 | Requirement | Implementation | Evidence / state |
 |---|---|---|
-| Preserve AGEN-3 master prompt | `docs/agent-platform/MASTER-PROMPT.md`; workspace copy | GitHub copy previously fetched back and byte-compared with uploaded source; SHA-256 recorded in progress log |
-| P0 stack/repository audit | `docs/adr/PLATFORM-0001-strategi-ci-dan-guard.md`; `docs/progress/platform.md` | GitHub main tree/metadata inspected |
-| P1 Rust CI | `.github/workflows/ci-rust.yml` | GitHub Actions ran; fmt check failed on CORE-owned source; Clippy/tests/cargo-deny were not reached |
-| P1 CI guard | `.github/workflows/ci-guard.yml`; `scripts/check_repo_hygiene.py` | CI Guard run #9 passed; actionlint/YAML/ownership/hygiene checks passed |
-| P2 ownership map | `.github/ownership.yml` | Branch-prefix path policy present |
-| P2 ownership enforcement | `scripts/check_ownership.py` | Positive case passed; deliberate forbidden-path test failed as expected in run #11; test PR #10 closed unmerged |
-| Shared Charter | `docs/CHARTER.md` | Charter A copied from matching AGEN-2 prompt; prior section boundary review recorded |
-| CI cache/trigger/concurrency | `ci-rust.yml`, `ci-guard.yml` | Existing Actions lint and YAML checks passed; Cargo cache only because Cargo workspace exists |
-| ELF 16 KB checker | `scripts/verify_elf_alignment.sh` | Static source exists; no APK in repository to execute against |
-| P3 engine bridge | `android-app/engine-bridge/**` | Not started: no Android Gradle project or engine-api contract in `main`; do not invent plugin versions |
-| P4 R oracle | `tools/oracle_r/**` | Not started: no R project, fixtures, or R toolchain on main |
-| P4 differential harness | `qa/oracle-harness/**` | Not started: no independent harness directory or runtime-ready fixture format |
-| P5 JSON schemas | `contracts/v1/statforge.schema.json` | Added on current branch, derived from Charter A.7.3–A.7.6 |
-| P5 schema smoke validation | `scripts/check_contract_schema.py`; `.github/workflows/ci-contract.yml` | Added; GitHub Actions run required before claiming pass. Validates schema + representative examples only, not live engine output |
-| P5 runtime contract tests | `qa/contract-tests/**` | Blocked by absent QA harness and merged engine runtime output contract |
-| P5 E2E/performance | `qa/e2e/**`, `qa/perf/**` | Blocked by absent Android app/emulator integration and QA project |
-| License audit | `deny.toml`; `ci-rust.yml` | Strict allowlist exists; root/workspace GPL-3.0-only causes tracked policy issue #2; CI's cargo-deny step was not reached in the observed failed Rust run |
-| P6 release APK | `.github/workflows/release.yml`; `docs/release/**` | Not implemented: no Android app/Gradle project or signing context |
-| P7 status monitor | `scripts/status.sh`; `docs/STATUS.md` | Basic progress/issue status helper exists; dynamic method counts/oracle reports await those inputs |
-| Completion audit, two passes | This matrix + final skeptical review | Not complete; do not declare PLATFORM DoD complete while P3/P4/P5 runtime/P6 remain blocked |
-
-## Audit notes
-- No edits are made to `rust-core/**` or APP-owned Android paths.
-- A workflow/schema smoke test is not a substitute for execution of real engine output.
-- Missing product paths are dependencies, not reasons to invent placeholder success.
+| AGEN-3 master prompt persistence | `docs/agent-platform/MASTER-PROMPT.md`; workspace copy | Fetched back and compared with uploaded source; SHA-256 recorded in progress log |
+| P0 repository audit | `docs/adr/PLATFORM-0001-strategi-ci-dan-guard.md` | GitHub tree and repository metadata inspected |
+| P1 Rust CI | `.github/workflows/ci-rust.yml` | Actual run failed at CORE rustfmt; Clippy/tests/cargo-deny skipped |
+| P1 CI guard | `.github/workflows/ci-guard.yml` | CI Guard positive run success; actionlint/YAML/ownership/hygiene passed |
+| P2 ownership policy | `.github/ownership.yml`, `scripts/check_ownership.py` | Legitimate branch passed; deliberate violation failed as expected; test PR closed |
+| Shared Charter | `docs/CHARTER.md` | Copied from matching Charter A source |
+| Cache/trigger/concurrency | `ci-rust.yml`, `ci-guard.yml`, `ci-contract.yml` | CI checks passed; Cargo cache only until Gradle/R projects appear |
+| ELF 16 KB checker | `scripts/verify_elf_alignment.sh` | Script present; no APK available for execution |
+| P3 engine bridge | `android-app/engine-bridge/**` | Blocked by absent APP Android Gradle project and engine-api on main |
+| P4 R oracle | `tools/oracle_r/generate_fixtures.R`, `tools/oracle_r/README.md` | Added current branch; GitHub R workflow must run before claiming generation success |
+| NIST reference | NIST StRD Longley downloader in R script | Official NIST source URL recorded; dataset downloaded at CI runtime |
+| General-method references | R script: one-sample t-test and one-way ANOVA | R bundled datasets; explicitly not described as NIST-certified |
+| P4 Rust-vs-R harness | `qa/oracle-harness/**` | Blocked by absent QA harness and merged Rust runtime JSON interface |
+| P5 schema | `contracts/v1/statforge.schema.json` | PR #12 merged; schema CI and smoke examples passed |
+| P5 runtime contract tests | `qa/contract-tests/**` | Not implemented; live engine output not available on main |
+| P5 E2E/performance | `qa/e2e/**`, `qa/perf/**` | Blocked by absent Android app and QA project |
+| License audit | `deny.toml`, `ci-rust.yml` | Strict allowlist; GPL-3.0-only conflict tracked in Issue #2; cargo-deny step not yet observed passing |
+| P6 release APK | `.github/workflows/release.yml`, `docs/release/**` | Not implemented; no Android Gradle project/signing inputs |
+| P7 status | `scripts/status.sh`, `docs/STATUS.md` | Basic status helper exists; dynamic oracle/method counts await runtime/catalog |
+| Completion audit (two passes) | This matrix + skeptical prompt review | Not complete; multiple DoD items remain blocked/incomplete |
