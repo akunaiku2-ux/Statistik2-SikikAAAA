@@ -8,7 +8,7 @@
 - Branch kerja: `agent-core/bootstrap`.
 - Master prompt sumber: `01-AGEN-1-CORE-mesin-rust (1).md`, SHA-256 `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`, 40,635 bytes.
 - Identitas sumber dicatat di `docs/agent-core/MASTER-PROMPT-REFERENCE.md`. Salinan kerja sesi ada di `/mnt/data/agent-workspace/AGEN-1-CORE/MASTER-PROMPT.md`; file lengkap telah disalin ke `docs/agent-core/MASTER-PROMPT.md` dan diverifikasi dengan perbandingan teks persis terhadap lampiran sumber.
-- PR #1 terbuka: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/1.
+- PR #1 telah digabung ke `main` pada merge commit `81d6eed32c68f752e8a4a00a25c1ae8460013e0f`. Pemeriksaan GitHub terhadap head PR #1 menunjukkan tidak ada status checks maupun workflow runs; CORE tidak memanggil merge action. Temuan ini dieskalasikan ke PLATFORM melalui Issue #3.
 
 ## Lingkungan eksekusi dan keputusan
 
