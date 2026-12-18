@@ -70,7 +70,7 @@ jobs:
       - name: Generate QA workspace lockfile
         if: steps.harness.outputs.ready == 'true'
         run: cargo generate-lockfile --manifest-path qa/Cargo.toml
-      - name: Run oracle harness against generated fixtures
+      - name: Classify fixtures against live catalog (numeric comparison pending)
         if: steps.harness.outputs.ready == 'true'
         run: |
           cargo run --locked --manifest-path qa/Cargo.toml -p oracle-harness -- \
