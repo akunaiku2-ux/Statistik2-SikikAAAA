@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statforge.id/contracts/v1/error.schema.json",
+  "title": "BridgeError",
+  "type": "object",
+  "required": [
+    "code",
+    "message_id",
+    "message_en",
+    "suggested_actions",
+    "details",
+    "technical"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message_id": {
+      "type": "string"
+    },
+    "message_en": {
+      "type": "string"
+    },
+    "suggested_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action_id",
+          "label_id",
+          "label_en",
+          "payload"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "label_id": {
+            "type": "string"
+          },
+          "label_en": {
+            "type": "string"
+          },
+          "payload": {}
+        }
+      }
+    },
+    "details": {
+      "type": "object"
+    },
+    "technical": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
