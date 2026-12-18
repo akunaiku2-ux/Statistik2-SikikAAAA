@@ -53,3 +53,9 @@
 ## Issue-state correction
 - Issue #9 is closed; it is no longer an open blocker. Rust CI on the current CORE PR head has passed rustfmt, Clippy, and all 35 unit tests; the remaining cargo-deny failure is the tracked GPL license policy issue #2.
 - Issue #3 is partially fulfilled by active GitHub-hosted Rust, Android-conditional, and R-oracle workflows. Branch-protection state remains unverified because the integration cannot read the required repository settings endpoint (403); no protection is claimed.
+
+
+## P4 oracle — perluasan metode implemented
+- Menambahkan fixture R untuk `general.descriptives.summary`, satu dari dua method ID yang ditandai implemented pada CORE PR #6.
+- Fixture menggunakan vektor `[1, 2, 3, 4, NA]`, missing count eksplisit, sample SD/SE, kuantil R type 7, skewness dan excess kurtosis momen-populasi agar sesuai definisi `stat-engine::descriptive_summary`.
+- Generator kini menulis empat keluarga fixture. Hasil R dan validasi schema menunggu CI Oracle pada PR ini; belum ada klaim konformansi Rust.
