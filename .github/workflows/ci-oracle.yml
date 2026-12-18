@@ -50,6 +50,11 @@ jobs:
         uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           packages: any::jsonlite
+      - name: Report R toolchain versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          Rscript -e 'cat(R.version.string, "\n"); cat("jsonlite=", as.character(utils::packageVersion("jsonlite")), "\n", sep = "")'
       - name: Generate NIST and base-R fixtures
         run: Rscript tools/oracle_r/generate_fixtures.R
       - name: Validate generated fixture JSON against contract schemas
