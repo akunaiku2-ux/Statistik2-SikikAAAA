@@ -346,7 +346,7 @@ impl Job {
 
     fn spawn<F>(stage: &str, operation: F) -> Arc<Self>
     where
-        F: FnOnce() -> Result<Value, Value> + Send + 'static,
+        F: FnOnce(&AtomicBool) -> Result<Value, Value> + Send + 'static,
     {
         let job = Self::queued(stage);
         let worker_job = Arc::clone(&job);
@@ -363,7 +363,7 @@ impl Job {
                 state.progress = 10;
                 state.stage = "computing".into();
             }
-            let outcome = catch_unwind(AssertUnwindSafe(operation)).unwrap_or_else(|_| Err(internal_error()));
+            let outcome = catch_unwind(AssertUnwindSafe(|| operation(&worker_job.cancelled))).unwrap_or_else(|_| Err(internal_error()));
             let mut state = worker_job.state.lock().unwrap_or_else(|poison| poison.into_inner());
             if worker_job.cancelled.load(Ordering::Acquire) {
                 state.state = "cancelled".into();
@@ -433,7 +433,10 @@ fn parse_column_list(value: Option<&Value>) -> Vec<String> {
     }
 }
 
-fn execute_request(request: Value, dataset: Dataset) -> Result<Value, Value> {
+fn execute_request(request: Value, dataset: Dataset, cancelled: &AtomicBool) -> Result<Value, Value> {
+    if cancelled.load(Ordering::Acquire) {
+        return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+    }
     let method_id = request.get("method_id").and_then(Value::as_str).unwrap_or_default();
     let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
     let seed = request.get("seed").and_then(Value::as_u64).unwrap_or(0);
@@ -449,6 +452,9 @@ fn execute_request(request: Value, dataset: Dataset) -> Result<Value, Value> {
                 return Err(error_value("E_INVALID_REQUEST","Pilih tepat satu variabel untuk statistik deskriptif.","Select exactly one variable for descriptive statistics.",json!({"slot":"variables"})));
             }
             let index = dataset.column_index(&names[0]).ok_or_else(|| error_value("E_INVALID_REQUEST","Variabel tidak ditemukan pada dataset.","The selected variable was not found in the dataset.",json!({"column":names[0]})))?;
+            if cancelled.load(Ordering::Acquire) {
+                return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({})));
+            }
             let summary = descriptive_summary(&dataset.columns[index]).map_err(|error| error_value("E_NOT_ENOUGH_OBS","Tidak ada observasi numerik yang valid.","No valid numeric observations are available.",json!({"technical":error.to_string()})))?;
             let rows = vec![
                 json!(["N",summary.n]),
@@ -485,6 +491,9 @@ fn execute_request(request: Value, dataset: Dataset) -> Result<Value, Value> {
             let mut design = Vec::new();
             let mut response = Vec::new();
             for row in 0..dataset.row_count() {
+                if cancelled.load(Ordering::Acquire) {
+                    return Err(error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",json!({"row":row})));
+                }
                 let Some(y) = dataset.columns[dependent_index].values[row].filter(|value| value.is_finite()) else { continue };
                 let predictors: Option<Vec<f64>> = independent_indices.iter().map(|index| dataset.columns[*index].values[row].filter(|value| value.is_finite())).collect();
                 if let Some(predictors) = predictors {
@@ -815,7 +824,7 @@ impl Session {
             let Some(dataset)=dataset else {
                 return Job::failed(error_value("E_DATASET_NOT_FOUND","Dataset tidak ditemukan pada sesi ini.","Dataset was not found in this session.",json!({"dataset_id":dataset_id})));
             };
-            Job::spawn("queued",move||execute_request(request,dataset))
+            Job::spawn("queued",move|cancelled|execute_request(request,dataset,cancelled))
         })) {
             Ok(job)=>job,
             Err(_)=>Job::failed(internal_error())
@@ -977,8 +986,13 @@ mod tests {
 
     #[test]
     fn job_cancellation_is_cooperative_and_persistent() {
-        let job=super::Job::spawn("test",||{
-            std::thread::sleep(std::time::Duration::from_millis(50));
+        let job=super::Job::spawn("test",|cancelled|{
+            for _ in 0..100 {
+                if cancelled.load(std::sync::atomic::Ordering::Acquire) {
+                    return Err(super::error_value("E_CANCELLED","Pekerjaan dibatalkan.","The job was cancelled.",serde_json::json!({})));
+                }
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
             Ok(serde_json::json!({"value":1}))
         });
         job.cancel();
