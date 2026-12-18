@@ -41,6 +41,15 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertEqual(self.release.count('      - "scripts/build_android_engine.sh"'), 1)
         self.assertIn('tags: ["v*"]', self.release)
         self.assertIn("cancel-in-progress: false", self.release)
+        self.assertIn("gh issue view 40", self.release)
+        self.assertIn("docs/progress/core.md", self.release)
+        self.assertIn("docs/progress/app.md", self.release)
+        self.assertIn("docs/progress/platform.md", self.release)
+        self.assertIn("--notes-file", self.release)
+        self.assertIn("--verify-tag", self.release)
+        self.assertIn("sha256sum", self.release)
+        self.assertIn("SHA256SUMS", self.release)
+        self.assertTrue((ROOT / "docs/release/CHECKLIST.md").is_file())
 
     def test_contract_workflow_reacts_to_core_and_qa_changes(self):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
