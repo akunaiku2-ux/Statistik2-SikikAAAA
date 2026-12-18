@@ -14,7 +14,7 @@ Belum ada APK yang dapat dirilis: branch `main` belum memiliki proyek Android/Gr
 
 ## Penandatanganan
 
-Saat Android project hadir, workflow release akan menggunakan Android keystore dari GitHub Actions secrets (bukan file di repo). Nama secret yang akan dipakai:
+Saat Android project hadir, workflow release memakai NDK r30 LTS (`30.0.16248370`) dan cargo-ndk `4.1.2`; workflow release akan menggunakan Android keystore dari GitHub Actions secrets (bukan file di repo). Nama secret yang akan dipakai:
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
@@ -22,11 +22,11 @@ Saat Android project hadir, workflow release akan menggunakan Android keystore d
 
 Jika seluruh secret tersedia, build release ditandatangani dengan keystore tersebut. Jika tidak tersedia, hanya APK debug-signed yang boleh diunggah dan harus diberi label jelas sebagai build non-release. Jangan pernah membuat atau mengklaim APK release dari debug signing.
 
-Workflow mendekode `ANDROID_KEYSTORE_BASE64` ke file sementara runner dan meneruskan path melalui environment `ANDROID_KEYSTORE_PATH`; konfigurasi signing Gradle milik APP harus membaca path/password/alias dari environment tersebut.\n\nPengisian/rotasi secret keystore merupakan satu-satunya langkah rilis yang memerlukan pemilik manusia; secret tidak boleh dicetak ke log atau disimpan di repository.
+Pengisian/rotasi secret keystore merupakan satu-satunya langkah rilis yang memerlukan pemilik manusia; secret tidak boleh dicetak ke log atau disimpan di repository.
 
 ## Gerbang lisensi
 
-Sebelum rilis, audit dependensi Rust dan Gradle. Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
+Sebelum rilis, audit dependensi Rust dan Gradle. Dependensi yang ditautkan ke APK harus sesuai allowlist Charter A.9. Konflik root/workspace GPL-3.0-only tetap dilacak di Issue #2; mismatch nama cdylib/Cargo.lock ditrack di Issue #14. Release workflow memblokir keduanya sampai ditutup dengan bukti perbaikan. Jangan melemahkan `deny.toml` atau mengubah lisensi tanpa keputusan yang terdokumentasi.
 
 ## Urutan rilis ketika APP tersedia
 
