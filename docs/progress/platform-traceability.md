@@ -62,3 +62,9 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Build native bridge before APP Gradle wrapper exists | `.github/workflows/ci-android.yml` | Pending PR #41. Native build detection is independent of Gradle wrapper; requires both bridge modules and committed Cargo.lock, then uploads .so + generated bindings for 7 days. |
 | Manual Rust lockfile artifact run | `.github/workflows/ci-rust.yml` | Pending PR #41. Adds workflow_dispatch; no dispatch was run in this cycle. |
 | Fail-closed main APK prerequisite | `.github/workflows/ci-android.yml` | Pending PR #41. Main push fails before signing/build if bridge modules or committed Cargo.lock are missing. |
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| CORE FFI bridge surface audit | Read-only inspection of `agent-core/c1-runtime` `rust-core/stat-ffi/src/lib.rs` | Issue #40 records six A.7.1 operations that still always return `E_METHOD_NOT_IMPLEMENTED`; no CORE files changed. |
+| APP Engine API handoff | Read-only inspection of APP PR #33 `android-app/engine-api` | Charter interfaces exist on APP branch; Gradle wrapper missing, so Android CI skips. |
+| Cargo.lock handoff | Issue #14; `.github/workflows/ci-rust.yml` | PR #31 upload step is merged, but CORE PR #6 has not yet been rerun against it; no artifact/committed lockfile confirmed. |
