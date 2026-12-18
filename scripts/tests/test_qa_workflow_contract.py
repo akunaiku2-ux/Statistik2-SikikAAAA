@@ -31,7 +31,8 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
         self.assertIn("python scripts/check_contract_schema.py", self.contract)
         self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
-        self.assertIn("hashFiles('rust-core/Cargo.lock')", self.contract)
+        self.assertIn("if [[ -f rust-core/Cargo.lock ]]", self.contract)
+        self.assertIn("if: steps.runtime.outputs.ready == 'true'", self.contract)
         self.assertIn("No live FFI output was tested", self.contract)
 
 
