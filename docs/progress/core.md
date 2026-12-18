@@ -23,6 +23,7 @@
 ## C1 source yang sudah ditulis
 - Lima crate workspace: `stat-linalg`, `stat-data`, `stat-engine`, `stat-lang`, `stat-ffi`.
 - OLS berbasis SVD dengan pemeriksaan dimensi, input finite, dan rank deficiency.
+- Known-answer test NIST StRD Norris (36 observasi, certified intercept/slope/R²) serta deterministic proptest (fixed seed, 128 cases) ditambahkan sebagai source; belum dijalankan.
 - Statistik deskriptif dasar.
 - Dataset numerik in-memory, validasi kolom, paginasi baris, profil kolom, edit rename/drop/cell, undo/redo dengan revision monoton.
 - Empat ID sample dataset A.7.7 dengan data sintetis deterministik awal.
