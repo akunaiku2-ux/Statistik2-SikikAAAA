@@ -18,6 +18,7 @@
 - Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia.
 - Android workflow hanya dipicu oleh `android-app/**`, `rust-core/**`, skrip build/alignment Android, dan tes validator lisensi Gradle; tes Python QA umum tidak memicu build Android.
 - Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)).
+- Release workflow memblokir Issue #2/#14/#22/#40, membuat catatan rilis dari tiga dokumen progres agen, menghasilkan `SHA256SUMS`, dan hanya memublikasikan tag dengan `--verify-tag`; tanpa signing secret, tag menjadi prerelease debug-signed.
 - Artefak Cargo lockfile, QA lockfile, oracle fixtures, native bridge, dan APK memakai retensi pendek (7 hari).
 
 ## Cargo lockfile dan QA runtime
