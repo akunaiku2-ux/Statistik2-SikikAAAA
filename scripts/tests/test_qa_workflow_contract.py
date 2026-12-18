@@ -42,6 +42,18 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertEqual(self.release.count('      - "scripts/build_android_engine.sh"'), 1)
         self.assertIn('tags: ["v*"]', self.release)
         self.assertIn("cancel-in-progress: false", self.release)
+        for issue_number in (2, 14, 22, 40):
+            self.assertIn(f"gh issue view {issue_number}", self.release)
+        self.assertIn("--prerelease", self.release)
+        self.assertIn("DEBUG-SIGNED", self.release)
+        self.assertIn("docs/progress/core.md", self.release)
+        self.assertIn("docs/progress/app.md", self.release)
+        self.assertIn("docs/progress/platform.md", self.release)
+        self.assertIn("--notes-file", self.release)
+        self.assertIn("--verify-tag", self.release)
+        self.assertIn("sha256sum", self.release)
+        self.assertIn("SHA256SUMS", self.release)
+        self.assertTrue((ROOT / "docs/release/CHECKLIST.md").is_file())
 
     def test_version_tag_release_fails_closed_without_android_project(self):
         self.assertIn("- name: Require Android project for version-tag releases", self.release)
