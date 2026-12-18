@@ -14,7 +14,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | ELF 16 KB checker | scripts/verify_elf_alignment.sh | Script present; no APK exists to execute it against |
 | P3 native build preflight | scripts/build_android_engine.sh | Merged; fail-closed on missing Cargo.lock, cargo-ndk/UniFFI version mismatch, or non-libstatforge artifact. Runner lockfile artifact handoff added in PLATFORM PR (runtime artifact pending) |
 | P3 bridge Gradle module | android-app/engine-bridge/** | Blocked: APP Gradle project/engine-api absent; CORE PR #6 has set lib name statforge but Cargo.lock remains absent (Issue #14) |
-| P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded |
+| P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded; new fixture for implemented general.descriptives.summary awaits CI on this PR |
 | NIST reference | NIST StRD Longley | Official data downloaded during CI; R OLS fixture generated |
 | General-method references | R datasets::sleep and datasets::PlantGrowth | One-sample t-test and one-way ANOVA fixtures generated |
 | Oracle fixture schema | contracts/v1/oracle-fixture.schema.json | Generated fixtures passed JSON Schema validation in CI |
