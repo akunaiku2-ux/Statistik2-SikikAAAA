@@ -105,6 +105,54 @@ pub fn solve_ols(
 #[cfg(test)]
 mod tests {
     use super::{solve_ols, LinearAlgebraError};
+    use proptest::prelude::*;
+    use proptest::test_runner::RngSeed;
+
+    #[test]
+    fn matches_nist_stard_norris_certified_ols_values() {
+        let mut design=Vec::new();
+        let mut response=Vec::new();
+        for line in include_str!("../tests/data/nist_norris.csv").lines().skip(1) {
+            let mut fields=line.split(',');
+            let y:f64=fields.next().expect("response field").parse().expect("valid response");
+            let x:f64=fields.next().expect("predictor field").parse().expect("valid predictor");
+            assert!(fields.next().is_none(),"fixture must contain exactly two fields");
+            response.push(y);
+            design.push(vec![1.0,x]);
+        }
+        assert_eq!(response.len(),36);
+        let fit=solve_ols(&design,&response).expect("NIST full-rank regression");
+        assert!((fit.coefficients[0]-(-0.262323073774029)).abs()<1.0e-8);
+        assert!((fit.coefficients[1]-1.00211681802045).abs()<1.0e-10);
+        assert!((fit.r_squared.expect("NIST R-squared")-0.999993745883712).abs()<1.0e-12);
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig {
+            cases: 128,
+            rng_seed: RngSeed::Fixed(20261218),
+            failure_persistence: None,
+            ..ProptestConfig::default()
+        })]
+
+        #[test]
+        fn recovers_affine_parameters_for_generated_full_rank_design(
+            intercept in -100.0f64..100.0f64,
+            slope in -100.0f64..100.0f64,
+            x in prop::collection::vec(-100i32..100, 3..40)
+        ) {
+            prop_assume!(x.iter().any(|value| *value != x[0]));
+            let design:Vec<Vec<f64>>=x.iter().map(|value|vec![1.0,*value as f64]).collect();
+            let response:Vec<f64>=x.iter().map(|value|intercept+slope*(*value as f64)).collect();
+            let fit=solve_ols(&design,&response).expect("generated design is full rank");
+            prop_assert!((fit.coefficients[0]-intercept).abs() <= 1.0e-7*(1.0+intercept.abs()));
+            prop_assert!((fit.coefficients[1]-slope).abs() <= 1.0e-7*(1.0+slope.abs()));
+            let residual_sum=fit.residuals.iter().sum::<f64>();
+            let x_residual_sum=x.iter().zip(fit.residuals.iter()).map(|(value,residual)|(*value as f64)*residual).sum::<f64>();
+            prop_assert!(residual_sum.abs() <= 1.0e-7*response.len() as f64);
+            prop_assert!(x_residual_sum.abs() <= 1.0e-5*response.len() as f64);
+        }
+    }
 
     #[test]
     fn recovers_exact_line_with_intercept() {
