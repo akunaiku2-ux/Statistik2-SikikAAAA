@@ -19,7 +19,7 @@ permissions:
   contents: write
   issues: read
   actions: read
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: repository-status-monitor
@@ -43,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/status.sh
-      - name: Create or update status pull request
+      - name: Publish status branch and report handoff
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -53,17 +53,14 @@ jobs:
           git add docs/STATUS.md
           if git diff --cached --quiet; then
             echo "Status report is unchanged."
-            existing=$(gh pr list --state open --head agent-platform/status-report --json number --jq '.[0].number // empty')
-            if [[ -n "$existing" ]]; then
-              gh pr close "$existing" --comment "Status snapshot is current; closing the obsolete report PR."
-            fi
             exit 0
           fi
           git commit -m "docs: refresh automated repository status"
           git push --force origin HEAD:refs/heads/agent-platform/status-report
-          existing=$(gh pr list --state open --head agent-platform/status-report --json number --jq '.[0].number // empty')
+          existing=$(gh pr list --state open --head agent-platform/status-report --json url --jq '.[0].url // empty')
           if [[ -n "$existing" ]]; then
-            gh pr edit "$existing" --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
+            echo "Updated existing status report PR: $existing" >> "$GITHUB_STEP_SUMMARY"
           else
-            gh pr create --base main --head agent-platform/status-report --title "PLATFORM: refresh automated repository status" --body "Automated snapshot generated from agent progress logs, latest Oracle R workflow, committed method catalog (when present), and open GitHub issues. Please review before merging."
+            echo "Status branch was pushed, but repository settings currently prevent GitHub Actions from creating pull requests." >> "$GITHUB_STEP_SUMMARY"
+            echo "Create a PR from: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/compare/main...agent-platform/status-report?expand=1" >> "$GITHUB_STEP_SUMMARY"
           fi

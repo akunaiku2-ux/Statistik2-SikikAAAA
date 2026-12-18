@@ -36,3 +36,13 @@ Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau pat
 - Android NDK r30 LTS `30.0.16248370` is installed only when the Android Gradle project is detected; NDK r30 is the currently documented LTS release.
 - Rust Android target: `aarch64-linux-android`; cargo-ndk `4.1.2`; UniFFI CLI `0.33.0`; Cargo-deny `0.22.3` for release license/advisory checks.
 - Native bridge build runs only after both `:engine-api` and `:engine-bridge` Gradle modules exist. The release workflow additionally blocks while Issues #2 and #14 remain open.
+
+## Status monitor permissions
+
+The status monitor updates branch `agent-platform/status-report` and refreshes an existing status PR. The repository currently disallows GitHub Actions from creating pull requests, so when no status PR is open the workflow publishes a compare URL in its job summary instead of failing. To enable fully automatic PR creation, a repository administrator can enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General → Workflow permissions. This is a repository setting and is not changed by the workflow.
+
+## Gradle license gate
+
+- APP must expose `:app:generateThirdPartyLicenses` and emit both `app/build/outputs/THIRD_PARTY_LICENSES.json` and `THIRD_PARTY_LICENSES.md`.
+- PLATFORM validates every dependency's SPDX ID against the exact Charter A.9 allowlist using `scripts/check_gradle_licenses.py`; missing/unknown/non-allowlisted metadata fails closed.
+- The validator has stdlib unit tests run by CI Guard. Android CI and release workflows invoke the Gradle task and validator before producing APKs. Release remains blocked while Issue #22 is open.
