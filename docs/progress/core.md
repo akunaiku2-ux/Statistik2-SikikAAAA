@@ -31,7 +31,7 @@
 - Job asynchronous dengan state queued/running/succeeded/failed/cancelled, persistent result, dan cancellation flag.
 - `run_method` menghubungkan FFI ke descriptive summary dan OLS.
 - `BridgeError::Failure { error_json }` melalui UniFFI.
-- Katalog 121 ID A.8; hanya descriptive summary dan OLS berstatus implemented.
+- Seluruh 121 ID metode A.8 sudah direpresentasikan; metadata per-metode (judul/deskripsi terlokalisasi, slot, opsi, referensi) masih parsial. Hanya descriptive summary dan OLS berstatus implemented.
 
 ## Bagian yang tetap belum selesai
 - CSV/TSV/Parquet/SAV/Z-SAV/DTA/SFORGE import/export dan dataset transform penuh (C2).
