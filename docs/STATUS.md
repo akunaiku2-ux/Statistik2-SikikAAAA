@@ -6,7 +6,7 @@ Pembaruan awal: 2026-12-18. Sumber status: branch `main` pada commit `9935df9635
 |---|---|---|
 | CORE | Fondasi workspace dan runtime sedang dikembangkan | Log `docs/progress/core.md`; PR #6 masih draft |
 | APP | Audit awal; proyek Android belum ada di main saat audit | `docs/progress/app.md` |
-| PLATFORM | CI Rust dan guard diajukan | PR #8; hasil Actions belum final |
+| PLATFORM | CI Rust dan guard diajukan | PR #8; CI Guard run #4 passed; Rust formatting finding sent to CORE in Issue #9 |
 | Android bridge | Belum tersedia | `android-app/` belum ada |
 | Oracle R | Belum tersedia | `tools/oracle_r/` belum ada |
 | Contract QA | Belum tersedia | `contracts/` dan `qa/` belum ada |
