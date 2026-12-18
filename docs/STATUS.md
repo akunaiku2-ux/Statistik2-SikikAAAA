@@ -10,7 +10,7 @@ Pembaruan: 2026-12-18. Status ini membedakan perubahan yang sudah masuk `main`, 
 | Ownership guard | Aktif dan diuji positif/negatif | CI Guard run #9 sukses; run #11 gagal secara sengaja pada jalur CORE terlarang; PR uji #10 ditutup |
 | Contract schemas | Schema v1 dan validator smoke sedang diajukan | Branch `agent-platform/p0-ci-foundation`; belum mengklaim runtime conformance |
 | Engine bridge | Belum tersedia | `android-app/engine-bridge/` menunggu Android Gradle project/API |
-| Oracle R | Belum tersedia | `tools/oracle_r/` belum ada di `main` |
+| Oracle R | Baseline submitted | PR #13 adds NIST Longley, one-sample t-test, and one-way ANOVA fixture generation; CI result pending |
 | Contract runtime/E2E/performance | Belum tersedia | `qa/` belum ada di `main` |
 | Lisensi | Konflik kebijakan belum selesai | Issue #2: root/workspace GPL-3.0-only versus larangan copyleft pada APK |
 | Toolchain dan branch protection | Sebagian tersedia | Rust GitHub Actions aktif; Issue #3 masih terbuka; pembacaan branch protection via integrasi menghasilkan 403 |
@@ -24,5 +24,7 @@ Pembaruan: 2026-12-18. Status ini membedakan perubahan yang sudah masuk `main`, 
 - [PR #6 — CORE C1 runtime (draft)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6)
 - [PR #8 — PLATFORM CI bootstrap (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/8)
 - [PR #11 — PLATFORM evidence log (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/11)
+- [PR #12 — Contract schemas (merged)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/12)
+- [PR #13 — R oracle baseline (open)](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/13)
 
 Jumlah metode implemented/planned tidak disalin dari deskripsi PR sebagai fakta runtime karena katalog mesin belum tersedia pada `main`. Baca tab Actions untuk status build aktual; status tabel ini bukan klaim bahwa seluruh build produk telah lulus.

@@ -10,12 +10,19 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "contracts/v1/statforge.schema.json"
+SCHEMA_DIR = ROOT / "contracts/v1"
 
 
 def main() -> int:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    schema_paths = sorted(SCHEMA_DIR.glob("*.schema.json"))
+    if not schema_paths:
+        raise AssertionError("no JSON Schema files found under contracts/v1")
+    for path in schema_paths:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(loaded)
+        print(f"Schema OK: {path.relative_to(ROOT)}")
     Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema)
 
     # Positive and negative smoke checks exercise representative Charter definitions.
     valid_request = {
@@ -45,7 +52,13 @@ def main() -> int:
     valid_poll = {"state": "running", "progress": 25, "stage": "estimating"}
     Draft202012Validator(schema["$defs"]["jobPoll"]).validate(valid_poll)
 
-    print(f"JSON Schema valid: {SCHEMA_PATH.relative_to(ROOT)}")
+    fixture_schema = json.loads((SCHEMA_DIR / "oracle-fixture.schema.json").read_text(encoding="utf-8"))
+    fixture_paths = sorted((ROOT / "tools/oracle_r/fixtures").rglob("*.json")) if (ROOT / "tools/oracle_r/fixtures").exists() else []
+    fixture_validator = Draft202012Validator(fixture_schema)
+    for fixture_path in fixture_paths:
+        fixture_validator.validate(json.loads(fixture_path.read_text(encoding="utf-8")))
+        print(f"Fixture OK: {fixture_path.relative_to(ROOT)}")
+    print(f"Validated {len(schema_paths)} JSON Schema document(s) and {len(fixture_paths)} oracle fixture(s).")
     print("Contract smoke checks: request valid/invalid, error, job poll")
     print("NOTE: no live Rust engine output was available; runtime contract conformance is not claimed.")
     return 0
