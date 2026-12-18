@@ -14,7 +14,7 @@
 - Native bridge helper scripts/build_android_engine.sh and docs/ci/engine-bridge.md merged. The helper fails closed until CORE commits Cargo.lock and aligns the cdylib name to libstatforge.so (Issue #14); it has not been run against a real Android target.
 - PR #15 merged: Android release gates and signing procedure documented. No APK or release has been produced.
 - PR #20 merged at 1a8f005: conditional Android CI/release workflows, pinned Android/Rust toolchains, release license gates, and shell syntax validation are active. CI Guard passed; Android job completed with the expected conditional skip because the APP Gradle project is absent.
-- Rust CI on CORE source previously failed at rustfmt in CORE-owned rust-core/stat-linalg/src/lib.rs; Clippy/tests/cargo-deny were skipped. Issue #9 tracks it; PLATFORM has not modified CORE paths.
+- Issue #9 (CORE rustfmt) has since been closed. Latest CORE PR #6 CI run #35: rustfmt, Clippy, and unit tests passed; cargo-deny installation was still in progress at last check, so the full Rust job is not yet green. PLATFORM has not modified CORE paths.
 
 ## Open blockers / peer dependencies
 - Issue #2: root/workspace GPL-3.0-only metadata conflicts with Charter A.9 APK dependency policy. Release workflow blocks while open.
@@ -35,3 +35,12 @@
 - Added `scripts/check_gradle_licenses.py` with stdlib unit tests and integrated it into conditional Android/release workflows.
 - The validator enforces the exact Charter A.9 SPDX allowlist and fails closed for missing/unknown/copyleft license metadata.
 - APP handoff tracked in Issue #22: implement `:app:generateThirdPartyLicenses` and emit JSON + Markdown reports. No APP Gradle files are changed by PLATFORM.
+
+## Recent PLATFORM maintenance
+- PR #24 merged: status monitor now succeeds when repository Actions settings prohibit GITHUB_TOKEN from creating pull requests; it updates the dedicated status branch and emits a compare URL instead of failing.
+- PR #25 merged: generated repository status snapshot.
+- PR #26 merged: Gradle runtime license validator, eight stdlib tests, CI Guard test execution, and Android/release workflow integration. Issue #22 remains open until APP provides the Gradle task and report files.
+- PR #27 merged: owner authorization addendum persisted in docs/agent-platform/OPERATIONAL-OVERRIDES.md; original master prompt remains unchanged.
+- PR #28 merged: status monitor now refreshes on changes to agent instructions, CI/release docs, workflows, and scripts while excluding docs/STATUS.md to avoid loops.
+- GitHub Actions repository setting currently blocks Actions from creating PRs. The status workflow still pushes agent-platform/status-report; a human/connected GitHub action must create the PR unless the owner enables the repository setting.
+- Issue #14 is partially resolved on the latest CORE PR #6 head: [lib] name = "statforge" is present, but Cargo.lock remains absent; the bridge helper still fails closed until the lockfile is committed and artifact verified.

@@ -6,14 +6,14 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 |---|---|---|
 | AGEN-3 master prompt persistence | docs/agent-platform/MASTER-PROMPT.md; workspace copy | Workspace byte-compared with uploaded source |
 | P0 repository audit | docs/adr/PLATFORM-0001-strategi-ci-dan-guard.md | GitHub tree and metadata inspected |
-| P1 Rust CI | .github/workflows/ci-rust.yml | Rust run failed at CORE rustfmt; Clippy/tests/cargo-deny skipped |
+| P1 Rust CI | .github/workflows/ci-rust.yml | CORE PR #6 CI run #35: rustfmt, Clippy, and unit tests passed; cargo-deny installation was still running at last check; full job not yet green |
 | P1 CI guard | .github/workflows/ci-guard.yml | Positive ownership path passed; forbidden-path test failed as expected |
 | P2 ownership policy | .github/ownership.yml, scripts/check_ownership.py | Legitimate branch passed; deliberate violation failed; test PR closed |
 | Shared Charter | docs/CHARTER.md | Charter A copied from source |
 | Cache/trigger/concurrency | ci-rust.yml, ci-guard.yml, ci-contract.yml, ci-oracle.yml | CI guard and contract schema checks passed; cache only for existing Cargo/R/Gradle projects |
 | ELF 16 KB checker | scripts/verify_elf_alignment.sh | Script present; no APK exists to execute it against |
 | P3 native build preflight | scripts/build_android_engine.sh | Merged; fail-closed on missing Cargo.lock, cargo-ndk/UniFFI version mismatch, or non-libstatforge artifact |
-| P3 bridge Gradle module | android-app/engine-bridge/** | Blocked: APP Gradle project/engine-api absent; CORE Issue #14 open |
+| P3 bridge Gradle module | android-app/engine-bridge/** | Blocked: APP Gradle project/engine-api absent; CORE PR #6 has set lib name statforge but Cargo.lock remains absent (Issue #14) |
 | P4 R oracle | tools/oracle_r/generate_fixtures.R | PR #13 merged; CI Oracle run #10 succeeded |
 | NIST reference | NIST StRD Longley | Official data downloaded during CI; R OLS fixture generated |
 | General-method references | R datasets::sleep and datasets::PlantGrowth | One-sample t-test and one-way ANOVA fixtures generated |
@@ -22,7 +22,9 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P5 Charter schema | contracts/v1/statforge.schema.json | PR #12 merged; schema meta-validation and smoke examples passed |
 | P5 runtime contract tests | qa/contract-tests/** | Not implemented; live engine output not available |
 | P5 E2E/performance | qa/e2e/**, qa/perf/** | Blocked by absent Android app and QA project |
-| Rust license audit | deny.toml, ci-rust.yml, release.yml | Strict allowlist; Issue #2 unresolved; release workflow blocks |\n| Gradle license audit | scripts/check_gradle_licenses.py; scripts/tests/test_check_gradle_licenses.py | Validator and tests added in current PR; Android/release workflows require APP report task/output (Issue #22) |
-| P6 release | docs/release/README.md; .github/workflows/release.yml | PR #15 docs and PR #20 workflow merged; CI guard passed; Android release job is conditional and skips without project; no APK or release claimed |
-| P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml (current PR) | Script/workflow added; automatic status PR awaits merge and first scheduled/push run |
+| Rust license audit | deny.toml, ci-rust.yml, release.yml | Strict allowlist; Issue #2 unresolved; release workflow blocks |
+| Gradle license audit | scripts/check_gradle_licenses.py; scripts/tests/test_check_gradle_licenses.py | PR #26 merged; CI Guard unit tests passed; APP task/report still required (Issue #22) |
+| P6 release | docs/release/README.md; .github/workflows/release.yml | PR #15 docs and PR #20 workflow merged; release blocks Issues #2/#14/#22 and skips without Android project; no APK or release claimed |
+| P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml | PR #21/#24/#25/#28 merged; script/workflow succeeded on main, pushes report branch and compare URL; automatic PR creation blocked by repository Actions setting |
+| Owner authorization memory | docs/agent-platform/OPERATIONAL-OVERRIDES.md | PR #27 merged; original master prompt remains byte-identical |
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
