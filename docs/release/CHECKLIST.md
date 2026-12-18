@@ -12,7 +12,7 @@ Gunakan daftar ini sebelum membuat tag `v*`. Item yang belum dapat diverifikasi 
 
 ## Kualitas, lisensi, dan keamanan
 
-- [ ] Issue #2, #14, #22, dan #40 ditutup dengan bukti yang dapat diaudit.
+- [ ] Issue #2, #14, #22, #40, dan #68 ditutup dengan bukti yang dapat diaudit.
 - [ ] `cargo fmt`, Clippy, tes Rust, `cargo-deny`, tes kontrak, dan Oracle R tidak memiliki kegagalan yang belum ditangani.
 - [ ] Laporan lisensi Gradle JSON/Markdown dihasilkan; tidak ada GPL/AGPL/LGPL yang masuk APK.
 - [ ] Tidak ada secret, keystore, atau artefak build yang dikomit ke repository.
