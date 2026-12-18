@@ -28,3 +28,10 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml | PR #21/#24/#25/#28 merged; script/workflow succeeded on main, pushes report branch and compare URL; automatic PR creation blocked by repository Actions setting |
 | Owner authorization memory | docs/agent-platform/OPERATIONAL-OVERRIDES.md | PR #27 merged; original master prompt remains byte-identical |
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| P3 conditional Android bridge module | `android-app/engine-bridge/build.gradle.kts`, `README.md`, `consumer-rules.pro` | Module scaffold added in PLATFORM branch. Uses APP version catalog/shared SDK properties; native task skips if CORE workspace or lockfile is absent. Gradle execution is not yet possible because APP root Gradle project is not on `main`. |
+| P3 generated JNA runtime dependency | Conditional JNA 5.19.1 dependency in bridge Gradle file; `docs/ci/engine-bridge.md` | Version confirmed in Maven Central; official UniFFI Kotlin guide requires JNA >=5.12.0. JNA is dual licensed (LGPL OR Apache); APP must select Apache-2.0 explicitly in its license report (Issue #22). No license-gate pass claimed. |
+| P3 NativeEngineGateway | Not yet implemented | CORE FFI currently lacks the full A.7.1 method surface and APP `:engine-api` is not on `main`; no guessed adapter or production stub added. |
