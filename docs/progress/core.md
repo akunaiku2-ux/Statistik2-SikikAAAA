@@ -2,36 +2,27 @@
 
 ## Status saat ini
 
-- Fase aktif: C0 — audit sandbox dan fondasi keputusan.
+- Fase aktif: C0 — audit awal; persiapan transisi ke C1 menunggu fondasi repo.
 - Repository berhasil diakses melalui integrasi GitHub.
-- Kondisi awal: hanya `LICENSE`; belum ada implementasi Rust.
+- Kondisi awal pada `main`: hanya `LICENSE`; belum ada implementasi Rust.
 - Branch kerja: `agent-core/bootstrap`.
-- Master prompt sumber disalin ke workspace sesi di `/mnt/data/agent-workspace/AGEN-1-CORE/MASTER-PROMPT.md`.
-- Identitas sumber dicatat di `docs/agent-core/MASTER-PROMPT-REFERENCE.md`; SHA-256: `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
+- Master prompt sumber: `01-AGEN-1-CORE-mesin-rust (1).md`, SHA-256 `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`, 40,635 bytes.
+- Identitas sumber dicatat di `docs/agent-core/MASTER-PROMPT-REFERENCE.md`. Salinan kerja sesi ada di `/mnt/data/agent-workspace/AGEN-1-CORE/MASTER-PROMPT.md`; file lengkap belum disalin ke GitHub.
+- PR #1 terbuka: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/1.
 
-## Bukti audit lingkungan (2026-12-18)
+## Lingkungan eksekusi dan keputusan
 
-Pemeriksaan `command -v`:
-- `rustc`: unavailable
-- `cargo`: unavailable
-- `cargo-ndk`: unavailable
-- `ndk-build`: unavailable
-- `adb`: unavailable
-- `R`: unavailable
-- `gh`: unavailable
-- Host: `x86_64`
+Audit awal mencatat sandbox tidak memiliki `rustc`, `cargo`, `cargo-ndk`, `ndk-build`, `adb`, `R`, atau `gh`; akses DNS GitHub dari shell juga gagal. Sesuai arahan pemilik, toolchain build/test selanjutnya akan disediakan dan dijalankan pada GitHub-hosted Actions runners, bukan dipasang ke sandbox.
 
-Pemeriksaan jaringan:
-- `git ls-remote https://github.com/akunaiku2-ux/Statistik2-SikikAAAA.git HEAD`
-- Hasil: gagal, DNS `Could not resolve host: github.com`.
-- GitHub API melalui integrasi yang terhubung berhasil membaca repository dan membuat branch/file.
+Kepemilikan Charter tetap berlaku: CI/CD, Android cross-build, oracle R, QA, dan `.github/**` adalah wilayah PLATFORM. CORE tidak menulis ke wilayah tersebut.
 
-## Hasil
+## Hasil lanjutan (2026-12-18)
 
-- Branch `agent-core/bootstrap` dibuat dari `main`.
-- `docs/agent-core/MASTER-PROMPT-REFERENCE.md` ditambahkan.
-- ADR awal disiapkan pada `docs/adr/CORE-0001-arsitektur.md`.
+- Dibuat request resmi di `docs/requests/from-core/20261218-to-platform-github-toolchains.md`.
+- Dibuka GitHub Issue #3 untuk meminta PLATFORM menyediakan Rust/Cargo, Android SDK/NDK, R oracle, dan GitHub CLI pada GitHub-hosted runners: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3.
+- Acceptance criteria mencakup pinned Actions SHA, least-privilege token, Cargo fmt/clippy/test, Android arm64 dan 16 KB page-size, serta R oracle ketika fixture tersedia.
+- Tidak ada workflow palsu yang hanya mengeluarkan `echo`; tidak ada klaim tes lulus.
 
 ## Batasan dan langkah berikut
 
-Lingkungan saat ini tidak memiliki toolchain Rust atau jaringan registry. Karena itu tidak boleh mengklaim tes Cargo, pemilihan versi crate, riset Crossref/OpenAlex, Android build, atau audit lisensi dependensi sudah dilakukan. Lanjutkan implementasi melalui perubahan kecil yang dapat ditinjau; siapkan bukti build/test di CI atau lingkungan yang memiliki toolchain. Lihat `docs/blockers/core.md`.
+CORE melanjutkan pekerjaan pada wilayah miliknya. Pemilihan crate tetap mensyaratkan verifikasi versi, lisensi transitif, dan kompilasi Android sesuai A.9/B.3. Isu lisensi repository dicatat terpisah pada Issue #2.
