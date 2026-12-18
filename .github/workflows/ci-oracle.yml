@@ -54,6 +54,33 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
           python scripts/check_contract_schema.py
+      - name: Verify oracle fixture coverage and request consistency
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path('.')
+          files = sorted((root / 'tools/oracle_r/fixtures').rglob('*.json'))
+          assert len(files) >= 18, f'expected at least 18 oracle fixtures, found {len(files)}'
+          registry = json.loads((root / 'contracts/v1/method-registry.json').read_text())
+          registry_ids = {item for item in registry['methods']}
+          seen = set()
+          method_ids = set()
+          for path in files:
+              fixture = json.loads(path.read_text(encoding='utf-8'))
+              method_id = fixture['method_id']
+              assert method_id in registry_ids, f'{path}: unknown method {method_id}'
+              assert fixture['request']['method_id'] == method_id, f'{path}: request method mismatch'
+              assert fixture['request']['seed'] == fixture['seed'], f'{path}: seed mismatch'
+              assert fixture['tolerance']['abs'] >= 0 and fixture['tolerance']['rel'] >= 0
+              key = (method_id, path.stem)
+              assert key not in seen, f'{path}: duplicate case {key}'
+              seen.add(key)
+              method_ids.add(method_id)
+          print(f'Verified {len(files)} oracle fixtures across {len(method_ids)} registry method IDs')
+          PY
       - name: Detect runtime harness changes
         id: changes
         shell: bash

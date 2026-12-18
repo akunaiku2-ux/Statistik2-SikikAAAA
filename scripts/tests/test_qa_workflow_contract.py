@@ -36,6 +36,7 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("schedule:", self.oracle)
         self.assertIn('- "contracts/v1/**"', self.oracle)
         self.assertIn('- "scripts/check_contract_schema.py"', self.oracle)
+        self.assertIn("Verify oracle fixture coverage and request consistency", self.oracle)
         self.assertIn("Upload oracle fixtures", self.oracle)
         self.assertIn("retention-days: 7", self.oracle)
         self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
