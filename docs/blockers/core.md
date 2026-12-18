@@ -30,4 +30,5 @@
 - Branch API: `main.protected=false`, required checks off.
 - Risiko: perubahan dapat masuk ke main tanpa Cargo/Android/contract checks.
 - Eskalasi: Issue #3 meminta PLATFORM menyiapkan workflow dan required status checks/branch protection.
-- Status: OPEN; PR runtime berikutnya tetap draft sampai checks benar-benar tersedia dan lulus.
+- Draft PR #6: https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6.
+- Status: OPEN; PR #6 tetap draft sampai checks benar-benar tersedia dan lulus.
