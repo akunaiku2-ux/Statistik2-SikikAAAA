@@ -736,6 +736,8 @@ impl Session {
             let profile = request.get("profile").and_then(Value::as_str).unwrap_or("neutral");
             let profile_allowed = if method == "general.descriptives.summary" {
                 ["neutral","spss","stata","eviews","smartpls"].contains(&profile)
+            } else if method.starts_with("sem.") {
+                ["neutral","smartpls"].contains(&profile)
             } else {
                 ["neutral","spss","stata","eviews"].contains(&profile)
             };
