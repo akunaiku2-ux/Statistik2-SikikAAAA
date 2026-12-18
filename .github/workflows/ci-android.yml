@@ -6,6 +6,7 @@ on:
     paths:
       - "android-app/**"
       - "rust-core/**"
+      - "scripts/build_android_engine.sh"
   push:
     branches: [main]
     paths:
@@ -57,7 +58,6 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         shell: bash
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install "ndk;30.0.16248370"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - name: Set up Rust Android toolchain
