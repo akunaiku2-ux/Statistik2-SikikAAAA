@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Validate the checked-in StatForge v1 JSON Schema contract definitions."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "contracts/v1/statforge.schema.json"
+
+
+def main() -> int:
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+
+    # Positive and negative smoke checks exercise representative Charter definitions.
+    valid_request = {
+        "contract": "1.0",
+        "method_id": "general.reg.ols",
+        "dataset_id": "sample.panel_econ_did",
+        "profile": "neutral",
+        "roles": {"dependent": ["y"], "predictors": ["x1", "x2"]},
+        "options": {},
+        "seed": 42,
+    }
+    validator.validate(valid_request, schema=schema["$defs"]["request"])
+    invalid_request = {**valid_request, "profile": "unknown"}
+    if not list(validator.iter_errors(invalid_request, schema=schema["$defs"]["request"])):
+        raise AssertionError("invalid profile unexpectedly passed request schema")
+
+    valid_error = {
+        "code": "E_METHOD_NOT_IMPLEMENTED",
+        "message_id": "Metode belum tersedia",
+        "message_en": "Method is not implemented",
+        "suggested_actions": [],
+        "details": {},
+        "technical": "",
+    }
+    validator.validate(valid_error, schema=schema["$defs"]["error"])
+
+    valid_poll = {"state": "running", "progress": 25, "stage": "estimating"}
+    validator.validate(valid_poll, schema=schema["$defs"]["jobPoll"])
+
+    print(f"JSON Schema valid: {SCHEMA_PATH.relative_to(ROOT)}")
+    print("Contract smoke checks: request valid/invalid, error, job poll")
+    print("NOTE: no live Rust engine output was available; runtime contract conformance is not claimed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
