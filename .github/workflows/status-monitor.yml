@@ -42,6 +42,8 @@ jobs:
           fetch-depth: 0
       - name: Prepare status branch
         run: git switch -C agent-platform/status-report
+      - name: Report GitHub CLI version
+        run: gh --version
       - name: Validate status script syntax
         run: bash -n scripts/status.sh
       - name: Generate docs/STATUS.md
