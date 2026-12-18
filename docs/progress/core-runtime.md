@@ -2,7 +2,7 @@
 
 ## Current branch
 - Branch: `agent-core/c1-runtime`.
-- Initial base at branch creation: `559528842906fa89c21c3093cb91eb47e4c2d788`; branch later synchronized with latest main (`4c51a394695f15e122a79ac3af8ab9c23e84d274`) through merge commit `a80047f5b90e87234070122d936463b2393a1f31`.
+- Initial base at branch creation: `559528842906fa89c21c3093cb91eb47e4c2d788`; branch later synchronized with latest main (`ef6b27fd28a1b3861096fafd833c670281c7423`) through merge commit `911594eab0744502b0e54f26bcbed6776d60a543`.
 - Master prompt: `docs/agent-core/MASTER-PROMPT.md`; source SHA-256 `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
 
 ## Implemented source in this increment

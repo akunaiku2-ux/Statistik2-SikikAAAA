@@ -6,7 +6,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 |---|---|---|
 | A.3 autonomy/progress | CORE progress and blocker files are maintained; work continues without waiting for PLATFORM | Applied, ongoing |
 | A.4 path ownership | Current branch writes only `rust-core/**` and CORE-owned docs | Applied |
-| A.5 Git workflow | PR #1 and PR #4 merged; draft PR #6 contains current runtime work; branch `agent-core/c1-runtime` synchronized with latest main by merge commit `bb1de3122c560520f5ebddbeaefc06a9c743b42f`; no direct main writes | Partial; PR #4 merged without CI evidence by external action |
+| A.5 Git workflow | PR #1 and PR #4 merged; draft PR #6 contains current runtime work; branch `agent-core/c1-runtime` synchronized with latest main by merge commit `911594eab0744502b0e54f26bcbed6776d60a543`; no direct main writes | Partial; PR #4 merged without CI evidence by external action |
 | A.6 cross-agent communication | Issue #2 license; Issue #3 GitHub-hosted toolchain/branch protection | Open |
 | A.7.1 engine_info | `stat-ffi::engine_info` | Implemented in source; compiled/tested by GitHub CI run #33 |
 | A.7.1 list_methods | Complete 121-ID registry, truthful implemented/planned statuses | Compiled/tested by GitHub CI run #33; rich metadata still partial |

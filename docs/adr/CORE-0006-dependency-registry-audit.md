@@ -21,7 +21,7 @@ The initial workspace pin `serde = 1.0.229` was yanked and was corrected to `=1.
 
 ## CI dependency-policy evidence
 
-GitHub CI Rust run #33 on commit `6cbb1859926953ea4c4f82c07dad40b3ec140694` ran cargo-deny 0.22.3:
+GitHub CI Rust run #35 on synchronized PR head `911594eab0744502b0e54f26bcbed6776d60a543` ran cargo-deny 0.22.3:
 - `advisories ok`
 - `bans ok`
 - `sources ok`

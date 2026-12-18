@@ -4,7 +4,7 @@
 - Peran: AGEN-1 / CORE.
 - Master prompt lengkap: `docs/agent-core/MASTER-PROMPT.md`.
 - SHA-256 sumber: `48e9ce5685f4dc250273d828ecdfd9af36fdec7ec128d1de531f5b448ff1b42e`.
-- Branch aktif: `agent-core/c1-runtime`; sinkronisasi main terbaru (`4c51a394695f15e122a79ac3af8ab9c23e84d274`, Android/Oracle workflow bootstrap PLATFORM) tercatat melalui merge commit `a80047f5b90e87234070122d936463b2393a1f31`.
+- Branch aktif: `agent-core/c1-runtime`; sinkronisasi main terbaru (`ef6b27fd28a1b3861096fafd833c670281c7423`, Android/Oracle workflow bootstrap PLATFORM) tercatat melalui merge commit `911594eab0744502b0e54f26bcbed6776d60a543`.
 - Semua perubahan pada branch ini berada di `rust-core/**` dan dokumentasi CORE-owned.
 
 ## Status fase
