@@ -1,20 +1,25 @@
-# CI/CD — kondisi awal
+# CI/CD — kondisi terverifikasi dan rencana aktivasi
 
-## Workflow yang aktif pada branch bootstrap
+## Workflow yang tersedia
+- `ci-rust.yml`: Rust formatting, Clippy, unit tests, dan cargo-deny untuk workspace Rust yang sudah ada.
+- `ci-guard.yml`: actionlint, parsing YAML, ownership enforcement, pemindaian pola secret sederhana, dan batas ukuran berkas.
+- `ci-contract.yml`: validasi meta-schema JSON Schema dan smoke examples dari Charter v1.
 
-- `ci-rust.yml`: menjalankan format, Clippy, unit test, dan cargo-deny untuk workspace Rust yang memang sudah ada.
-- `ci-guard.yml`: lint workflow dengan actionlint, parsing YAML, enforcement kepemilikan branch, pemindaian pola secret sederhana, dan batas ukuran file.
+## Trigger dan penghematan kuota
+- Push hanya ke `main`; pull request hanya ketika targetnya `main`.
+- Rust CI dibatasi ke `rust-core/**` dan `qa/**`; kontrak schema hanya ke `contracts/v1/**` dan validatornya.
+- Concurrency memakai workflow + ref dan membatalkan run lama pada ref yang sama.
+- Job memiliki timeout dan token read-only.
+- Cargo cache digunakan karena Cargo workspace terdeteksi. Gradle/R cache belum dipasang karena `android-app/` dan `tools/oracle_r/` belum ada di `main`.
+- Tes emulator, matrix ABI, dan retensi artefak belum relevan sebelum APK benar-benar dapat dibangun.
 
-## Trigger dan kuota
+## Batas validasi kontrak
+`ci-contract.yml` saat ini hanya membuktikan bahwa JSON Schema valid dan contoh representatif sesuai/tidak sesuai skema. Ia **belum** menguji keluaran runtime Rust. Pengujian runtime harus memanggil entry point JSON mesin melalui `run_method`/Job poll dari harness independen setelah CORE runtime dan direktori `qa/` tersedia.
 
-- Push hanya ke `main`; pull request hanya bila targetnya `main`.
-- `paths` membatasi Rust CI ke `rust-core/**` dan `qa/**` saja; perubahan konfigurasi saja tidak membangun ulang Rust.
-- Concurrency memakai workflow + ref dan membatalkan pekerjaan lama pada ref yang sama.
-- Semua job memiliki timeout.
-- Belum ada cache Gradle atau R karena direktori/proyeknya belum ada pada `main`. Cache Cargo memakai Swatinem/rust-cache.
-- Belum ada emulator atau artefak build sehingga belum ada matrix ABI maupun retention artefak.
-- Oracle, contract runtime, Android, ELF, dan release workflows ditambahkan saat path dan kontrak implementasinya tersedia, bukan sebagai placeholder yang berpura-pura menguji.
+## Workflow yang akan diaktifkan ketika dependensi hadir
+- Android: debug unit test/lint/assemble pada PR; release hanya pada push `main`; Gradle cache hanya setelah wrapper/project Gradle hadir.
+- Oracle R: setup R dan dependensi CRAN hanya setelah `tools/oracle_r/` berisi skrip dan fixture nyata.
+- Release: APK arm64 dengan pemeriksaan ELF 16 KB; tidak menghasilkan artefak palsu bila proyek Android tidak ada.
 
 ## Troubleshooting
-
-Buka tab Actions pada PR. Jika `CI Guard` gagal, periksa pesan actionlint/YAML atau path yang melanggar ownership. Jika `CI Rust` gagal pada cargo-deny, periksa lisensi dan advisory; GPL-3.0 pada metadata workspace saat ini sengaja tidak diizinkan dan ditangani oleh Issue #2.
+Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau path yang melanggar ownership. Untuk Rust, periksa output tahap pertama yang gagal; kegagalan rustfmt pada CORE-owned source dilaporkan melalui Issue #9 dan tidak diperbaiki oleh PLATFORM.
