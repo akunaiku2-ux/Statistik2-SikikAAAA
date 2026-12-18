@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   schema:
-    name: Validate Charter v1 schemas and live engine output
+    name: Validate Charter schemas and conditional live engine output
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
