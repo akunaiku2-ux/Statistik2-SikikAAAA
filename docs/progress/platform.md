@@ -157,3 +157,12 @@
 - After PR #59 fixed the SDK action, APP PR #53 run #50240889009 passed JDK, Android SDK, SDK diagnostics, Gradle setup, and wrapper verification. The next step failed while configuring app/build.gradle.kts because org.jetbrains.kotlin.android v2.5.0 is obsolete under AGP 9.0 built-in Kotlin. Exact reproduction is tracked in APP Issue #68.
 - Issue #54 (SDK action failure) was closed after this run proved SDK setup succeeds. Issue #22 remains open because the Gradle license report task did not complete; JVM tests, lint, and assembleDebug were skipped.
 - PLATFORM release gate now blocks Issue #68 as well as #2/#14/#22/#40. APP source was not modified by PLATFORM.
+
+
+## Audit master prompt AGEN-1 CORE (lanjutan sesi pemilik, 2026-12-18)
+
+- Konteks: pemilik meminta audit apakah seluruh tugas di master prompt AGEN-1 CORE sudah dijalankan Agen 3, diverifikasi terhadap keadaan GitHub nyata, lalu melanjutkan sisa pekerjaan.
+- Temuan utama: DoD B.5 (harness oracle) dan B.6 (tes kontrak runtime) kini ada di `main` melalui PR #43 sesi PLATFORM lain (06:09Z) — isi awal `qa/` disusun di PR #38 sesi ini lalu ditutup dan disupersede; `scripts/validate_engine_outputs.py`, gate `ci-contract`, dan harness `ci-oracle` juga sudah diadopsi dengan desain deferal `--locked` milik sesi lain (diperkuat kembali di #48).
+- Bukti CI `main` setelah #43, dibaca langsung dari `gh run list` (bukan klaim): CI Rust run 50237649181 `success`; CI Contract Schemas 50237648950 `success`; CI Oracle R 50237649002 `success`; CI Guard 50237649007 `success`. Ketika lockfile belum bisa direkan, gerbang menampilkan `::notice`/step summary "deferred … Issue #14" — status skip dilaporkan sebagai skip, bukan pass.
+- Integritas sumber master prompt: salinan byte-identik lampiran pemilik (SHA-256 `48e9ce56…ff1b42e`) tersimpan pada sesi ini dan pada riwayat commit branch audit; perbaikan byte-file `docs/agent-core/MASTER-PROMPT.md` di `main` (newline akhir kurang1 byte) dijalur wilayah CORE sesuai tinjauan lingkup PR #57 — tidak disentuh di PR ini.
+- Rekonsiliasi lintas-agen: PR ini hanya menyentuh dua berkas progres PLATFORM; tidak ada gerbang, workflow, atau dokumentasi sesi lain yang dihapus atau dimodifikasi.
