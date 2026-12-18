@@ -55,6 +55,21 @@
 - Issue #3 is partially fulfilled by active GitHub-hosted Rust, Android-conditional, and R-oracle workflows. Branch-protection state remains unverified because the integration cannot read the required repository settings endpoint (403); no protection is claimed.
 
 
+## P4 oracle — perluasan metode implemented
+- Menambahkan fixture R untuk `general.descriptives.summary`, satu dari dua method ID yang ditandai implemented pada CORE PR #6.
+- Fixture menggunakan vektor `[1, 2, 3, 4, NA]`, missing count eksplisit, sample SD/SE, kuantil R type 7, skewness dan excess kurtosis momen-populasi agar sesuai definisi `stat-engine::descriptive_summary`.
+- Generator kini menulis empat keluarga fixture. Hasil R dan validasi schema menunggu CI Oracle pada PR ini; belum ada klaim konformansi Rust.
+
+
+## Siklus lanjutan — 2026-12-18 (setelah PR #31)
+
+- PR #31 telah digabung ke `main` (merge commit `36cccfb0457a9c4f33b2fc701a283a61a3e49bf1`). CI Rust menghasilkan lockfile hanya bila resolusi Cargo berhasil, lalu mengunggahnya sebagai artefak 7 hari. Pengujian pada `main` tetap gagal sebelum artefak terbentuk karena manifest baseline masih meminta `serde 1.0.229` yang yanked; PLATFORM tidak mengubah `rust-core/**`. Temuan dicatat pada Issue #14. Jangan menyatakan Cargo.lock telah tersedia.
+- PR #32 menambahkan referensi R untuk `general.descriptives.summary` (mean, sample SD/SE, median, kuartil Type 7/IQR, skewness, excess kurtosis, dan missing count) sebagai fixture pembanding independen. Generator R dan schema fixture berjalan pada CI; fixture bukan bukti konformansi Rust karena harness runtime belum tersedia.
+- CI awal PR #32 menemukan ketidakcocokan wire format: `jsonlite` mengodekan `options` kosong sebagai array `[]`, sedangkan Charter mensyaratkan objek `{}`. Perbaikan pada commit `af36bf6d4e28bd0645a127d74294e1a4d365ea38` menormalkan field tersebut setelah serialisasi tanpa mengubah schema. CI Oracle run #50232590605 dan CI Guard #50232590659 selesai sukses pada commit `9f4d2ec3f3ff6a93fd5a2c5d65f7dfc2155e62b0`. Empat fixture dihasilkan, lolos validasi schema, dan artefak `statforge-oracle-fixtures` (3.395 bytes) diunggah dengan retensi 7 hari. PR #32 kemudian digabung squash ke `main` pada commit `dfbaefd5335467da335451434b15709d672bf510`.
+- Inventaris `main` terkini: Cargo workspace dan `tools/oracle_r/` ada; proyek `android-app/` dan direktori `qa/` belum tersedia. Karena itu bridge Gradle/NativeEngineGateway, harness Rust-vs-R, tes kontrak runtime, E2E emulator, benchmark, dan APK belum dapat dijalankan.
+- Issue terbuka yang relevan: #2 (kebijakan lisensi GPL), #3 (toolchain/branch protection), #14 (lockfile/bridge handoff), dan #22 (laporan lisensi Gradle dari APP). Release tetap fail-closed; tidak ada APK/release yang diklaim.
+
+
 ## P3 preparation — conditional Gradle bridge module (2026-12-18)
 
 - Branch `agent-platform/engine-bridge-prep` prepares `android-app/engine-bridge/build.gradle.kts`, `README.md`, and `consumer-rules.pro`, plus the updated `docs/ci/engine-bridge.md`.
