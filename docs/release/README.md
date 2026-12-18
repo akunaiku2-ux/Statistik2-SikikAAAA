@@ -22,7 +22,7 @@ Saat Android project hadir, workflow release akan menggunakan Android keystore d
 
 Jika seluruh secret tersedia, build release ditandatangani dengan keystore tersebut. Jika tidak tersedia, hanya APK debug-signed yang boleh diunggah dan harus diberi label jelas sebagai build non-release. Jangan pernah membuat atau mengklaim APK release dari debug signing.
 
-Pengisian/rotasi secret keystore merupakan satu-satunya langkah rilis yang memerlukan pemilik manusia; secret tidak boleh dicetak ke log atau disimpan di repository.
+Workflow mendekode `ANDROID_KEYSTORE_BASE64` ke file sementara runner dan meneruskan path melalui environment `ANDROID_KEYSTORE_PATH`; konfigurasi signing Gradle milik APP harus membaca path/password/alias dari environment tersebut.\n\nPengisian/rotasi secret keystore merupakan satu-satunya langkah rilis yang memerlukan pemilik manusia; secret tidak boleh dicetak ke log atau disimpan di repository.
 
 ## Gerbang lisensi
 
