@@ -227,3 +227,4 @@ Kontrak A.7–A.8 dibekukan sebagai **v1**. Perubahan hanya **aditif** (field op
 - Pemilik adalah mahasiswa Administrasi Publik berbahasa Indonesia dan Inggris; ia bukan pengkode. Semua dokumentasi untuk manusia harus jelas, dan pekerjaan harus berjalan tanpa campur tangannya.
 
 ---
+
