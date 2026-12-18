@@ -205,7 +205,10 @@ mod tests {
                 Some(1.7e308),
             ],
         };
-        assert_eq!(descriptive_summary(&column), Err(super::EngineError::NumericOverflow));
+        assert!(matches!(
+            descriptive_summary(&column),
+            Err(super::EngineError::NumericOverflow)
+        ));
     }
 
     #[test]
