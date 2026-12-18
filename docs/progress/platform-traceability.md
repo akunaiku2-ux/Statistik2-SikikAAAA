@@ -55,3 +55,10 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | APP license-report contract | Issue #22 | Updated to require `selected_license` for multi-license metadata and explicit Apache-2.0 selection for JNA. APP report/task remains absent. |
 | Conditional Android bridge scaffold | `android-app/engine-bridge/**`, `docs/ci/engine-bridge.md` | PR #35 merged. CI Guard passed; Android workflow skipped because APP Gradle root/wrapper/settings are absent. No native build or APK proof. |
 | Descriptive statistics R oracle fixture | `tools/oracle_r/generate_fixtures.R` | PR #32 merged; Oracle R + CI Guard passed, four fixture files schema-validated, 3,395-byte artifact uploaded. No Rust runtime comparison. |
+
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| Build native bridge before APP Gradle wrapper exists | `.github/workflows/ci-android.yml` | Pending PR #41. Native build detection is independent of Gradle wrapper; requires both bridge modules and committed Cargo.lock, then uploads .so + generated bindings for 7 days. |
+| Manual Rust lockfile artifact run | `.github/workflows/ci-rust.yml` | Pending PR #41. Adds workflow_dispatch; no dispatch was run in this cycle. |
+| Fail-closed main APK prerequisite | `.github/workflows/ci-android.yml` | Pending PR #41. Main push fails before signing/build if bridge modules or committed Cargo.lock are missing. |
