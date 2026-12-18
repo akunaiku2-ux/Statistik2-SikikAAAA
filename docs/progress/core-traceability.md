@@ -29,7 +29,7 @@ Status: interim implementation map for C0/C1. This is **not** the two-pass Compl
 | A.7.4 method catalogue | 121 IDs; only summary and OLS implemented | Partial; slot/options/reference details for all methods incomplete |
 | A.7.5 Smart Variable Type Guard | Basic required roles, profile, seed, dataset and zero-variance predictor checks | Partial |
 | A.7.6 BridgeError/error codes | UniFFI `BridgeError::Failure { error_json }`, common JSON error shape | Partial; all codes and panic-boundary integration need compile/contract verification |
-| A.7.7 sample datasets | Four fixed IDs, deterministic small synthetic fixtures | Partial; C2-quality benchmark samples not yet complete |
+| A.7.7 sample datasets | Four fixed IDs, deterministic embedded JSON fixtures loaded with `include_bytes!` | Partial; C2-quality benchmark samples not yet complete |
 | B.2 workspace | Five required crates | Implemented in source; uncompiled |
 | B.3 numerical foundation | SVD OLS and rank/finite/dimension guards; edge tests | Partial; QR/Cholesky/Eigen, proptest, residual tests, cluster/panel edge cases absent |
 | B.4 data engine/I/O | Numeric Dataset, row pagination, basic edit, undo/redo | Partial; Polars/I/O/format adapters/transforms/labels/missing codes absent |
