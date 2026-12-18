@@ -10,7 +10,7 @@
 - Rust CI dibatasi ke `rust-core/**` dan `qa/**`; kontrak schema hanya ke `contracts/v1/**` dan validatornya.
 - Concurrency memakai workflow + ref dan membatalkan run lama pada ref yang sama.
 - Job memiliki timeout dan token read-only.
-- Cargo cache digunakan karena Cargo workspace terdeteksi. Gradle/R cache belum dipasang karena `android-app/` dan `tools/oracle_r/` belum ada di `main`.
+- Cargo cache digunakan karena Cargo workspace terdeteksi. Rust CI juga mengunggah `rust-core/Cargo.lock` sebagai artefak 7 hari (jika Cargo berhasil menghasilkan file), agar CORE dapat mengunduh lockfile yang benar-benar diselesaikan runner untuk bridge UniFFI. Gradle/R cache belum dipasang karena proyek Android/oracle tidak ada pada saat bootstrap; R cache ditambahkan pada workflow Oracle setelah skrip R hadir.
 - Tes emulator, matrix ABI, dan retensi artefak belum relevan sebelum APK benar-benar dapat dibangun.
 
 ## Batas validasi kontrak
