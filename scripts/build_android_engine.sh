@@ -7,11 +7,13 @@ LOCK="$ROOT/rust-core/Cargo.lock"
 ANDROID_PROPS="$ROOT/android-app/gradle.properties"
 OUT="$ROOT/android-app/engine-bridge/build/native/jniLibs"
 BINDINGS_OUT="$ROOT/android-app/engine-bridge/build/generated/uniffi"
+BINDGEN_CONFIG="$ROOT/android-app/engine-bridge/uniffi.toml"
 
 fail() { echo "ERROR: $*" >&2; exit 2; }
 
 [[ -f "$MANIFEST" ]] || fail "Rust workspace not found: $MANIFEST"
 [[ -f "$LOCK" ]] || fail "rust-core/Cargo.lock is required for reproducible UniFFI version resolution (CORE-owned; see Issue #14)."
+[[ -f "$BINDGEN_CONFIG" ]] || fail "PLATFORM UniFFI binding config is missing: $BINDGEN_CONFIG"
 command -v cargo >/dev/null 2>&1 || fail "cargo is required."
 command -v cargo-ndk >/dev/null 2>&1 || fail "cargo-ndk is required; install it in the CI/dev toolchain."
 CARGO_NDK_VERSION=$(cargo-ndk --version 2>&1)
@@ -50,8 +52,19 @@ if [[ ! -f "$LIB" ]]; then
   fail "Expected libstatforge.so. CORE must expose the Charter A.7.1 cdylib name; see Issue #14."
 fi
 
-uniffi-bindgen generate --library "$LIB" --language kotlin --out-dir "$BINDINGS_OUT"
+# UniFFI 0.33.0 auto-detects a positional .so as library mode. Its --library
+# option is a deprecated boolean flag, not an option that takes the library path.
+uniffi-bindgen generate --language kotlin --out-dir "$BINDINGS_OUT" \
+  --config "$BINDGEN_CONFIG" --no-format "$LIB"
 find "$BINDINGS_OUT" -type f -name '*.kt' -print -quit | grep -q . || fail "UniFFI did not emit Kotlin sources."
+
+# A missing package override must fail here, before Gradle compiles the bridge.
+[[ -d "$BINDINGS_OUT/id/statforge/bridge" ]] || fail "UniFFI bindings are not under id/statforge/bridge; check android-app/engine-bridge/uniffi.toml."
+PACKAGE_LINES=$(grep -R -h --include='*.kt' '^package ' "$BINDINGS_OUT" || true)
+[[ -n "$PACKAGE_LINES" ]] || fail "Generated Kotlin sources have no package declaration."
+while IFS= read -r package_line; do
+  [[ "$package_line" == "package id.statforge.bridge" ]] || fail "Unexpected generated Kotlin package: $package_line"
+done <<< "$PACKAGE_LINES"
 
 LOAD_ALIGNMENTS=$(readelf -lW "$LIB" | awk '$1 == "LOAD" { print $NF }')
 [[ -n "$LOAD_ALIGNMENTS" ]] || fail "No PT_LOAD segments found in $LIB."

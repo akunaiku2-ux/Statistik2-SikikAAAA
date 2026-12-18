@@ -89,3 +89,13 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | One-time signing handoff | `docs/release/README.md` | Documents four required GitHub Actions secrets, secure Base64 handling, debug-signed fallback boundary, and no-credential-in-repo rule. No signing secret is assumed to exist and no APK is claimed. |
 
 | P6 release artifact generation | `.github/workflows/release.yml`, `scripts/tests/test_qa_workflow_contract.py`, `docs/release/README.md`, `docs/release/CHECKLIST.md` | Release gate includes Issues #2/#14/#22/#40; release notes from all three agent progress docs, portable APK SHA-256, license assets, `--verify-tag`, debug-signed prerelease warning. CI Guard validates workflow/tests; no APK/release claimed. |
+
+| Requirement audit 2026-12-18 | Implementation | Evidence / state |
+|---|---|---|
+| Master prompt persisted byte-for-byte | `docs/agent-platform/MASTER-PROMPT.md`, `scripts/tests/test_charter_copy.py` | Local `cmp` and SHA-256 match the uploaded 42,665-byte source; hash regression test added. CI Guard pending on the new PR. |
+| Charter issue labels | GitHub labels `for:core`, `for:app`, `for:platform` | Created and applied to Issues #2/#3, #14/#40, and #22/#42; metadata change, not a runtime test. |
+| Oracle fixture breadth | `tools/oracle_r/generate_fixtures.R`, `tools/oracle_r/README.md` | Generator now defines 18 deterministic base-R cases. R execution/schema artifact must be confirmed by CI Oracle; no Rust numeric conformance claimed. |
+| Oracle scheduling and change triggers | `.github/workflows/ci-oracle.yml` | Manual dispatch, weekly schedule, and schema/validator path filters added; YAML parsed locally, actionlint delegated to CI Guard. |
+| Honest QA report | `qa/oracle-harness/src/{lib,main}.rs` | Implemented count now derives from catalog statuses; unavailable differential comparison cannot produce a numeric PASS message. Rust compile/test remains CI-gated by CORE lockfile resolution. |
+| ELF alignment verification | `scripts/verify_elf_alignment.sh`, `scripts/tests/test_verify_elf_alignment.py` | Local tests passed for aligned/unaligned ELF and missing-native APK cases; shell entrypoint executable modes fixed. This tests the checker, not an Android APK build. |
+| Repository status registry count | `scripts/status.sh` | Frozen A.8 registry count is reported separately from unavailable runtime implemented/planned counts. |

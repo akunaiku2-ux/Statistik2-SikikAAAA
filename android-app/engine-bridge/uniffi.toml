@@ -1,0 +1,13 @@
+# PLATFORM-owned UniFFI 0.33.0 binding configuration.
+# The key is the Rust library namespace from rust-core/stat-ffi [lib] name =
+# "statforge" (not the Cargo package name "stat-ffi"). This global override
+# keeps generated bindings in the package required by Charter A.7.1 without
+# modifying CORE-owned crate files.
+[crates.statforge.bindings.kotlin]
+package_name = "id.statforge.bridge"
+cdylib_name = "statforge"
+android = true
+# The shared Android contract currently has minSdk 26. This option is also
+# safe when APP raises minSdk later and avoids generated Cleaner compatibility
+# issues on older Android runtimes.
+java_8_compatible = true

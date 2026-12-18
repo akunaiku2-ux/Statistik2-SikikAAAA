@@ -2,17 +2,17 @@
 
 ## Workflow aktif
 
-- `.github/workflows/ci-guard.yml`: actionlint, YAML, ownership, secret-pattern, ukuran berkas, dan tes Python PLATFORM.
+- `.github/workflows/ci-guard.yml`: actionlint, YAML, ownership, secret-pattern, ukuran berkas, tes Python PLATFORM, dan tes checker ELF dengan fixture ELF/APK sementara. Entry point shell PLATFORM harus executable; mode tersebut diuji agar workflow tidak gagal karena permission denied.
 - `.github/workflows/ci-rust.yml`: deteksi perubahan workspace; Rust fmt/Clippy/test/cargo-deny untuk CORE; format/Clippy/test workspace QA bila lockfile CORE tersedia; unggah lockfile runner sebagai artefak 7 hari.
-- `.github/workflows/ci-oracle.yml`: jalankan generator R, validasi fixture JSON, lalu jalankan generator R dan validasi skema, lalu mencoba lockfile CORE sementara untuk perubahan runtime; readiness harness berjalan bila resolusi berhasil. Hanya blocker versi yanked yang dikenal ditunda secara eksplisit.
-- `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; mencoba lockfile CORE sementara untuk perubahan runtime dan menjalankan tes kontrak FFI hidup bila resolusi berhasil; blocker yanked yang dikenal dilaporkan sebagai defer.
+- `.github/workflows/ci-oracle.yml`: jalankan generator R (18 kasus deterministik saat ini), validasi fixture JSON, lalu coba lockfile CORE sementara untuk perubahan runtime; readiness harness berjalan bila resolusi berhasil. Workflow juga dapat dijalankan manual dan sekali seminggu, dan perubahan schema fixture/validator memicu validasi ulang. Hanya blocker versi yanked yang dikenal ditunda secara eksplisit.
+- `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; coba lockfile CORE sementara untuk perubahan runtime dan jalankan tes kontrak FFI hidup bila resolusi berhasil; blocker yanked yang dikenal dilaporkan sebagai defer.
 - `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
 - `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; gate lisensi/bridge tetap fail-closed.
 - `.github/workflows/status-monitor.yml`: membuat ringkasan status pada branch `agent-platform/status-report`.
 
 ## Trigger dan penghematan kuota
 
-- Pull request hanya ditargetkan ke `main`; push berat dibatasi dengan path filter per teknologi.
+- Pull request hanya ditargetkan ke `main`; push berat dibatasi dengan path filter per teknologi. Oracle memiliki jadwal mingguan terpisah untuk refresh penuh fixture yang tersedia; PR tetap memakai filter path.
 - Concurrency menggunakan workflow + ref dan membatalkan run lama pada PR/ref yang sama. Workflow rilis tidak membatalkan rilis yang sedang berjalan.
 - Setiap job memiliki timeout; permissions default read-only kecuali workflow rilis.
 - Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia.

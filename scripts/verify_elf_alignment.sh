@@ -11,7 +11,10 @@ command -v readelf >/dev/null || { echo "readelf is required" >&2; exit 2; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-unzip -q "$apk" 'lib/*/*.so' -d "$tmp"
+if ! unzip -q "$apk" 'lib/*/*.so' -d "$tmp" 2>/dev/null; then
+  echo "No native .so libraries found in APK (or the archive could not be read): $apk" >&2
+  exit 1
+fi
 mapfile -t libs < <(find "$tmp" -type f -name '*.so' -print | sort)
 if [[ ${#libs[@]} -eq 0 ]]; then
   echo "No native .so libraries found in APK: $apk" >&2
