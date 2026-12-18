@@ -26,8 +26,8 @@
 - Gradle Wrapper checksum: `./gradlew` lolos `bash -n`; wrapper JAR SHA-256 cocok dengan checksum resmi Gradle; distribution checksum resmi dipin.
 - `git diff --check`: dijalankan sebelum commit perubahan dokumentasi; ulangi pada pemeriksaan final.
 - Pemeriksaan Java/Gradle lokal: `java`, `javac`, `gradle` tidak ditemukan. Sesuai arahan pemilik, build dipicu di GitHub melalui PR #53.
-- Run #50240889009 menampilkan error Gradle eksplisit: plugin `org.jetbrains.kotlin.android` tidak diperlukan sejak AGP 9.0 dan harus dihapus dari `app/build.gradle.kts` (Issue #68). SDK/JDK dan wrapper berhasil; license step gagal sebelum tes/lint/assemble.
-- Run #50241941223 pada head lama `ba70ddb` masih gagal di license step karena plugin tersebut masih ada; tidak dianggap bukti terhadap koreksi baru. Setelah koreksi AGP 9, GitHub API mencapai rate-limit sehingga status run baru belum bisa dibaca saat catatan ini ditulis.
+- Run #50240889009 menampilkan error Gradle eksplisit: plugin `org.jetbrains.kotlin.android` tidak diperlukan sejak AGP 9.0 dan harus dihapus (Issue #68). SDK/JDK dan wrapper berhasil; license step gagal sebelum tes/lint/assemble.
+- Setelah koreksi plugin, run #50242411892 pada head `9739fa3` masih gagal di composite license step. Log terperinci gagal diambil (`gh run view --log-failed` EOF; halaman Actions hanya memperlihatkan exit code). Untuk run berikut, task Gradle menambahkan finalizer yang memunculkan rantai penyebab ke workflow annotation dan step summary. Belum ada tes/lint/assemble yang berjalan atau lulus.
 - CI Guard `50241634706` lulus. SDK issue #54 ditutup setelah PR PLATFORM #59 terbukti lulus setup.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v`: **33 tes lulus** (tes repo/platform, bukan tes Android/Kotlin).
 

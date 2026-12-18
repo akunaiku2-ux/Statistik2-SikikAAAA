@@ -39,7 +39,7 @@
 | Output APA, sitasi, grafik, ekspor tabel/SVG/PNG | ⏳ | Belum dimulai |
 | Model Canvas lengkap, undo/redo, auto-save | ⏳ | Belum dimulai |
 | Poles: lokalisasi UI, aksesibilitas, haptik, AMOLED, adaptive/tablet | ⏳ | Belum dimulai |
-| Issue #22: report lisensi dependency Gradle | 🟡 | Formatter SPDX Python + task Gradle ada di PR #53; GitHub run #50240889009 gagal sebelum task report karena plugin Kotlin Android obsolete (Issue #68). Perlu CI rerun setelah plugin dihapus |
+| Issue #22: report lisensi dependency Gradle | 🟡 | Formatter SPDX Python + task Gradle ada di PR #53; run #50242411892 tetap gagal pada composite report setelah koreksi Kotlin. Root cause belum terlihat dari log; finalizer diagnostic ditambahkan untuk memperjelas run berikutnya |
 | Enam hukum UX, 3-tap-to-first-result | ⏳ | Belum diimplementasikan/dibuktikan dengan tes |
 | Zero dead UI/semua metode implemented dapat dijalankan | ⏳ | Skeleton bukan aplikasi fungsional |
 | Completion Audit dua putaran | 🚫 | Belum dilakukan; seluruh DoD belum tercapai |
