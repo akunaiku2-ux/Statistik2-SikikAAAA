@@ -106,6 +106,9 @@ tasks.register("generateThirdPartyLicenses") {
             }
         }
         outputDir.resolve("THIRD_PARTY_LICENSES.md").writeText(markdown)
+        System.getenv("GITHUB_STEP_SUMMARY")?.let { summaryFile ->
+            File(summaryFile).appendText(markdown, Charsets.UTF_8)
+        }
         println("Wrote ${components.size} runtime dependencies to ${jsonFile.absolutePath}")
     }
 }

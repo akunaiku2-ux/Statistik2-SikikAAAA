@@ -8,7 +8,7 @@
 |---|---|---|
 | Simpan master prompt penuh dalam repo sebagai memori | `docs/agent-app/MASTER-PROMPT.md` | SHA-256 terverifikasi sama dengan attachment sebelumnya: `c8fc1aa174e7b88b905566d5066519a21c1a15c175f336d35e85f47da6aa69a7` ✅ |
 | Mulai siklus dengan fetch, progres, blockers, issue dan request scan | `docs/progress/app.md` | Fetch terbaru dan issue #42/#22 diperiksa; request lintas agen belum perlu aksi APP ✅ |
-| Audit JDK/SDK/Gradle/emulator | `docs/progress/app.md` | Sandbox saat ini tidak menemukan Java/Gradle/SDK; build terhalang 🚫 |
+| Audit JDK/SDK/Gradle/emulator | `docs/progress/app.md` | Lokal tidak ada toolchain, tetapi GitHub Hosted berhasil menyiapkan JDK/SDK/Gradle dan menjalankan `./gradlew --version` di run #50240431986 ✅ |
 | Pelajari 6 referensi, lisensi/atribusi, sintesis desain | `docs/design/**`, `docs/adr/APP-0001-*` | Deliverable sebelumnya ada; detail belum di-fetch ulang sesi ini, klaim API M3E dikoreksi menjadi belum terverifikasi 🟡 |
 
 ## A1 Walking Skeleton
@@ -26,8 +26,8 @@
 | UI awal 4 workspace + mesin absen jujur | `app/.../MainActivity.kt` | Navigasi Compose kerangka; belum adaptive, belum fitur workspace dan belum compile 🟡 |
 | Fake gateway di tes, hasil end-to-end sample, test UI | `src/test`, `src/androidTest` | Belum dibuat ⏳ |
 | Tema API Material 3 Expressive terverifikasi | `core-designsystem`, ADR | Belum diimplementasi/compile; ADR menyatakan secara eksplisit belum terverifikasi ⏳ |
-| Wrapper Gradle dengan checksum (issue #42) | `android-app/gradlew*`, `gradle/wrapper/**` | PR #53 memuat wrapper resmi Gradle 9.9.4; SHA jar `621008af…cdaf8` dan distribusi `b2e94884…e9f9b` cocok dengan daftar checksums resmi. Github CI belum mencapai `./gradlew --version` karena gagal lebih awal saat setup Android SDK 🟡 |
-| `assembleDebug`, `testDebugUnitTest`, lint | Gradle | Belum dapat dijalankan; tidak ada JDK/Gradle/wrapper 🚫 |
+| Wrapper Gradle dengan checksum (issue #42) | `android-app/gradlew*`, `gradle/wrapper/**` | PR #53 memuat wrapper resmi Gradle 9.9.4; JAR `621008af…cdaf8` dan distribusi `b2e94884…e9f9b` cocok dengan checksums resmi; `./gradlew --version` lulus pada GitHub run #50240431986 ✅ |
+| `assembleDebug`, `testDebugUnitTest`, lint | Gradle CI | Belum berjalan: GitHub run #50240431986 lulus setup SDK/JDK, Gradle wrapper verification, tetapi gagal di license-report step sebelum tes/lint/assemble 🚫 |
 
 ## A2–A7 / DoD APP
 
@@ -38,13 +38,14 @@
 | Output APA, sitasi, grafik, ekspor tabel/SVG/PNG | ⏳ | Belum dimulai |
 | Model Canvas lengkap, undo/redo, auto-save | ⏳ | Belum dimulai |
 | Poles: lokalisasi UI, aksesibilitas, haptik, AMOLED, adaptive/tablet | ⏳ | Belum dimulai |
-| Issue #22: report lisensi dependency Gradle | 🟡 | Implementasi report/normalisasi di PR #53; belum terverifikasi karena run GitHub berhenti pada SDK setup |
+| Issue #22: report lisensi dependency Gradle | 🟡 | Implementasi ada di PR #53; GitHub menjalankan step tetapi exit 1. Perlu diagnosa dari log dan perbaikan sebelum dapat dinyatakan lolos |
 | Enam hukum UX, 3-tap-to-first-result | ⏳ | Belum diimplementasikan/dibuktikan dengan tes |
 | Zero dead UI/semua metode implemented dapat dijalankan | ⏳ | Skeleton bukan aplikasi fungsional |
 | Completion Audit dua putaran | 🚫 | Belum dilakukan; seluruh DoD belum tercapai |
 
 ## Bukti eksekusi terakhir
 
-- Fetch Git berhasil memperbarui `origin/main` ke `16a864b`.
-- `gh issue view 42`: meminta Gradle wrapper dengan distribusi/checksum terverifikasi; issue terbuka. Issue #22 terbuka.
-- Tidak ada tes Kotlin/Gradle yang dijalankan karena Java/Gradle tidak tersedia. Tes Python terdahulu (23 lulus) bukan bukti untuk source Android.
+- Fetch memperbarui `origin/main` ke `420f98c`; PR #53 direbase di atasnya.
+- GitHub run #50240431986: setup JDK/SDK, Gradle wrapper, `./gradlew --version` lulus; `Generate and audit Gradle runtime license report` gagal exit code 1. Tes Kotlin, lint, assemble belum dieksekusi.
+- CI Guard #50240432107 lulus. Build Android belum lulus.
+- Tes Python terdahulu (23 lulus) bukan bukti untuk source Android.
