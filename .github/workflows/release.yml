@@ -7,7 +7,9 @@ on:
     paths:
       - "android-app/**"
       - "rust-core/**"
+      - "scripts/build_android_engine.sh"
       - "scripts/verify_elf_alignment.sh"
+      - "scripts/build_android_engine.sh"
       - "deny.toml"
   workflow_dispatch:
 
@@ -47,6 +49,11 @@ jobs:
       - name: Check required GitHub CLI
         if: steps.detect.outputs.available == 'true'
         run: gh --version
+      - name: Require engine bridge modules for release
+        if: steps.detect.outputs.available == 'true' && steps.detect.outputs.bridge != 'true'
+        run: |
+          echo "::error::Release blocked: both engine-api and engine-bridge Gradle modules are required."
+          exit 1
       - name: Block release while GPL policy issue remains open
         if: steps.detect.outputs.available == 'true'
         env:
@@ -55,6 +62,16 @@ jobs:
           state=$(gh issue view 2 --json state --jq .state)
           if [[ "$state" == "OPEN" ]]; then
             echo "::error::Release blocked: Issue #2 (GPL-3.0 policy) is still open."
+            exit 1
+          fi
+      - name: Block release while CORE bridge prerequisites remain open
+        if: steps.detect.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh issue view 14 --json state --jq .state)
+          if [[ "$state" == "OPEN" ]]; then
+            echo "::error::Release blocked: Issue #14 (Cargo.lock and libstatforge.so contract) is still open."
             exit 1
           fi
       - name: Install stable Rust for release dependency audit
@@ -87,7 +104,6 @@ jobs:
         if: steps.detect.outputs.available == 'true'
         shell: bash
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install "ndk;30.0.16248370"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - name: Set up Rust Android toolchain
