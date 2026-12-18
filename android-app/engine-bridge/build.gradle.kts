@@ -17,7 +17,9 @@ android {
     }
 
     sourceSets.named("main") {
+        // cargo-ndk native library and uniffi-bindgen Kotlin output are generated, never committed.
         jniLibs.srcDir(layout.buildDirectory.dir("native/jniLibs"))
+        java.srcDir(layout.buildDirectory.dir("generated/uniffi"))
     }
 }
 
