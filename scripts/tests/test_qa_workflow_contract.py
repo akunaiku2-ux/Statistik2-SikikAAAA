@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -40,6 +41,48 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("Upload oracle fixtures", self.oracle)
         self.assertIn("retention-days: 7", self.oracle)
         self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
+
+    def test_oracle_generator_targets_expanded_fixture_coverage(self):
+        generator = (ROOT / "tools/oracle_r/generate_fixtures.R").read_text(encoding="utf-8")
+        additional = (ROOT / "tools/oracle_r/generate_additional_fixtures.R").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            'source(file.path(root, "tools", "oracle_r", "generate_additional_fixtures.R"))',
+            generator,
+        )
+        self.assertIn("assert len(files) >= 32", self.oracle)
+        self.assertEqual(additional.count("write_fixture("), 14)
+        for method_id in (
+            "general.reg.logit_binary",
+            "general.glm.poisson",
+            "general.nonpar.friedman",
+            "general.reliability.cronbach_alpha",
+            "general.corr.partial",
+            "general.diag.roc_auc",
+            "econ.ts.arima",
+            "econ.ts.lag_selection",
+            "general.anova.ancova",
+        ):
+            self.assertIn(method_id, additional)
+        self.assertIn("general.crosstabs.association", additional)
+        self.assertIn("cramers_v", additional)
+        self.assertIn("fisher", additional)
+        registry = json.loads(
+            (ROOT / "contracts/v1/method-registry.json").read_text(encoding="utf-8")
+        )
+        for method_id in (
+            "general.reg.logit_binary",
+            "general.glm.poisson",
+            "general.nonpar.friedman",
+            "general.reliability.cronbach_alpha",
+            "general.corr.partial",
+            "general.diag.roc_auc",
+            "econ.ts.arima",
+            "econ.ts.lag_selection",
+            "general.anova.ancova",
+        ):
+            self.assertIn(method_id, registry["methods"])
 
     def test_release_workflow_does_not_run_for_generic_qa_tests(self):
         self.assertNotIn('      - "scripts/tests/**"', self.release)
