@@ -4,7 +4,7 @@
 
 - `.github/workflows/ci-guard.yml`: actionlint, YAML, ownership, secret-pattern, ukuran berkas, dan tes Python PLATFORM.
 - `.github/workflows/ci-rust.yml`: deteksi perubahan workspace; Rust fmt/Clippy/test/cargo-deny untuk CORE; format/Clippy/test workspace QA bila lockfile CORE tersedia; unggah lockfile runner sebagai artefak 7 hari.
-- `.github/workflows/ci-oracle.yml`: jalankan generator R, validasi fixture JSON, lalu jalankan generator R dan validasi skema, lalu mencoba lockfile CORE sementara untuk perubahan runtime; readiness harness berjalan bila resolusi berhasil. Hanya blocker versi yanked yang dikenal ditunda secara eksplisit.
+- `.github/workflows/ci-oracle.yml`: generator R dan validasi fixture/schema selalu berjalan; mendukung workflow_dispatch dan refresh mingguan. Untuk perubahan runtime, CI mencoba lockfile CORE sementara lalu menjalankan readiness harness bila resolusi berhasil; hanya blocker versi yanked yang dikenal ditunda secara eksplisit. Coverage gate memvalidasi minimal 18 fixture, method ID registry, request ID, seed, tolerance, dan keunikan kasus.
 - `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; mencoba lockfile CORE sementara untuk perubahan runtime dan menjalankan tes kontrak FFI hidup bila resolusi berhasil; blocker yanked yang dikenal dilaporkan sebagai defer.
 - `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
 - `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; gate lisensi/bridge tetap fail-closed.
@@ -56,3 +56,5 @@ APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field
 
 - `release.yml` memperlakukan push tag `v*` sebagai intent rilis eksplisit: bila executable `android-app/gradlew` atau settings belum ada, job gagal tertutup alih-alih sukses sebagai no-op. Push `main` non-tag tetap dapat melewati rilis ketika proyek APP belum siap.
 - Release workflow memblokir Issue #2/#14/#22/#40, membuat catatan rilis dari tiga dokumen progres agen, menghasilkan `SHA256SUMS`, dan hanya memublikasikan tag dengan `--verify-tag`; tanpa signing secret, tag menjadi prerelease debug-signed.
+
+Oracle R saat ini menghasilkan 18 kasus deterministik dari base R dan paket datasets, mencakup 16 Charter registry IDs. Cakupan fixture adalah referensi independen, bukan klaim metode CORE telah diimplementasi. Harness hanya boleh menyatakan PASS ketika perbandingan diferensial benar-benar tersedia; jika belum, hasilnya INCOMPLETE.
