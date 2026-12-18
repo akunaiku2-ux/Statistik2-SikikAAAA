@@ -7,14 +7,15 @@
 - Action: keep the APK dependency allowlist strict. Do not change the repository license or add a broad GPL exception without an explicit owner/legal decision.
 - Status: OPEN.
 
-## BPLATFORM-0002: Android CI SDK setup blocks APP Gradle verification
-- Evidence: APP PR #53 now contains an executable Gradle wrapper and Android settings on its branch. CI Android run #50239045663 detected the project and completed JDK setup, then failed in Android SDK setup before wrapper/license/test/lint/assemble steps. The exact SDK error was `sdkmanager tools` → `Failed to find package 'tools'`; Google no longer serves that package. The pinned `android-actions/setup-android@v3` default still requested it. PLATFORM is upgrading to `setup-android@v4.0.4` and `setup-java@v6.3.0`, with explicit `platform-tools platforms;android-36`.
-- Impact: APP Gradle tasks and the license report have not run; the wrapper/API are on PR #53 but are not yet on main.
-- Tracking: Issue #54 (SDK setup), Issue #42 (wrapper), Issue #22 (license report).
-- Action: merge the PLATFORM action fix, refresh APP PR #53 against current main, then require actual Gradle wrapper verification, JVM tests, lint, license report, and debug APK checks. Do not report the failed SDK setup as a build pass.
-- Status: OPEN.
+## BPLATFORM-0002: Android SDK setup is remediated; APP Gradle verification remains blocked
+- Evidence: PLATFORM PR #59/#65 moved CI and release to pinned `actions/setup-java@v6.3.0` and `android-actions/setup-android@v4.0.4` with `platform-tools platforms;android-36`. APP PR #53 runs #50240431986, #50240889009, #50241147067, and #50241634827 all passed JDK and Android SDK setup; the evidence-snapshot run also passed Gradle setup and wrapper verification. Issue #54 is closed.
+- Impact: the SDK action is no longer the blocker. APP Gradle configuration, the license report, JVM tests, lint, and APK assembly still have not passed; see BPLATFORM-0012 and Issue #68/#22.
+- Tracking: Issue #54 (resolved), Issue #42 (wrapper handoff), Issue #68 (APP Gradle configuration), Issue #22 (license report).
+- Action: APP must correct its Gradle plugin configuration and rerun CI. PLATFORM will require actual wrapper, license, test, lint, and debug APK evidence; a conditional skip or SDK setup success is not a build pass.
+- Status: RESOLVED for SDK setup; OPEN for the downstream APP Gradle gate.
+
 ## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
-- Evidence: PR #43 merged the QA workspace, `qa/oracle-harness`, `qa/contract-tests`, validator, and 121-ID registry to main. CI Oracle #50237471158 generated and schema-validated four fixtures and uploaded fixture + deferred-report artifacts. CI Contract #50237471194 passed schema/registry checks but deferred live FFI tests because CORE lockfile resolution hit the known yanked baseline dependency. The current PLATFORM branch expands the generator to 18 deterministic cases, with CI confirmation pending; numeric Rust-vs-R comparison is still not active on `main`.
+- Evidence: PR #43 merged the QA workspace, `qa/oracle-harness`, `qa/contract-tests`, validator, and 121-ID registry to main. CI Oracle #50237471158 generated and schema-validated four fixtures and uploaded fixture + deferred-report artifacts. CI Contract #50237471194 passed schema/registry checks but deferred live FFI tests because CORE lockfile resolution hit the known yanked baseline dependency. Post-merge CI Oracle #50239903677 generated and schema-validated the expanded 18-case fixture set; numeric Rust-vs-R comparison is still not active on `main` because runtime classification was deferred.
 - Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
 - Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
 - Action: CI Oracle/Contract attempt ephemeral lockfile generation for CORE/QA/fixture/registry changes and skip only when the known yanked baseline dependency blocks resolution. Once CORE PR #6's manifest resolves, these workflows can run live readiness/contract checks even before the lockfile is committed; CI Rust QA Clippy/tests and Android native build still require a committed lockfile. Numeric comparison remains pending until `run_method`/Job can actually be invoked and result values extracted.
@@ -35,10 +36,10 @@
 - Status: OPEN.
 
 ## BPLATFORM-0006: Gradle dependency license report is not yet provided
-- Evidence: PLATFORM validator now requires explicit `selected_license` for components with multiple declared SPDX alternatives. Issue #22 specifies the report shape and the explicit Apache-2.0 selection required for JNA.
-- Impact: no Gradle dependency license audit can run until APP supplies the report task/artifacts.
-- Tracking: Issue #22.
-- Action: retain fail-closed validation; do not infer a license choice from an alternatives list.
+- Evidence: APP PR #53 contains a `:app:generateThirdPartyLicenses` task using Gradle License Report 3.1.6, but the evidence-snapshot CI run #50241634827 fails before the report is produced because of APP Gradle configuration (Issue #68). PLATFORM's validator requires explicit `selected_license` for multiple declared SPDX alternatives and the explicit Apache-2.0 selection required for JNA.
+- Impact: no Gradle JSON/Markdown report or PLATFORM validator pass exists yet.
+- Tracking: Issues #22 and #68.
+- Action: APP must make the report task execute and emit both files; PLATFORM will retain fail-closed validation and will not infer a license choice from an alternatives list.
 - Status: OPEN.
 
 ## BPLATFORM-0007: Repository branch protection remains unverified
@@ -80,7 +81,7 @@
 
 
 ## BPLATFORM-0012: APP Gradle project configuration blocks license report and Android build
-- Evidence: APP PR #53 head 461cd32107fa827819eb67913a263862aec21584, CI Android run #50240889009. JDK setup, Android SDK setup, SDK diagnostics, Gradle setup, and wrapper verification all passed. The Gradle license task then failed at app/build.gradle.kts line 8 because org.jetbrains.kotlin.android v2.5.0 is no longer required with AGP 9.0 built-in Kotlin; Gradle explicitly instructs removing that plugin from the app module.
+- Evidence snapshot: APP PR #53 head `d2c2ac5ece5ef3f1358fca296a6fa40d92d363f1`, CI Android run #50241634827. JDK setup, Android SDK setup, SDK diagnostics, Gradle setup, and wrapper verification passed; the license-report step failed and tests/lint/APK were skipped. The preceding head `461cd32107fa827819eb67913a263862aec21584` run #50240889009 supplied the exact error: `org.jetbrains.kotlin.android` v2.5.0 is obsolete with AGP 9 built-in Kotlin. At this snapshot, the head still declares that plugin statically; its exact stderr was not accessible through the available API.
 - Impact: THIRD_PARTY_LICENSES JSON/Markdown were not generated; the license validator, JVM tests, lint, and assembleDebug were skipped. No Android build is claimed.
 - Tracking: APP Issue #68; Issue #22 remains open because the license report has not been generated and validated.
 - Action: APP owner must remove the obsolete plugin/configure Kotlin according to AGP 9 built-in Kotlin guidance, then rerun the full Android workflow. Release now gates Issue #68 in addition to #2/#14/#22/#40.
