@@ -495,10 +495,8 @@ fn execute_request(
         .get("method_id")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let profile = request
-        .get("profile")
-        .and_then(Value::as_str)
-        .unwrap_or("neutral");
+    let profile_value = request.get("profile").and_then(Value::as_str);
+    let profile = profile_value.unwrap_or("neutral");
     let seed = request.get("seed").and_then(Value::as_u64).unwrap_or(0);
     if request.get("contract").and_then(Value::as_str) != Some("1.0") {
         return Err(error_value(
@@ -1132,7 +1130,10 @@ impl Session {
                 .unwrap_or("neutral");
             let method_implemented =
                 method == "general.descriptives.summary" || method == "general.reg.ols";
-            let profile_allowed = !method_implemented || profile == "neutral";
+            let profile_known = ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile);
+            let profile_allowed = profile_value.is_some()
+                && profile_known
+                && (!method_implemented || profile == "neutral");
             if !profile_allowed {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Profil kompatibilitas belum didukung metode ini.","message_en":"This method does not implement the requested compatibility profile.","fix":null}));
             }
@@ -1564,6 +1565,43 @@ mod tests {
         assert_eq!(value["result"]["method_id"], "general.descriptives.summary");
         assert_eq!(value["result"]["blocks"][0]["rows"][2][1], 2.5);
         assert_eq!(job.poll(), job.poll());
+    }
+
+    #[test]
+    fn request_guard_rejects_unsupported_ols_profile() {
+        let session = new_session();
+        session.dataset_create_json(r#"{\"id\":\"d1\",\"name\":\"line\",\"columns\":[{\"name\":\"x\",\"values\":[1,2,3,4]},{\"name\":\"y\",\"values\":[3,5,7,9]}]}"#.into()).expect("dataset create");
+        let request = r#"{\"contract\":\"1.0\",\"method_id\":\"general.reg.ols\",\"dataset_id\":\"d1\",\"profile\":\"spss\",\"roles\":{\"dependent\":[\"y\"],\"independent\":[\"x\"]},\"options\":{},\"seed\":1}"#;
+        let value: Value = serde_json::from_str(
+            &session.validate_request(request.into()).expect("validation response"),
+        ).expect("JSON");
+        assert_eq!(value["ok"], false);
+        assert!(value["issues"].as_array().expect("issues").iter().any(
+            |issue| issue["message_en"] == "This method does not implement the requested compatibility profile."
+        ));
+    }
+
+    #[test]
+    fn request_guard_rejects_dependent_variable_as_ols_predictor() {
+        let session = new_session();
+        session.dataset_create_json(r#"{\"id\":\"d1\",\"name\":\"line\",\"columns\":[{\"name\":\"x\",\"values\":[1,2,3,4]},{\"name\":\"y\",\"values\":[3,5,7,9]}]}"#.into()).expect("dataset create");
+        let request = r#"{\"contract\":\"1.0\",\"method_id\":\"general.reg.ols\",\"dataset_id\":\"d1\",\"profile\":\"neutral\",\"roles\":{\"dependent\":[\"y\"],\"independent\":[\"x\",\"y\"]},\"options\":{},\"seed\":1}"#;
+        let value: Value = serde_json::from_str(
+            &session.validate_request(request.into()).expect("validation response"),
+        ).expect("JSON");
+        assert_eq!(value["ok"], false);
+        assert!(value["issues"].as_array().expect("issues").iter().any(
+            |issue| issue["message_en"] == "OLS predictors must be unique and must not duplicate the dependent variable."
+        ));
+    }
+
+    #[test]
+    fn queued_job_omits_absent_optional_payloads() {
+        let job = super::Job::queued("queued");
+        let state: Value = serde_json::from_str(&job.poll()).expect("JSON");
+        assert_eq!(state["state"], "queued");
+        assert!(state.get("result").is_none());
+        assert!(state.get("error").is_none());
     }
 
     #[test]
