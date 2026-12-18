@@ -23,9 +23,8 @@ pub enum CaseStatus {
     /// Catalog marks the method `planned`; running it would honestly return
     /// `E_METHOD_NOT_IMPLEMENTED`. Not a failure (Charter A.7.4).
     NotImplemented,
-    /// Fixture references a method id that is absent from the catalog.
-    /// Reported for the CORE full-catalog C1 Definition of Done; not a
-    /// harness failure.
+    /// Fixture references a method id absent from the frozen A.8 catalog.
+    /// This is a contract failure, not an expected capability state.
     MissingFromCatalog,
     /// Catalog marks the method `implemented`, but this engine build does
     /// not yet expose the `run_method` entry point the harness needs for a
