@@ -1124,10 +1124,8 @@ impl Session {
             if request.get("contract").and_then(Value::as_str) != Some("1.0") {
                 issues.push(json!({"severity":"error","slot":null,"column":null,"code":"E_INVALID_REQUEST","message_id":"Versi kontrak harus 1.0.","message_en":"Contract version must be 1.0.","fix":null}));
             }
-            let profile = request
-                .get("profile")
-                .and_then(Value::as_str)
-                .unwrap_or("neutral");
+            let profile_value = request.get("profile").and_then(Value::as_str);
+            let profile = profile_value.unwrap_or("neutral");
             let method_implemented =
                 method == "general.descriptives.summary" || method == "general.reg.ols";
             let profile_known = ["neutral", "spss", "stata", "eviews", "smartpls"].contains(&profile);
