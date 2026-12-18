@@ -13,7 +13,7 @@
 - PR #13 merged: official NIST StRD Longley R OLS oracle, one-sample t-test and one-way ANOVA references; oracle fixture schema; R workflow. CI Oracle run #10 succeeded, all three fixture families were generated, fixture JSON passed schema validation, and artifact statforge-oracle-fixtures (2,758 bytes) was uploaded.
 - Native bridge helper scripts/build_android_engine.sh and docs/ci/engine-bridge.md merged. The helper fails closed until CORE commits Cargo.lock and aligns the cdylib name to libstatforge.so (Issue #14); it has not been run against a real Android target.
 - PR #15 merged: Android release gates and signing procedure documented. No APK or release has been produced.
-- PR #20 is open: conditional Android CI/release workflows, pinned Android/Rust toolchains, release license gates, and shell syntax validation. CI Guard and Android conditional checks are pending/currently being rechecked; Android build job intentionally skips because app Gradle project is absent.
+- PR #20 merged at 1a8f005: conditional Android CI/release workflows, pinned Android/Rust toolchains, release license gates, and shell syntax validation are active. CI Guard passed; Android job completed with the expected conditional skip because the APP Gradle project is absent.
 - Rust CI on CORE source previously failed at rustfmt in CORE-owned rust-core/stat-linalg/src/lib.rs; Clippy/tests/cargo-deny were skipped. Issue #9 tracks it; PLATFORM has not modified CORE paths.
 
 ## Open blockers / peer dependencies
