@@ -135,6 +135,14 @@ jobs:
       - name: Set up Gradle and cache
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Verify Gradle wrapper
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: ./gradlew --version
+      - name: Unit tests and lint before release
+        if: steps.detect.outputs.available == 'true'
+        working-directory: android-app
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug
       - name: Generate and audit Gradle runtime license report
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
