@@ -32,7 +32,7 @@
 - Job asynchronous dengan state queued/running/succeeded/failed/cancelled, persistent result, dan cancellation flag.
 - `run_method` menghubungkan FFI ke descriptive summary dan OLS.
 - `BridgeError::Failure { error_json }` melalui UniFFI.
-- Seluruh 121 ID metode A.8 sudah direpresentasikan; metadata per-metode (judul/deskripsi terlokalisasi, slot, opsi, referensi) masih parsial. Hanya descriptive summary dan OLS berstatus implemented.
+- Seluruh 121 ID metode A.8 sudah direpresentasikan. Metadata planned kini tidak mengklaim profil yang belum didukung; metadata slot/opsi/referensi per-metode tetap parsial. Dua metode implemented memiliki judul/deskripsi bilingual khusus dan hanya mengklaim profil `neutral`.
 
 ## Bagian yang tetap belum selesai
 - CSV/TSV/Parquet/SAV/Z-SAV/DTA/SFORGE import/export dan dataset transform penuh (C2).
@@ -40,7 +40,7 @@
 - Semua metode selain descriptive summary dan OLS (C3-C5).
 - PLS-SEM/PLSc/CB-SEM, model import, project persistence (C5).
 - Interpreter Stata/SPSS/EViews (C6).
-- Table export, literature notes dengan DOI terverifikasi, NIST known-answer, proptest, adversarial suite lengkap, benchmark, fuzzing, dan audit lisensi transitif (C2-C7).
+- Eksekusi NIST known-answer dan proptest, adversarial suite lengkap, benchmark, fuzzing, literature notes dengan DOI terverifikasi, dan audit lisensi transitif masih belum tersedia.
 
 ## Verifikasi
 - Unit test source ditulis, termasuk test dataset history, pagination, descriptive Job, OLS Job, BridgeError JSON, registry, sample catalogue, dan cancellation. Review statis menemukan transisi cancel sebelumnya menandai Job terminal sebelum worker berhenti; diperbaiki agar cancel hanya mengirim sinyal, worker yang menetapkan state terminal, dan tes kini mengunci kondisi ini.
@@ -48,6 +48,7 @@
 - GitHub contents endpoint untuk `.github/workflows` mengembalikan 404. Branch API melaporkan `main` tidak terlindungi dan tanpa required checks. Issue #3 masih menjadi eskalasi PLATFORM.
 - Uji NIST diperketat menjadi toleransi absolut 1e-10 untuk intercept, slope, R², serta residual standard deviation tersertifikasi. Perubahan ini masih berupa source; belum dieksekusi.
 - Audit registry menemukan pin `serde 1.0.229` telah yanked; diperbaiki ke `1.0.230`. ADR CORE-0006 mencatat fakta versi/lisensi direct dependency dan sisa audit transitif.
+- Katalog metode dikoreksi agar metode planned tidak mengklaim dukungan profil; metode implemented diberi judul/deskripsi bilingual yang akurat dan tidak lagi mengklaim dukungan Model Canvas. Test source memeriksa metadata ini.
 - Sandbox tidak dipakai untuk memasang toolchain atau menjalankan build/test sesuai arahan pemilik.
 
 ## ADR dan catatan
