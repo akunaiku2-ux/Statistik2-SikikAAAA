@@ -1,34 +1,57 @@
 # PLATFORM — Blockers
 
-## BPLATFORM-0001: License policy conflict
-- Evidence: root LICENSE and GitHub repository metadata identify GPL-3.0; Rust workspace package metadata is GPL-3.0-only.
-- Charter A.9 permits only a defined set of permissive licenses for APK dependencies and prohibits GPL/AGPL/LGPL linkage.
+## BPLATFORM-0001: GPL repository/workspace policy conflict
+- Evidence: root LICENSE and Rust workspace metadata identify GPL-3.0; Charter A.9 permits only the specified permissive licenses for APK-linked dependencies.
+- Impact: cargo-deny and release policy remain fail-closed; no APK may include GPL/AGPL/LGPL components.
 - Tracking: Issue #2.
-- Action: keep cargo-deny allowlist strict; do not silently change the root license or add a broad GPL exception.
+- Action: keep the APK dependency allowlist strict. Do not change the repository license or add a broad GPL exception without an explicit owner/legal decision.
 - Status: OPEN.
 
-## BPLATFORM-0002: Android project not yet on main
-- Evidence: recursive main tree has no `android-app/` directory.
-- Impact: no real APK can be built, no NativeEngineGateway can be integrated, and ELF 16 KB alignment cannot yet be tested against an APK.
-- Action: implement CI/bridge when APP publishes the relevant API and Gradle project; do not create fake release artifacts.
+## BPLATFORM-0002: APP Gradle wrapper and engine API not yet on main
+- Evidence: PLATFORM's `android-app/engine-bridge/**` module is now on main (PR #35), but the APP-owned root Gradle wrapper/settings and `:engine-api` module are not on main. APP PR #33 contains the API/settings on its branch but has no executable `android-app/gradlew`.
+- Impact: Android/JVM tests, Gradle license report, APK assembly, and APK-level ELF alignment cannot yet run on main.
+- Tracking: Issue #42 (Gradle wrapper), Issue #22 (license report).
+- Action: keep Android CI conditional; do not fabricate an APK or claim a Gradle build pass. Once APP wrapper/API land, run debug tests and license audit.
 - Status: OPEN.
 
-## BPLATFORM-0003: Oracle/QA/contract paths not yet on main
-- Evidence: no `tools/oracle_r/`, `qa/`, or `contracts/` at audit time.
-- Impact: no R differential run, runtime contract test, E2E, or performance benchmark can be executed.
-- Action: prepare after CORE's engine and contracts are available; do not label placeholder output as a pass.
+## BPLATFORM-0003: Oracle/QA/contract runtime comparison is partial
+- Evidence: R fixtures and schema exist; PR #32 added `general.descriptives.summary` and CI Oracle generated/validated four fixtures. The QA workspace is being added in this branch, with a live catalog/session harness.
+- Impact: current oracle harness classifies fixtures against the live catalog but does not compare numeric Rust results. Contract tests now enforce all 121 frozen Charter A.8 IDs; the current main catalog contains only two IDs, while a read-only comparison confirmed CORE PR #6 contains the exact 121/121 A.8 IDs; runtime QA will enforce this when the CORE branch reaches main with a committed lockfile. Runtime contract tests for `run_method`, Job poll/cancel, request validation, seed determinism, E2E emulator, and performance are not yet proven.
+- Tracking: Issue #14 (CORE lockfile), Issue #40 (CORE non-statistical FFI stubs).
+- Action: CI Oracle/Contract now attempt an ephemeral CORE lockfile for CORE/QA changes and skip only the known yanked-version resolution blocker; CI Rust QA Clippy/tests still require a lockfile. Activate numeric comparison only after the live `run_method`/Job API is available on main.
+- Status: PARTIALLY RESOLVED.
+
+## BPLATFORM-0004: Native bridge handoff still lacks committed lockfile
+- Evidence: CORE PR #6 sets the cdylib name to `statforge` and exposes most Charter A.7.1 FFI symbols on its branch, but `rust-core/Cargo.lock` is absent on main and PR #6. The old Rust run predates PR #31's lockfile artifact upload, so it produced no current handoff artifact.
+- Impact: PLATFORM cannot yet run the Android native build, generate verified Kotlin bindings, or inspect `libstatforge.so` alignment.
+- Tracking: Issue #14.
+- Action: CI Rust now supports lockfile generation/upload and manual dispatch; CORE must publish the lockfile. The Android workflow will build the native bridge independently of the Gradle wrapper once both bridge modules and the lockfile exist.
 - Status: OPEN.
 
-## BPLATFORM-0004: CI results pending
-- Evidence: PR #8 created and initial CI Rust run observed as queued.
-- Impact: YAML/actionlint and Rust test status not yet known.
-- Action: inspect run logs, fix errors in the same PR, then merge only if required checks are green or an explicitly documented external policy blocks merge.
+## BPLATFORM-0005: Non-statistical A.7.1 FFI operations still contain production stubs on CORE branch
+- Evidence: read-only inspection of CORE PR #6 found `dataset_open`, `run_script`, `model_import`, `project_save`, `project_open`, and `export_table` unconditionally return `E_METHOD_NOT_IMPLEMENTED`.
+- Impact: these are bridge operations, not A.8 method IDs whose catalogue status can be `planned`; the behavior conflicts with Charter A.9 Zero Stub.
+- Tracking: Issue #40.
+- Action: CORE owns `rust-core/**`; PLATFORM made no source edits and provided the exact method list/reproduction in the issue.
 - Status: OPEN.
 
+## BPLATFORM-0006: Gradle dependency license report is not yet provided
+- Evidence: PLATFORM validator now requires explicit `selected_license` for components with multiple declared SPDX alternatives. Issue #22 specifies the report shape and the explicit Apache-2.0 selection required for JNA.
+- Impact: no Gradle dependency license audit can run until APP supplies the report task/artifacts.
+- Tracking: Issue #22.
+- Action: retain fail-closed validation; do not infer a license choice from an alternatives list.
+- Status: OPEN.
 
-## BPLATFORM-0005: Native bridge inputs not ready
-- Evidence: CORE PR #6 currently lacks `rust-core/Cargo.lock`; `rust-core/stat-ffi/Cargo.toml` does not explicitly name the cdylib `statforge` required by Charter A.7.1.
-- Impact: PLATFORM cannot pin UniFFI bindgen to the lockfile or consume the expected `libstatforge.so` output. The bridge build preflight fails closed rather than renaming an unverified artifact.
-- Tracking: Issue #14 (created with built-in `bug` label because repository Charter labels `for:core`/`for:app`/`for:platform` are not provisioned).
-- Action: CORE to commit Cargo.lock and set/confirm the cdylib target name; PLATFORM will then execute the Android build once APP's Gradle project/API exists.
+## BPLATFORM-0007: Repository branch protection remains unverified
+- Evidence: GitHub repository settings/branch-protection API access returned 403 through the available integration; no authoritative confirmation of required checks/review rules is available.
+- Impact: merge policy cannot be claimed enforced by repository settings.
+- Tracking: Issue #3.
+- Action: continue to require CI evidence in PLATFORM workflow; report branch protection as unverified until repository settings can be read.
+- Status: OPEN.
+
+## BPLATFORM-0008: Automatic status PR creation is restricted by repository settings
+- Evidence: status monitor can update `agent-platform/status-report`, but repository settings disallow GitHub Actions from creating pull requests; workflow falls back to a compare URL/job summary.
+- Impact: `docs/STATUS.md` can be generated on the report branch but cannot be automatically proposed when no status PR is already open.
+- Tracking: `docs/ci/README.md` (operational note).
+- Action: keep the fallback and do not claim fully automatic status PR creation.
 - Status: OPEN.

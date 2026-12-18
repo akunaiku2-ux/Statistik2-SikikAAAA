@@ -1,0 +1,59 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class QaWorkflowContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rust = (ROOT / ".github/workflows/ci-rust.yml").read_text(encoding="utf-8")
+        cls.oracle = (ROOT / ".github/workflows/ci-oracle.yml").read_text(encoding="utf-8")
+        cls.contract = (ROOT / ".github/workflows/ci-contract.yml").read_text(encoding="utf-8")
+        cls.release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+
+    def test_rust_workflow_preserves_lockfile_handoff_and_manual_dispatch(self):
+        self.assertIn("workflow_dispatch:", self.rust)
+        self.assertIn("Resolve workspace lockfile for reproducible bridge handoff", self.rust)
+        self.assertIn("find qa -type f -name", self.rust)
+        self.assertNotIn("cargo fmt --manifest-path qa/Cargo.toml --all", self.rust)
+        self.assertIn("Upload resolved Cargo.lock for native bridge handoff", self.rust)
+        self.assertIn("retention-days: 7", self.rust)
+        self.assertIn("cargo deny --manifest-path rust-core/Cargo.toml check", self.rust)
+
+    def test_oracle_workflow_runs_r_and_uploads_per_case_report(self):
+        self.assertIn("Rscript tools/oracle_r/generate_fixtures.R", self.oracle)
+        self.assertIn("Classify fixtures against live catalog", self.oracle)
+        self.assertIn("Resolve CORE and QA lockfiles", self.oracle)
+        self.assertIn("grep -qi yanked", self.oracle)
+        self.assertIn("tools/oracle_r/*", self.oracle)
+        self.assertIn("Upload oracle harness report", self.oracle)
+        self.assertIn('"status":"deferred"', self.oracle)
+        self.assertIn('"numeric_comparison_performed":false', self.oracle)
+        self.assertIn("Upload oracle fixtures", self.oracle)
+        self.assertIn("retention-days: 7", self.oracle)
+        self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
+
+    def test_release_workflow_does_not_run_for_generic_qa_tests(self):
+        self.assertNotIn('      - "scripts/tests/**"', self.release)
+        self.assertIn('      - "scripts/tests/test_check_gradle_licenses.py"', self.release)
+        self.assertEqual(self.release.count('      - "scripts/build_android_engine.sh"'), 1)
+        self.assertIn('tags: ["v*"]', self.release)
+        self.assertIn("cancel-in-progress: false", self.release)
+
+    def test_contract_workflow_reacts_to_core_and_qa_changes(self):
+        self.assertGreaterEqual(self.contract.count('- "rust-core/**"'), 2)
+        self.assertIn("python scripts/check_contract_schema.py", self.contract)
+        self.assertIn("Resolve CORE and QA lockfiles", self.contract)
+        self.assertIn("grep -qi yanked", self.contract)
+        self.assertIn("contracts/v1/method-registry.json", self.contract)
+        self.assertIn("scripts/validate_engine_outputs.py", self.contract)
+        self.assertIn("cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests", self.contract)
+        self.assertIn("if [[ ! -f rust-core/Cargo.lock ]]", self.contract)
+        self.assertIn("if: steps.runtime.outputs.ready == 'true'", self.contract)
+        self.assertIn("No live FFI output was tested", self.contract)
+
+
+if __name__ == "__main__":
+    unittest.main()

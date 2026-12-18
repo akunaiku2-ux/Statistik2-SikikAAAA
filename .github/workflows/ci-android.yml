@@ -7,13 +7,20 @@ on:
       - "android-app/**"
       - "rust-core/**"
       - "scripts/build_android_engine.sh"
+      - "scripts/verify_elf_alignment.sh"
       - "scripts/check_gradle_licenses.py"
-      - "scripts/tests/**"
+      - "scripts/tests/test_check_gradle_licenses.py"
+      - ".github/workflows/ci-android.yml"
   push:
     branches: [main]
     paths:
       - "android-app/**"
       - "rust-core/**"
+      - "scripts/build_android_engine.sh"
+      - "scripts/verify_elf_alignment.sh"
+      - "scripts/check_gradle_licenses.py"
+      - "scripts/tests/test_check_gradle_licenses.py"
+      - ".github/workflows/ci-android.yml"
 
 permissions:
   contents: read

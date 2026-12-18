@@ -1,62 +1,55 @@
-# CI/CD — kondisi terverifikasi dan rencana aktivasi
+# CI/CD — workflow, kuota, dan batas bukti
 
-## Workflow yang tersedia
-- `ci-rust.yml`: Rust formatting, Clippy, unit tests, dan cargo-deny untuk workspace Rust yang sudah ada.
-- `ci-guard.yml`: actionlint, parsing YAML, ownership enforcement, pemindaian pola secret sederhana, dan batas ukuran berkas.
-- `ci-contract.yml`: validasi meta-schema JSON Schema dan smoke examples dari Charter v1.
+## Workflow aktif
+
+- `.github/workflows/ci-guard.yml`: actionlint, YAML, ownership, secret-pattern, ukuran berkas, dan tes Python PLATFORM.
+- `.github/workflows/ci-rust.yml`: deteksi perubahan workspace; Rust fmt/Clippy/test/cargo-deny untuk CORE; format/Clippy/test workspace QA bila lockfile CORE tersedia; unggah lockfile runner sebagai artefak 7 hari.
+- `.github/workflows/ci-oracle.yml`: jalankan generator R, validasi fixture JSON, lalu jalankan readiness harness terhadap katalog hidup hanya bila `rust-core/Cargo.lock` tersedia.
+- `.github/workflows/ci-contract.yml`: validasi skema dan contoh selalu; tes kontrak terhadap FFI hidup hanya bila lockfile CORE tersedia.
+- `.github/workflows/ci-android.yml`: Gradle/JVM/assemble hanya bila wrapper/settings APP tersedia; build native dapat berjalan lebih awal bila kedua modul bridge dan Cargo.lock tersedia.
+- `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; gate lisensi/bridge tetap fail-closed.
+- `.github/workflows/status-monitor.yml`: membuat ringkasan status pada branch `agent-platform/status-report`.
 
 ## Trigger dan penghematan kuota
-- Push hanya ke `main`; pull request hanya ketika targetnya `main`.
-- Rust CI pada PR dibatasi ke `rust-core/**` dan `qa/**`; push `main` juga memantau perubahan workflow Rust. Kontrak schema hanya ke `contracts/v1/**` dan validatornya.
-- Concurrency memakai workflow + ref dan membatalkan run lama pada ref yang sama.
-- Job memiliki timeout dan token read-only.
-- Cargo cache digunakan karena Cargo workspace terdeteksi. Rust CI menjalankan `cargo generate-lockfile` bila lockfile belum ada, lalu mengunggah `rust-core/Cargo.lock` hasil resolusi runner sebagai artefak 7 hari (jika file tersedia), agar CORE dapat memakai lockfile aktual untuk bridge UniFFI. Gradle/R cache sudah ditangani workflow masing-masing saat proyeknya hadir.
-- Tes emulator, matrix ABI, dan retensi artefak belum relevan sebelum APK benar-benar dapat dibangun.
 
-## Batas validasi kontrak
-`ci-contract.yml` saat ini hanya membuktikan bahwa JSON Schema valid dan contoh representatif sesuai/tidak sesuai skema. Ia **belum** menguji keluaran runtime Rust. Pengujian runtime harus memanggil entry point JSON mesin melalui `run_method`/Job poll dari harness independen setelah CORE runtime dan direktori `qa/` tersedia.
+- Pull request hanya ditargetkan ke `main`; push berat dibatasi dengan path filter per teknologi.
+- Concurrency menggunakan workflow + ref dan membatalkan run lama pada PR/ref yang sama. Workflow rilis tidak membatalkan rilis yang sedang berjalan.
+- Setiap job memiliki timeout; permissions default read-only kecuali workflow rilis.
+- Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia.
+- Android workflow hanya dipicu oleh `android-app/**`, `rust-core/**`, skrip build/alignment Android, dan tes validator lisensi Gradle; tes Python QA umum tidak memicu build Android.
+- Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)).
+- Artefak Cargo lockfile, QA lockfile, oracle fixtures, native bridge, dan APK memakai retensi pendek (7 hari).
 
-## Workflow yang akan diaktifkan ketika dependensi hadir
-- Android: debug unit test/lint/assemble pada PR; release hanya pada push `main`; Gradle cache hanya setelah wrapper/project Gradle hadir.
-- Oracle R: setup R dan dependensi CRAN hanya setelah `tools/oracle_r/` berisi skrip dan fixture nyata.
-- Release: APK arm64 dengan pemeriksaan ELF 16 KB; tidak menghasilkan artefak palsu bila proyek Android tidak ada.
+## Cargo lockfile dan QA runtime
+
+CORE wajib mengirim `rust-core/Cargo.lock` ke `main`. CI Rust mencoba menghasilkan lockfile bila belum ada dan mengunggah hasil runner agar dapat diperiksa, tetapi artefak CI bukan pengganti lockfile yang dikomit. Issue #14 melacak handoff ini.
+
+Workspace `qa/` adalah workspace dev-time terpisah dan tidak ditautkan ke APK. Karena bergantung pada `rust-core/stat-ffi`, CI Oracle/Contract mencoba menghasilkan lockfile CORE sementara ketika perubahan menyentuh `rust-core/**`, `qa/**`, fixture R, method registry, atau validator keluaran. Jika resolusi gagal khusus karena versi crate yanked pada baseline (Issue #14), runtime harness ditunda dan job tetap menjalankan R/schema checks dengan status skip eksplisit; kegagalan resolusi lain tetap menggagalkan job. CI Rust mengunggah lockfile runner 7 hari, tetapi artefak itu bukan pengganti lockfile yang dikomit. QA Clippy/test di CI Rust tetap menunggu lockfile CORE yang tersedia.
+
+Saat lockfile tersedia:
+- `qa/oracle-harness` memuat fixture R dan mencocokkan ID/status metode terhadap katalog FFI hidup; fixture yang ID-nya tidak ada di katalog adalah kegagalan kontrak.
+- `qa/contract-tests` memeriksa `engine_info`, katalog, seluruh 121 ID beku Charter A.8, sesi, format ID, konsistensi status, dan kebocoran teks panic.
+- Perbandingan numerik Rust-vs-R dan invarian Job/poll/cancel/determinisme baru boleh diklaim setelah entry point `run_method`/Job tersedia di `main` dan harness benar-benar menjalankannya. Saat ini status `pending_engine_interface` dilaporkan jujur; belum ada klaim konformansi numerik.
+
+## Android bridge readiness
+
+Tiga kondisi dideteksi secara terpisah:
+1. APP Gradle wrapper/settings — mengaktifkan JDK, Gradle cache, JVM tests, lint, dan APK debug.
+2. Kedua modul `:engine-bridge` dan `:engine-api` — mengaktifkan jalur native.
+3. `rust-core/Cargo.lock` — mengaktifkan build Rust Android, UniFFI binding generation, verifikasi ELF 16 KB, dan artefak native.
+
+Dengan demikian, native `.so` dan binding Kotlin dapat dibangun/diunggah sebelum wrapper APP tersedia, selama modul bridge dan lockfile sudah ada. Gradle source set bridge memasukkan direktori generated UniFFI Kotlin dan jniLibs. Pada push `main`, APK release gagal tertutup jika bridge atau lockfile belum siap. Saat ini belum ada APK maupun verifikasi ELF 16 KB.
+
+## Audit lisensi Gradle
+
+APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field `licenses` menyimpan seluruh alternatif SPDX yang dideklarasikan; jika lebih dari satu, `selected_license` wajib menyatakan pilihan distribusi APK. Pilihan harus merupakan anggota `licenses` dan masuk allowlist Charter A.9. JNA harus memilih `Apache-2.0` secara eksplisit. Laporan hilang, pilihan tidak dikenal, atau pilihan copyleft menggagalkan gate. Issue #22 melacak tugas laporan milik APP.
+
+`cargo-deny` hanya memeriksa dependency workspace mesin Rust yang masuk ke jalur APK. Workspace QA tidak dimasukkan ke APK dan tidak dipakai untuk melonggarkan allowlist produksi. Root repository masih memiliki konflik GPL di Issue #2; release tetap diblokir.
 
 ## Troubleshooting
-Buka tab Actions pada PR. Untuk CI Guard, periksa pesan actionlint/YAML atau path yang melanggar ownership. Untuk Rust, periksa output tahap pertama yang gagal; kegagalan rustfmt pada CORE-owned source dilaporkan melalui Issue #9 dan tidak diperbaiki oleh PLATFORM.
 
-## Oracle R (baseline)
-
-- `ci-oracle.yml` installs R and `jsonlite` only when `tools/oracle_r/**` changes.
-- R package cache is managed by the pinned `r-lib/actions/setup-r-dependencies` action.
-- The current baseline downloads official NIST StRD Longley and generates OLS, one-sample t-test, and one-way ANOVA fixtures as a short-lived CI artifact.
-- This job generates independent reference values; it does not compare against Rust until the oracle harness is implemented.
-
-## Android toolchain pins
-
-- Android NDK r30 LTS `30.0.16248370` is installed only when the Android Gradle project is detected; NDK r30 is the currently documented LTS release.
-- Rust Android target: `aarch64-linux-android`; cargo-ndk `4.1.2`; UniFFI CLI `0.33.0`; Cargo-deny `0.22.3` for release license/advisory checks.
-- Native bridge build runs only after both `:engine-api` and `:engine-bridge` Gradle modules exist. The release workflow additionally blocks while Issues #2 and #14 remain open.
-
-## Status monitor permissions
-
-The status monitor updates branch `agent-platform/status-report` and refreshes an existing status PR. The repository currently disallows GitHub Actions from creating pull requests, so when no status PR is open the workflow publishes a compare URL in its job summary instead of failing. To enable fully automatic PR creation, a repository administrator can enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General → Workflow permissions. This is a repository setting and is not changed by the workflow.
-
-## Gradle license gate
-
-- APP must expose `:app:generateThirdPartyLicenses` and emit both `app/build/outputs/THIRD_PARTY_LICENSES.json` and `THIRD_PARTY_LICENSES.md`.
-- PLATFORM validates every dependency's SPDX ID against the exact Charter A.9 allowlist using `scripts/check_gradle_licenses.py`; missing/unknown/non-allowlisted metadata fails closed.
-- The validator has stdlib unit tests run by CI Guard. Android CI and release workflows invoke the Gradle task and validator before producing APKs. Release remains blocked while Issue #22 is open.
-
-
-## Gradle dependency license selection
-
-The runtime dependency report must preserve all declared SPDX alternatives in `licenses`. When a component declares multiple alternatives, it must also include `selected_license` naming the exact license under which the dependency is distributed in the APK. The release validator requires that selection to be one of the declared alternatives and one of the exact Charter A.9 allowlist entries. A single-license component remains compatible without an explicit selection. Missing selections, unlisted selections, and selected copyleft licenses fail closed.
-
-This distinction matters for dual-licensed dependencies such as JNA: the report must explicitly select `Apache-2.0`; the mere presence of Apache-2.0 alongside LGPL in the alternatives is not sufficient.
-
-
-## Android bridge CI without the APP wrapper
-
-The Android workflow detects three independent prerequisites: the APP Gradle wrapper/settings, the two bridge modules (\`:engine-bridge\` and \`:engine-api\`), and the committed CORE \`rust-core/Cargo.lock\`. When the bridge modules and lockfile exist, CI can build \`libstatforge.so\`, generate UniFFI Kotlin bindings, verify 16 KB ELF alignment, and upload the native/binding artifact even if APP has not yet committed its Gradle wrapper. Gradle/JVM tests remain conditional on the wrapper. Main-branch APK creation fails closed if the bridge modules or lockfile are missing.
-
-The Rust workflow also supports manual \`workflow_dispatch\` so an operator can run the same lockfile-generation/upload gate against a specific agent branch; the default PR/push path filters remain unchanged.
+- CI Guard: baca pesan actionlint/YAML atau jalur yang melanggar ownership.
+- Rust: periksa tahap pertama yang gagal; kegagalan resolusi `serde 1.0.229` yang yanked pada baseline dicatat di Issue #14.
+- Oracle/contract: bedakan fixture/schema pass dari runtime harness skip; lihat job summary.
+- Android: bila Gradle steps skip, periksa keberadaan `android-app/gradlew`; bila native steps skip, periksa kedua modul bridge dan `rust-core/Cargo.lock`.
+- Status monitor: branch `agent-platform/status-report` diperbarui otomatis. Pengaturan repository saat ini membatasi Actions membuat PR baru; workflow menyediakan compare URL bila tidak ada PR status terbuka.

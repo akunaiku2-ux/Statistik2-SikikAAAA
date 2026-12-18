@@ -52,6 +52,53 @@ def main() -> int:
     valid_poll = {"state": "running", "progress": 25, "stage": "estimating"}
     Draft202012Validator(schema["$defs"]["jobPoll"]).validate(valid_poll)
 
+    valid_engine_info = {
+        "engine_version": "0.1.0",
+        "contract_version": "1.0",
+        "git_sha": "unknown",
+        "methods_implemented": ["general.descriptives.summary"],
+        "methods_planned": ["general.reg.ols"],
+    }
+    Draft202012Validator(schema["$defs"]["engineInfo"]).validate(valid_engine_info)
+    invalid_engine_info = {**valid_engine_info, "contract_version": "2.0"}
+    if not list(
+        Draft202012Validator(schema["$defs"]["engineInfo"]).iter_errors(invalid_engine_info)
+    ):
+        raise AssertionError("invalid contract_version unexpectedly passed engineInfo schema")
+
+    valid_catalog_method = {
+        "id": "general.reg.ols",
+        "tier": "general",
+        "family": "regression",
+        "title_id": "Regresi linear OLS",
+        "title_en": "Ordinary least squares regression",
+        "description_id": "Estimasi regresi linear.",
+        "description_en": "Linear regression estimation.",
+        "status": "implemented",
+        "profiles_supported": ["neutral", "spss"],
+        "slots": [],
+        "options": [],
+        "references": [],
+        "supports_canvas": False,
+    }
+    valid_catalog = {"contract": "1.0", "methods": [valid_catalog_method]}
+    Draft202012Validator(schema["$defs"]["catalog"]).validate(valid_catalog)
+    invalid_catalog = {"contract": "1.0", "methods": [{k: v for k, v in valid_catalog_method.items() if k != "id"}]}
+    if not list(Draft202012Validator(schema["$defs"]["catalog"]).iter_errors(invalid_catalog)):
+        raise AssertionError("method without id unexpectedly passed catalog schema")
+
+    registry_path = SCHEMA_DIR / "method-registry.json"
+    method_registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry_validator = Draft202012Validator(schema["$defs"]["methodRegistry"])
+    registry_validator.validate(method_registry)
+    invalid_registry = {
+        **method_registry,
+        "methods": [*method_registry["methods"], method_registry["methods"][0]],
+    }
+    if not list(registry_validator.iter_errors(invalid_registry)):
+        raise AssertionError("duplicate method registry ID unexpectedly passed schema")
+    print(f"Method registry OK: {len(method_registry['methods'])} Charter A.8 IDs")
+
     fixture_schema = json.loads((SCHEMA_DIR / "oracle-fixture.schema.json").read_text(encoding="utf-8"))
     fixture_paths = sorted((ROOT / "tools/oracle_r/fixtures").rglob("*.json")) if (ROOT / "tools/oracle_r/fixtures").exists() else []
     fixture_validator = Draft202012Validator(fixture_schema)
@@ -59,8 +106,8 @@ def main() -> int:
         fixture_validator.validate(json.loads(fixture_path.read_text(encoding="utf-8")))
         print(f"Fixture OK: {fixture_path.relative_to(ROOT)}")
     print(f"Validated {len(schema_paths)} JSON Schema document(s) and {len(fixture_paths)} oracle fixture(s).")
-    print("Contract smoke checks: request valid/invalid, error, job poll")
-    print("NOTE: no live Rust engine output was available; runtime contract conformance is not claimed.")
+    print("Contract smoke checks: request valid/invalid, error, job poll, engine info, catalog, method registry")
+    print("NOTE: schema self-checks only; live engine output is validated by qa/contract-tests + scripts/validate_engine_outputs.py in CI.")
     return 0
 
 

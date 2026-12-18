@@ -1028,6 +1028,65 @@
         }
       },
       "additionalProperties": true
+    },
+    "engineInfo": {
+      "type": "object",
+      "description": "Charter A.7.1 engine_info() payload.",
+      "required": [
+        "engine_version",
+        "contract_version",
+        "git_sha",
+        "methods_implemented",
+        "methods_planned"
+      ],
+      "properties": {
+        "engine_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "git_sha": {
+          "type": "string"
+        },
+        "methods_implemented": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "methods_planned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "methodRegistry": {
+      "type": "object",
+      "description": "Machine-readable mirror of the frozen method IDs in Charter A.8; CORE may add IDs but may not remove or rename existing entries.",
+      "required": [
+        "contract",
+        "methods"
+      ],
+      "properties": {
+        "contract": {
+          "const": "1.0"
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 121,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(general|econ|causal|sem|script)\\.[a-z0-9_]+\\.[a-z0-9_]+$"
+          }
+        }
+      },
+      "additionalProperties": true
     }
   }
 }

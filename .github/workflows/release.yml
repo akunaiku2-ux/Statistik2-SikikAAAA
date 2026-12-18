@@ -9,9 +9,8 @@ on:
       - "rust-core/**"
       - "scripts/build_android_engine.sh"
       - "scripts/check_gradle_licenses.py"
-      - "scripts/tests/**"
+      - "scripts/tests/test_check_gradle_licenses.py"
       - "scripts/verify_elf_alignment.sh"
-      - "scripts/build_android_engine.sh"
       - "deny.toml"
   workflow_dispatch:
 

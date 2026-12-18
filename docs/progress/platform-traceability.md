@@ -68,3 +68,14 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | CORE FFI bridge surface audit | Read-only inspection of `agent-core/c1-runtime` `rust-core/stat-ffi/src/lib.rs` | Issue #40 records six A.7.1 operations that still always return `E_METHOD_NOT_IMPLEMENTED`; no CORE files changed. |
 | APP Engine API handoff | Read-only inspection of APP PR #33 `android-app/engine-api`; Issue #42 | Charter interfaces exist on APP branch; executable Gradle wrapper missing, so Android CI skips. Issue #42 records the wrapper handoff. |
 | Cargo.lock handoff | Issue #14; `.github/workflows/ci-rust.yml` | PR #31 upload step is merged, but CORE PR #6 has not yet been rerun against it; no artifact/committed lockfile confirmed. |
+
+| Requirement | Implementation | Evidence / state |
+|---|---|---|
+| P4 Oracle readiness harness | `qa/oracle-harness/**`, `ci-oracle.yml` | Added. Classifies R fixtures against live catalog; a fixture ID missing from catalog is a failure, while planned/pending interface statuses are reported honestly. Numeric comparison intentionally remains pending until run_method/Job is callable on main. CI runtime step is gated by committed Cargo.lock. |
+| P5 live contract tests | `qa/contract-tests/**`, `contracts/v1/statforge.schema.json`, `scripts/validate_engine_outputs.py`, `ci-contract.yml` | Added. Exercises actual engine_info/catalog/session FFI output, validates emitted JSON against schema, and asserts all 121 Charter A.8 IDs are present. CI runtime step is gated by committed Cargo.lock. |
+| P5 QA workspace build gates | `qa/Cargo.toml`, `ci-rust.yml` | Added separate workspace; fmt runs on QA changes, Clippy/tests only when rust-core/Cargo.lock exists; QA lockfile artifact retained 7 days. No cargo-deny on dev-only QA workspace. |
+| Oracle fixture-to-catalog classification | `qa/oracle-harness/src/lib.rs` | Statuses are explicit; `pending_engine_interface` is not reported as numeric pass. Runtime numeric comparison remains a DoD gap. |
+
+| Frozen method registry | `contracts/v1/method-registry.json`, `$defs/methodRegistry`, `qa/contract-tests` | 121 unique IDs derived directly from Charter A.8; read-only comparison with CORE PR #6 `METHOD_IDS` matched 121/121. JSON Schema validates format/uniqueness and live contract tests require every ID in the FFI catalog. Runtime assertion awaits committed CORE lockfile. |
+
+| Charter exact-copy requirement | `docs/CHARTER.md`, `scripts/tests/test_charter_copy.py` | Byte-for-byte comparison against Part A in `docs/agent-platform/MASTER-PROMPT.md` returned exact equality (24,899 characters); regression test added to CI Guard. |
