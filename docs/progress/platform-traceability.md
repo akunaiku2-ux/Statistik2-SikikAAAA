@@ -22,7 +22,9 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | P5 Charter schema | contracts/v1/statforge.schema.json | PR #12 merged; schema meta-validation and smoke examples passed |
 | P5 runtime contract tests | qa/contract-tests/** | Not implemented; live engine output not available |
 | P5 E2E/performance | qa/e2e/**, qa/perf/** | Blocked by absent Android app and QA project |
-| Rust license audit | deny.toml, ci-rust.yml, release.yml | Strict allowlist; Issue #2 unresolved; release workflow blocks |\n| Gradle license audit | scripts/check_gradle_licenses.py; scripts/tests/test_check_gradle_licenses.py | Validator and tests added in current PR; Android/release workflows require APP report task/output (Issue #22) |
+| Rust license audit | deny.toml, ci-rust.yml, release.yml | Strict allowlist; Issue #2 unresolved; release workflow blocks |\n| Gradle license audit | scripts/check_gradle_licenses.py; scripts/tests/test_check_gradle_licenses.py | PR #26 merged; CI Guard unit tests passed; APP task/report still required (Issue #22) |
 | P6 release | docs/release/README.md; .github/workflows/release.yml | PR #15 docs and PR #20 workflow merged; CI guard passed; Android release job is conditional and skips without project; no APK or release claimed |
-| P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml (current PR) | Script/workflow added; automatic status PR awaits merge and first scheduled/push run |
+| P7 status monitor | scripts/status.sh; .github/workflows/status-monitor.yml | PR #21/#24/#25/#28 merged; script/workflow succeeded on main, pushes report branch and compare URL; automatic PR creation blocked by repository Actions setting |
 | Completion audit, two passes | This matrix + skeptical prompt review | Not complete; P3, runtime QA, APK release remain blocked/incomplete |
+
+| Owner authorization memory | docs/agent-platform/OPERATIONAL-OVERRIDES.md | PR #27 merged; original master prompt remains byte-identical |
