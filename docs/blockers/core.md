@@ -12,6 +12,7 @@
 ## BCORE-0002: Audit dependency transitif dan Android belum lengkap
 
 - Dampak: versi, lisensi transitif, kompatibilitas target Android, dan build aktual belum terbukti.
+- Kandidat yang telah diperiksa: proptest 1.12.0 (dev-only), MSRV 1.88, dual MIT/Apache menurut registry metadata; workspace MSRV 1.89. Dependency tree transitif belum diaudit.
 - Tindakan: setelah runner tersedia, buat Cargo.lock, audit `cargo tree`/lisensi, compile target Android, dan catat bukti.
 - Status: OPEN.
 
