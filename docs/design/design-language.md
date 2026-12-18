@@ -44,7 +44,7 @@ Skala: M3 type scale (display → headline → title → body → label) diperta
 
 ## 7. Motion (spring physics)
 
-Semua dari `MotionScheme.expressive()` (material3 1.5.0, terverifikasi saat kompilasi):
+Target motion memakai `MotionScheme.expressive()` dari Material 3 Expressive; belum dipakai/terverifikasi melalui kompilasi pada source app saat ini:
 
 | Peristiwa | Spesifikasi | Haptik |
 |---|---|---|

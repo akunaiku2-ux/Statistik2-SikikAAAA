@@ -35,8 +35,8 @@ Mengikuti B.2 tanpa penyimpangan: `settings.gradle.kts` auto-include semua modul
 
 ## 4. API Material 3 Expressive (B.2/B.3)
 
-Target API produksi: `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `LoadingIndicator`, `SplitButtonLayout`, `ButtonGroup`, `FloatingToolbar`, `WavyProgressIndicator` + `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`.
-**Metode verifikasi: kompilasi nyata.** Kode tema memakai API ini; bila material3 1.5.0 tidak memuat salah satunya, kompilasi gagal dan keputusan direvisi di ADR ini (bukan dikarang). Status verifikasi: diperiksa pada A1 (lihat `docs/progress/app.md` bagian A1 untuk hasil kompilasi nyata).
+API yang akan ditargetkan: `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `LoadingIndicator`, `SplitButtonLayout`, `ButtonGroup`, `FloatingToolbar`, `WavyProgressIndicator` dan `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`.
+**Status verifikasi: belum diverifikasi dengan kompilasi.** Kode tema A1 saat ini masih memakai `MaterialTheme`; API Expressive belum dipanggil. Sandbox sesi ini tidak memiliki JDK/Gradle, sehingga versi katalog dan ketersediaan API Material3 1.5.0 tetap klaim dari catatan riset sebelumnya dan harus dibuktikan pada build nyata sebelum digunakan.
 
 ## 5. Konsekuensi & risiko
 
