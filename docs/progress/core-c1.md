@@ -33,3 +33,7 @@ Belum ada Cargo.lock, Cargo fmt/clippy/test, build Android arm64, verifikasi 16 
 ## Langkah berikut
 
 Selesaikan session/dataset/job/request flow di C1; setelah itu jalankan Cargo gates dan Android build melalui workflow GitHub Actions yang dimiliki PLATFORM.
+
+## Master prompt source preservation
+
+The complete 40,480-character source text is committed at `docs/agent-core/MASTER-PROMPT.md`. The GitHub copy was fetched back and compared byte-for-character with the supplied attachment text; the comparison matched. SHA-256 source identity remains recorded in `docs/agent-core/MASTER-PROMPT-REFERENCE.md`.
