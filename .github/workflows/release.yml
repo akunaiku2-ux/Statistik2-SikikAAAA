@@ -50,6 +50,23 @@ jobs:
             echo "::error::Release blocked: Issue #2 (GPL-3.0 policy) is still open."
             exit 1
           fi
+      - name: Install stable Rust for release dependency audit
+        if: steps.detect.outputs.available == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - name: Cache Cargo for release dependency audit
+        if: steps.detect.outputs.available == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            rust-core -> rust-core/target
+      - name: Audit Rust dependency licenses and advisories
+        if: steps.detect.outputs.available == 'true'
+        run: |
+          test -f rust-core/Cargo.lock || { echo "::error::rust-core/Cargo.lock is required for release reproducibility."; exit 1; }
+          cargo install cargo-deny --locked
+          cargo deny --manifest-path rust-core/Cargo.toml check
       - name: Set up JDK
         if: steps.detect.outputs.available == 'true'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
