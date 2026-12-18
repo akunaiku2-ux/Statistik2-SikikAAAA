@@ -12,7 +12,7 @@ Snapshot: 2026-12-18. File presence, CI execution, and runtime proof are reporte
 | Shared Charter | `docs/CHARTER.md` | Copied from matching Charter A source |
 | Cache/trigger/concurrency | `ci-rust.yml`, `ci-guard.yml`, `ci-contract.yml` | CI checks passed; Cargo cache only until Gradle/R projects appear |
 | ELF 16 KB checker | `scripts/verify_elf_alignment.sh` | Script present; no APK available for execution |
-| P3 engine bridge | `android-app/engine-bridge/**` | Blocked by absent APP Android Gradle project and engine-api on main |
+| P3 bridge preflight | `scripts/build_android_engine.sh`; `docs/ci/engine-bridge.md` | Added, not executed; fails closed until Cargo.lock + `libstatforge.so` naming are corrected by CORE (Issue #14) and APP Gradle/engine-api exist |\n| P3 engine bridge module | `android-app/engine-bridge/**` | Not created yet to avoid causing APP's conditional module include to break before Gradle/API are present |
 | P4 R oracle | `tools/oracle_r/generate_fixtures.R`, `tools/oracle_r/README.md` | Added current branch; GitHub R workflow must run before claiming generation success |\n| Oracle fixture envelope | `contracts/v1/oracle-fixture.schema.json`; `scripts/check_contract_schema.py` | Added; generated fixtures will be schema-validated after R generation in CI |
 | NIST reference | NIST StRD Longley downloader in R script | Official NIST source URL recorded; dataset downloaded at CI runtime |
 | General-method references | R script: one-sample t-test and one-way ANOVA | R bundled datasets; explicitly not described as NIST-certified |
