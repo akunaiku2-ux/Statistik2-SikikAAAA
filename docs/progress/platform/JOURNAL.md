@@ -164,3 +164,9 @@
 
 - PR #106 was squash-merged as `593e0ce403a26581ef21eb2a5a24140938727a54`. Guard `50452282853`/job `155672919016` passed on head `64794c6`; post-merge Guard `50452336279` and Repository Status Monitor `50452336265` also passed on `main`.
 - The branch was synchronized with `origin/main` using merge commit `936e4e5beb293c1d27ae514f72c799a2acfa8125`, whose tree matches `593e0ce`. P-007 remains `IN_PROGRESS` only because the shared Charter v2 migration and its source-quality/handoff boundary remain open in Issue #105/`BPLATFORM-0016`; the merged STATUS/README work is not represented as completion of that migration.
+
+## 2026-12-19 — P-007 CORE ownership handoff prerequisite
+
+- Addressed Issue #89 within the P-007 handoff by adding explicit `agent-core` patterns for `docs/agents/core/**` and `docs/progress/core/**`. The existing legacy `docs/progress/core*.md` pattern remains, and the pre-existing `docs/agent-core/**` copy remains outside the writable policy.
+- Added a regression test that reads the actual ownership policy, allows the CORE v2 paths, and rejects the legacy CORE copy plus APP/PLATFORM paths. No APP policy was added speculatively because APP has no corresponding v2 prompt in the inspected tree.
+- Local validation passed: 88/88 Python tests and YAML parsing for 13 files. This is a PLATFORM-owned prerequisite for Issue #105; P-007 remains `IN_PROGRESS`, and no CORE/APP-owned file or quality rule was edited.
