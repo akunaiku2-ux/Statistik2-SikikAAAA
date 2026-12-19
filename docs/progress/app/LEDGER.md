@@ -4,8 +4,8 @@ Master prompt: `docs/agents/app/MASTER_PROMPT.md` (CHARTER v2.0.0). Status vocab
 
 | ID | Task | Acceptance / special criteria | Status | Evidence |
 |---|---|---|---|---|
-| A-001 | Audit lingkungan & ADR-0001 | Audit JDK/SDK/Gradle, CI/gh, verify AGP/Kotlin/Compose/Material3 and compileSdk with source evidence and CI. | IN_PROGRESS | Existing `docs/adr/APP-0001-arsitektur-dan-versi.md` and `docs/progress/app.md`; version/build verification is incomplete. Latest available CI run #50242721759 failed in license-report step before tests/lint/APK. |
-| A-002 | Studi desain: Orion-Store | `docs/design/references/orion-store.md` | TODO | — |
+| A-001 | Audit lingkungan & ADR-0001 | Audit JDK/SDK/Gradle, CI/gh, verify AGP/Kotlin/Compose/Material3 and compileSdk with source evidence and CI. | DONE | CI Android #50437021858: JDK17, Android SDK setup, Gradle setup, wrapper `--version` passed; CI Guard #50437021842 passed. Official AGP 9.5 notes establish Gradle ≥9.6/JDK17/API37; official BOM mapping resolves 2026.12.00 to Compose UI 1.13.1 + Material3 1.5.0; official UI notes require compileSdk37.1. ADR records 37.1 requirement, current mismatch and PLATFORM request #77. License gate failure remains independently tracked under A-036; no app-build pass claimed. |
+| A-002 | Studi desain: Orion-Store | `docs/design/references/orion-store.md` | IN_PROGRESS | Existing reference file requires audit against current prompt and upstream source; not yet re-verified. |
 | A-003 | Studi desain: compose-samples | `docs/design/references/compose-samples.md` | TODO | — |
 | A-004 | Studi desain: Material-3-Design-Kit | `docs/design/references/material-3-design-kit.md` | TODO | — |
 | A-005 | Studi desain: Rhythm | `docs/design/references/rhythm.md` | TODO | — |
@@ -39,7 +39,7 @@ Master prompt: `docs/agents/app/MASTER_PROMPT.md` (CHARTER v2.0.0). Status vocab
 | A-033 | Tablet/DeX | Adaptive split-pane, rail, resize. | TODO | — |
 | A-034 | Performa & ukuran | 100k×30 grid, 5k-point chart, APK size and memory profile. | TODO | — |
 | A-035 | Tes UI end-to-end | Compose UI/Robolectric tests; no clipped text. | TODO | — |
-| A-036 | Audit lisensi & kebersihan | Permissive Gradle dependencies, remove dead code, A.12 compliance. | TODO | — |
+| A-036 | Audit lisensi & kebersihan | Permissive Gradle dependencies, remove dead code, A.12 compliance. | TODO | Latest CI Android #50437021858 failed in the license report step before validator, tests, lint, or APK. Diagnostic artifact uploaded but inaccessible from this sandbox; follow-up tracked by PLATFORM Issue #77. |
 | A-037 | Integrasi mesin nyata | If bridge exists on main, run real flow; otherwise evidence and revisit at task boundaries. | TODO | — |
 | A-038 | Completion Audit putaran 1 | First independent completion audit per A.3.5. | TODO | — |
 | A-039 | Completion Audit putaran 2 | Second independent completion audit per A.3.5. | TODO | — |

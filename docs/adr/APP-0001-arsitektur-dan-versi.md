@@ -7,28 +7,29 @@
 
 | Komponen | Versi dipilih | Bukti sumber |
 |---|---|---|
-| Gradle | **9.9.4** | `services.gradle.org/versions/current` → `{"version":"9.9.4","buildTime":"20261210…"}`; distribusi 9.9.4 diunduh & `gradle --version` jalan |
-| AGP | **9.5.3** (stable terbaru) | `dl.google.com/.../com.android.application.gradle.plugin/maven-metadata.xml` — daftar stable berakhir di 9.5.3 (9.6.0-rc01 & 9.7.0-alpha01 belum stable → tidak dipakai) |
-| Kotlin Android support | **AGP 9.5.3 built-in Kotlin**; do not apply `org.jetbrains.kotlin.android` | GitHub CI #50240889009 captured AGP 9 error: Android Kotlin plugin is no longer required since AGP 9.0; see Issue #68 |
+| Gradle | **9.9.4** | Pinned wrapper `android-app/gradle/wrapper/gradle-wrapper.properties`; GitHub run #50437021858 completed `./gradlew --version`. AGP 9.5 requires Gradle ≥9.6.0; 9.9.4 satisfies this. |
+| AGP | **9.5.3** | Version catalog pin; official AGP 9.5 notes list API 37 maximum, Gradle 9.6.0 minimum, JDK 17 minimum, Build Tools 36.0.0 default: https://developer.android.com/build/releases/agp-9-5-0-release-notes |
+| Kotlin Android support | **AGP 9.5.3 built-in Kotlin**; do not apply `org.jetbrains.kotlin.android` | GitHub CI #50240889009 captured AGP's migration error; official guidance: https://developer.android.com/build/migrate-to-built-in-kotlin. Compose and serialization plugins pin KGP 2.5.0 (supported; built-in aligns to declared KGP). |
 | Kotlin Compose compiler plugin | **2.5.0** | Kotlin plugin metadata; applied for Compose compiler integration |
 | kotlinx-serialization plugin | **2.5.0** | metadata gradle plugin `<latest>2.5.0</latest>` |
 | kotlinx-serialization-json (runtime) | **1.13.0** | metadata Maven Central `<latest>1.13.0</latest>` |
-| Compose BOM | **2026.12.00** | `compose-bom/maven-metadata.xml` (tertinggi) |
-| → material3 | **1.5.0** | POM BOM 2026.12.00 dipetakan eksplisit ke material3 1.5.0 |
-| → compose ui/runtime | 1.13.1 | POM BOM |
+| Compose BOM | **2026.12.00** | Official Android BOM mapping lists 2026.12.00; https://developer.android.com/develop/ui/compose/bom/bom-mapping |
+| → material3 | **1.5.0** | Official BOM mapping for 2026.12.00 |
+| → Compose UI/foundation/runtime | **1.13.1** | Official BOM mapping; Compose UI 1.13 release notes require compileSdk 37.1: https://developer.android.com/jetpack/androidx/releases/compose-ui |
+| → Compose compiler | **2.5.0** | Kotlin Compose compiler plugin follows the Kotlin compiler version; version catalog pins Kotlin plugins to 2.5.0 |
 | material3-window-size-class | **1.5.0** | metadata (stable terakhir; BOM mengikuti) |
 | activity-compose | **1.13.0** | metadata (stable terakhir) |
 | navigation-compose | **2.10.2** | metadata (stable terakhir) |
 | kotlinx-coroutines | **1.11.0** | metadata Maven Central |
 | Robolectric (tes) | **4.18.1** | metadata (stable terakhir; 4.19-beta-1 diabaikan) |
 | JUnit (tes) | **4.13.2** | metadata |
-| JDK build | **21.0.13** (OpenJDK Debian, tersedia di sandbox) | `java -version` |
-| Android SDK | platform **android-36**, build-tools **36.0.0**, platform-tools (terinstal via sdkmanager dl.google.com) | log instalasi `/tmp/sdk-install.log` |
+| JDK build | **17 (Temurin, hosted CI)** | Workflow pins `actions/setup-java` to Java 17; run #50437021858 reports setup success. Local sandbox JDK is not used as Android build evidence. |
+| Android SDK (current CI) | platform **android-36** + platform-tools | Workflow setup and SDK diagnostics succeeded in run #50437021858. This is not enough for the selected Compose BOM; platform **android-37.1** is now the required compile platform and is requested from PLATFORM in Issue #77. |
 
 ## 2. Keputusan SDK target
 
-- `statforge.minSdk=26` (Charter A.9 — tetap).
-- `statforge.compileSdk=36`, `statforge.targetSdk=36` — API 36 adalah platform stable yang tersedia di sdkmanager hari ini. Bila material3 1.5.0 menuntut lebih tinggi saat build (AAR metadata `minCompileSdk`), kenaikan dicatat di ADR ini; build nyata adalah verifikator akhirnya.
+- `statforge.minSdk=26` (Charter A.9 — tetap) dan `statforge.targetSdk=36` (compile SDK tidak mengubah behavior runtime).
+- **Required compile SDK: Android API 37.1.** Compose UI 1.13.1 (resolved by BOM 2026.12.00) release notes explicitly raise Compose libraries' compile SDK to 37.1; `android-36` is insufficient. AGP 9.5.3 supports API 37 and the minor-level DSL form is `compileSdk { version = release(37) { minorApiLevel = 1 } }`. The current `statforge.compileSdk=36` and PLATFORM workflow's `platforms;android-36` are stale and must be migrated in A-009 / requested from PLATFORM before build gates. See https://developer.android.com/build/releases/agp-9-5-0-release-notes and https://developer.android.com/jetpack/androidx/releases/compose-ui.
 
 ## 3. Keputusan arsitektur modul
 
@@ -41,6 +42,6 @@ API yang akan ditargetkan: `MaterialExpressiveTheme`, `MotionScheme.expressive()
 
 ## 5. Konsekuensi & risiko
 
-- AGP 9.x menuntut Gradle ≥ 9.x dan JDK ≥ 17. GitHub Hosted CI memenuhi JDK/Gradle requirements; sandbox sesi ini sendiri tidak memiliki JDK.
+- AGP 9.5 requires Gradle ≥9.6.0 and JDK ≥17 per official release notes. Hosted CI (Gradle 9.9.4 wrapper, Temurin 17) passed setup in #50437021858. Android compile remains blocked: selected Compose requires platform 37.1, while current CI provisions 36.
 - Tidak ada emulator di sandbox (A.11): UI test memakai Robolectric 4.18.1 + compose-ui-test-junit4 (BOM); `connectedDebugAndroidTest` diserahkan ke CI PLATFORM, dicatat sebagai keterbatasan jujur.
 - Versi AGP 9.5.3 vs 9.6.0-rc01: dipilih stable untuk keandalan; peningkatan menunggu rilis stable 9.6.x.

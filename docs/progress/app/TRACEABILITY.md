@@ -6,7 +6,7 @@ Maps master-prompt requirements to current deliverables and observable evidence.
 |---|---|---|---|
 | A.0 prompt retained exactly | `docs/agents/app/MASTER_PROMPT.md`; workspace `MASTER_PROMPT_APP.md` | Partial | Byte-identical to current attachment SHA-256 `6d314443…d5a5f`; repo persistence is included in PR #53 pending merge. |
 | B.9 serial ledger, journal, traceability | `docs/progress/app/{LEDGER,JOURNAL,TRACEABILITY}.md` | Partial | Initialized; A-001 only active. Will be tracked through current PR. |
-| A-001 environment/version/ADR | `docs/adr/APP-0001-arsitektur-dan-versi.md`, `docs/progress/app.md` | Partial | Hosted runner previously passed JDK/SDK/Gradle wrapper setup; AGP 9 Kotlin plugin correction applied. Current report step fails before unit tests/lint/APK; Compose APIs and compileSdk need build proof. |
+| A-001 environment/version/ADR | `docs/adr/APP-0001-arsitektur-dan-versi.md`, `docs/progress/app.md` | Partial | A-001 audit has recorded hosted JDK17/SDK/Gradle/wrapper setup success and official AGP/Compose version requirements. The official Compose UI 1.13.1 floor is compileSdk 37.1; current 36 setting is incompatible and is scheduled for A-009. CI report step still fails, so no Android build pass is claimed. |
 | A-002–A-007 design research | `docs/design/references/*.md` | Not re-audited | Existing studies are in the earlier `docs/design` tree; must be checked against the new prompt before marking done. |
 | A-008 synthesized design language | `docs/design/design-language.md` | Partial | File exists, but current status/consistency with all references needs audit. |
 | A-009 Gradle skeleton and build | `android-app/**` | Partial | Project/wrapper are present on PR #53; CI Android has not completed `assembleDebug`. |
@@ -20,6 +20,6 @@ Maps master-prompt requirements to current deliverables and observable evidence.
 | A-023–A-027 Output Studio | `android-app/feature-output/**` | TODO | Result cards, citations, chart renderers, and export not evidenced. |
 | A-028–A-030 Model Canvas | `android-app/feature-canvas/**` | TODO | Canvas and persistence feature requirements not evidenced. |
 | A-031–A-035 UX/accessibility/adaptive/performance/UI tests | Android UI and test source sets | TODO | No full Android/Kotlin CI pass or UX-law tests established. |
-| A-036 dependency license and cleanliness | Gradle task + SPDX formatter + CI validator | Partial | Formatter sample-test passed; latest CI #50242721759 failed at composite license step; exact cause is unavailable. |
+| A-036 dependency license and cleanliness | Gradle task + SPDX formatter + CI validator | Partial | Formatter sample-test passed; CI #50437021858 failed at composite license step. Diagnostic artifact uploaded but its signed blob host is outside available network hosts; Issue #77 requests accessible output. |
 | A-037 real engine integration | `android-app/engine-bridge/**` boundary | TODO | Must inspect current main at A-037; no real integration evidence yet. |
 | A-038–A-040 completion audits/report | `docs/progress/app/FINAL_REPORT.md` | TODO | Not started; must follow completed work. |
