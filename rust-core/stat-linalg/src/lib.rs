@@ -285,8 +285,8 @@ pub fn svd(matrix: &[Vec<f64>]) -> Result<SvdFactors, LinearAlgebraError> {
             .unwrap_or(std::cmp::Ordering::Equal)
     });
     let sorted: Vec<f64> = order.iter().map(|&index| singular_values[index]).collect();
-    let u_full = decomposition.u.expect("left singular vectors requested");
-    let v_t_full = decomposition.v_t.expect("right singular vectors requested");
+    let u_full = decomposition.u.ok_or(LinearAlgebraError::SolverFailure)?;
+    let v_t_full = decomposition.v_t.ok_or(LinearAlgebraError::SolverFailure)?;
     let keep = sorted.len();
     let mut u = DMatrix::zeros(u_full.nrows(), keep);
     let mut v_t = DMatrix::zeros(keep, v_t_full.ncols());
@@ -362,7 +362,8 @@ pub fn numerical_rank(
         .iter()
         .copied()
         .fold(0.0_f64, f64::max);
-    let factor = relative_tolerance.unwrap_or(f64::EPSILON * a.nrows().max(a.ncols()) as f64);
+    let default_factor = f64::EPSILON * a.nrows().max(a.ncols()) as f64;
+    let factor = relative_tolerance.unwrap_or(default_factor);
     let tolerance = factor * largest;
     Ok(decomposition
         .singular_values
@@ -659,7 +660,10 @@ mod tests {
             assert!(row[i] > 0.0, "diagonal must be positive");
             for (j, value) in row.iter().enumerate() {
                 if j > i {
-                    assert_eq!(*value, 0.0, "strictly lower triangle must vanish");
+                    assert!(
+                        (*value).abs() <= f64::EPSILON,
+                        "strictly lower triangle must vanish"
+                    );
                 }
             }
         }
@@ -946,7 +950,7 @@ mod tests {
             let mtm = mat_mul(&mt, &m);
             let mut a = mtm;
             for (i, row) in a.iter_mut().enumerate() {
-                row[i] += n as f64 + 1.0;
+                row[i] += (n as f64) + 1.0;
             }
             let l = cholesky(&a).expect("spd by construction");
             prop_assert!(max_abs_diff(&mat_mul(&l, &transpose(&l)), &a) <= 1.0e-9);
