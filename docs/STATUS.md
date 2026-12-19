@@ -1,7 +1,7 @@
 # Status Repositori StatForge
 
-> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-19 06:06 UTC.
-> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (936e4e5).
+> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-19 06:21 UTC.
+> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (1e5b9f9).
 
 ## Ringkasan agen
 
@@ -35,7 +35,6 @@ Katalog runtime CORE belum tersedia sebagai JSON dengan status implemented/plann
 - Issue #105: [CORE+APP] Coordinate shared CHARTER v2 handoff — label: for:core, for:app
 - Issue #102: [APP] Replace emoji status markers in app traceability (A.12) — label: for:app
 - Issue #100: fix(platform): pass concrete source paths to Android source sets — label: for:platform
-- Issue #89: chore(core): extend agent-core ownership allowlist to CHARTER v2 paths — label: for:platform
 - Issue #77: [PLATFORM] Expose Android license-report failure logs for APP CI — label: for:platform
 - Issue #68: [APP] Remove obsolete Kotlin Android plugin when using AGP 9 built-in Kotlin — label: bug, for:app
 - Issue #42: [APP] Commit executable Gradle wrapper to enable Android CI — label: enhancement, for:app
@@ -52,11 +51,11 @@ Katalog runtime CORE belum tersedia sebagai JSON dengan status implemented/plann
 - PR #33: app: kerangka proyek Gradle (root, settings, versi terverifikasi) — ready
 
 Lima PR terakhir yang digabung:
+- PR #108: fix(platform): allow CORE v2 ownership paths — 2026-12-19T06:19:52Z
+- PR #107: docs(platform): record P-007 partial verification — 2026-12-19T06:07:25Z
 - PR #106: feat(platform): refresh honest status reporting — 2026-12-19T06:05:23Z
 - PR #104: docs(platform): record P-006 quality gate evidence — 2026-12-19T06:00:54Z
 - PR #103: ci(platform): add objective B.9 repository quality checks — 2026-12-19T05:57:52Z
-- PR #101: docs(platform): record P-034 diagnostics evidence — 2026-12-19T05:38:44Z
-- PR #99: fix(platform): preserve Android failure root cause — 2026-12-19T05:29:42Z
 
 ## Sumber dan batas interpretasi
 

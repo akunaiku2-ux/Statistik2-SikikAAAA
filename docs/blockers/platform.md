@@ -111,6 +111,6 @@
 ## BPLATFORM-0016: CHARTER v2 exact-copy and B.9 quality conflict
 - Evidence: the preserved v2 prompt `docs/agents/platform/MASTER_PROMPT.md` has SHA-256 `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`. A byte-exact extraction of its Part A produced a `typos` finding for the technical identifier `cips` and Markdownlint MD029/MD031/MD040 findings. The validated v1 `docs/CHARTER.md` and legacy digest were restored after the audit.
 - Impact: P-007 cannot be marked `DONE` for shared v2 Charter migration. The README/status-generator work is a partial PLATFORM-owned deliverable; the v1 exact-copy fallback remains intact and no quality rule was disabled.
-- Tracking: Issue #105 for the CORE/APP handoff, the existing `docs/requests/from-platform/20261218-charter-v2-handoff.md`, Issue #89, and P-007.
+- Tracking: Issue #105 for the CORE/APP handoff, the existing `docs/requests/from-platform/20261218-charter-v2-handoff.md`, and P-007. Issue #89 (the CORE v2 ownership prerequisite) was closed by PR #108/`764d7bb`; it does not resolve this source-quality conflict.
 - Action: the authorized source owner must either retain v1 pending handoff or authorize a separately versioned v2 source/digest with a fresh quality review; CORE and APP must coordinate their own prompt/reference updates through authorized branches and PRs. See ADR `PLATFORM-0009`. PLATFORM will not edit peer paths or hide findings by disabling checks.
 - Status: OPEN (source decision and peer handoff).
