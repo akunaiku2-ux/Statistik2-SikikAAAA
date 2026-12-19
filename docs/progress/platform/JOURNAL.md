@@ -82,3 +82,10 @@
 - SDK-only run `50439295697` passed on the same head. The observed job steps `Set up Android SDK API 37.1` and `Verify Android SDK API 37.1` both succeeded; the workflow requires the installed package listing and `platforms/android-37.1/android.jar` before it can pass.
 - Conditional CI Android run `50439295666` also passed, but its APP Gradle steps were skipped because this branch has no APP wrapper/settings. It is not an Android build pass.
 - Raw Actions log retrieval returned `EOF`; the evidence is limited to the observed run and step conclusions. ADR `PLATFORM-0008`, CI documentation, LEDGER, and TRACEABILITY record the same boundary. P-033 remains `IN_PROGRESS` until PR #86 merges and post-merge CI is observed.
+
+## 2026-12-18 — P-033 complete
+
+- Final PR #86 head `156e4cb` passed Guard `50439534424`, conditional CI Android `50439534400`, and SDK-only CI Android SDK `50439534402`. The SDK-only job verified the API 37.1 package and `android.jar` without invoking Gradle/APK.
+- PR #86 was squash-merged as `497e7e07e912f03ba2ff7a3aaa34423337ae304c`. Post-merge Guard `50439623345`, conditional Android `50439623342`, and Status Monitor `50439623382` all report `Status Success` on the Actions pages. The branch was synchronized with `origin/main` using non-force merge commit `a149dbe`.
+- Issue #82 was commented and closed for the completed PLATFORM provisioning only. APP compile, tests, lint, APK, license-gate, and release remain unclaimed; APP PR #53 and other peer PRs were not merged.
+- P-033 is `DONE`. P-005 is the next serial task; P-034 remains `TODO` because Issue #77 is non-blocking.

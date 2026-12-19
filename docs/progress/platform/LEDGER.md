@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-004 DONE; P-033 IN_PROGRESS (prioritas A.6); P-034 TODO; P-005 TODO**
+- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 TODO; P-034 TODO**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -44,10 +44,10 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-030 | Completion Audit putaran 1 | Lakukan A.3.5 putaran 1, termasuk audit repo secara menyeluruh. | TODO | Menunggu antrean serial akhir; bootstrap ini bukan audit penyelesaian. |
 | P-031 | Completion Audit putaran 2 | Lakukan A.3.5 putaran 2. | TODO | Menunggu; harus setelah P-030. |
 | P-032 | `FINAL_REPORT.md` | Buat laporan A.3.5 poin 15 dan pesan akhir ke manusia, termasuk tautan rilis bila ada. | TODO | Menunggu; tidak ada klaim penyelesaian akhir. |
-| P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | IN_PROGRESS | Issue #82 terbuka; ditambahkan pada batas P-004 dan diprioritaskan sesuai A.6. Guard `50439295641` dan SDK-only run `50439295697` lulus pada PR #86; final merge menunggu. CI Android kondisional `50439295666` juga lulus dengan langkah APP dilewati. |
+| P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | DONE | PR #86 squash-merged as `497e7e0`; final Guard `50439534424` and SDK-only run `50439534402` passed; post-merge Guard `50439623345`, conditional Android `50439623342`, and Status Monitor `50439623382` passed. 55 local tests passed. Issue #82 was closed with the explicit boundary that APP compile/APK was not tested. |
 | P-034 | Ekspos diagnostik laporan lisensi Gradle | Tangani Issue #77 melalui workflow PLATFORM dengan diagnostik/artefak yang dapat diperiksa; verifikasi melalui Actions tanpa mengklaim gate lisensi lulus. | TODO | Issue #77 terbuka dan dinyatakan non-blocking oleh pemilik issue; dijadwalkan serial setelah prioritas A.6. |
 
-Catatan prioritas batas P-004: P-033 adalah tugas baru hasil Issue #82 dan didahulukan sesuai A.6 sebelum P-005. Urutan ID lama tetap dipertahankan; status `IN_PROGRESS` diberikan hanya pada satu tugas setelah PR penutupan P-004 digabung.
+Catatan prioritas batas P-004: P-033 adalah tugas baru hasil Issue #82 dan didahulukan sesuai A.6 sebelum P-005. P-033 telah selesai; P-005 adalah tugas serial berikutnya, sedangkan P-034 tetap `TODO` karena request #77 dinyatakan non-blocking. Urutan ID lama tetap dipertahankan dan hanya satu tugas yang boleh `IN_PROGRESS`.
 
 ## Aturan eksekusi serial
 

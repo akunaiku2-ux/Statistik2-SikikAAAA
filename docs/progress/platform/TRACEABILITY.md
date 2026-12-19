@@ -5,10 +5,10 @@ Snapshot: 2026-12-18 UTC. Matriks ini memisahkan keberadaan file, eksekusi CI, d
 | Persyaratan v2 | Implementasi / bukti | Keadaan |
 |---|---|---|
 | Simpan prompt v2 utuh | `docs/agents/platform/MASTER_PROMPT.md`; SHA-256 `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a` | Tersimpan byte-for-byte di `main` melalui PR #78/`177a045`; penanda akhir dan hash diverifikasi ulang |
-| Memori serial PLATFORM | `docs/progress/platform/LEDGER.md`, `JOURNAL.md`, matriks ini | P-001–P-004 `DONE`; P-033 `IN_PROGRESS`; P-034 `TODO`; hanya satu tugas boleh `IN_PROGRESS` |
+| Memori serial PLATFORM | `docs/progress/platform/LEDGER.md`, `JOURNAL.md`, matriks ini | P-001–P-004 dan P-033 `DONE`; P-005/P-034 `TODO`; hanya satu tugas boleh `IN_PROGRESS` |
 | Build/test melalui GitHub Actions | Workflow Guard/Rust/Oracle/Contract/Android yang sudah ada | Guard PR/post-merge untuk P-004 terbukti hijau; runtime native, oracle numerik, Android, dan rilis tidak disimpulkan dari run Guard |
 | Penjaga ownership | `.github/ownership.yml`, `scripts/check_ownership.py`, `scripts/tests/test_ownership_guard.py`, dan `.github/workflows/ci-guard.yml` | Aktif dan teruji: PR #84/`2ad283f`, Guard `50438801384`, post-merge `50438866392`; uji negatif PR #83 ditolak dan ditutup |
-| Android SDK API 37.1 | `.github/workflows/ci-android-sdk.yml`, `ci-android.yml`, `release.yml`, dan ADR `PLATFORM-0008` | SDK-only run `50439295697` sukses; tidak ada klaim compile/test/lint/APK APP |
+| Android SDK API 37.1 | `.github/workflows/ci-android-sdk.yml`, `ci-android.yml`, `release.yml`, dan ADR `PLATFORM-0008` | SDK-only run `50439534402` dan post-merge Guard `50439623345` sukses; tidak ada klaim compile/test/lint/APK APP |
 | Fixture Oracle diperluas | 18 kasus dasar di generator utama dan 14 kasus tambahan | Bukti artefak/schema saja; konformansi numerik Rust-vs-R tidak diklaim |
 | QA langsung, E2E, performa | Workspace kontrak/QA yang ada, tetapi prerequisite runtime belum selesai | `TODO`/terblokir |
 | Build Android native dan 16 KB ELF | CI bersyarat dan checker script | Tidak ada lulus build atau ELF/APK yang diklaim |
@@ -46,5 +46,5 @@ Saat penyelesaian, bandingkan setiap persyaratan dengan file yang dapat diperiks
 
 - Persyaratan: Issue #82 meminta platform API 37.1 untuk verifikasi compile APP; path yang diubah hanya `.github/**`, tes PLATFORM, dan dokumen PLATFORM.
 - Implementasi: `ci-android.yml` dan `release.yml` memasang `platforms;android-37.1`; `ci-android-sdk.yml` memverifikasi package listing dan `android.jar` tanpa memanggil Gradle/APK. Desain dicatat di ADR `PLATFORM-0008`.
-- Bukti: 55 tes Python lokal dan YAML parse lulus; PR #86 Guard `50439295641`, CI Android kondisional `50439295666`, dan SDK-only `50439295697` sukses. Langkah APP pada run kondisional dilewati; raw log tidak tersedia karena `EOF`.
-- Batas: P-033 tetap `IN_PROGRESS` sampai PR #86 digabung dan CI pasca-merge diamati. Tidak ada klaim build APP, gate lisensi, atau rilis.
+- Bukti: 55 tes Python lokal dan YAML parse lulus; PR #86 final Guard `50439534424`, CI Android kondisional `50439534400`, dan SDK-only `50439534402` sukses pada head `156e4cb`. PR #86 digabung sebagai `497e7e0`; post-merge Guard `50439623345`, Android kondisional `50439623342`, dan Status Monitor `50439623382` sukses. Langkah APP pada run kondisional dilewati; raw log tidak tersedia karena `EOF`.
+- Batas: P-033 `DONE` untuk provisioning PLATFORM; Issue #82 ditutup dengan referensi PR #86. Tidak ada klaim build APP, gate lisensi, atau rilis; P-005 adalah tugas serial berikutnya.
