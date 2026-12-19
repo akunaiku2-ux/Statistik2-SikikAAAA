@@ -93,3 +93,10 @@
 - Tracking: Issue #3 and ADR `PLATFORM-0006`.
 - Action: retry through an owner-authorized administration path when available. Preserve the assigned Arena branch; do not enable automatic branch deletion as a way to bypass the session constraint.
 - Status: OPEN (external permission).
+
+## BPLATFORM-0014: Gradle SourceSet Provider failure in engine-bridge
+- Evidence: regular PR CI run `50449579191` on APP PR #53 head `8a08172a59a256bc45ee37740ef9c3eae5ca6bb8` uploaded artifact `17293754166` and published bounded diagnostics to Issue #77. The failure at `android-app/engine-bridge/build.gradle.kts:21` is `Error : You cannot add Provider instances to the Android SourceSet API.` The independent `test`, `lint`, and `assemble` sections fail at the same location; the final license/PR gate fails closed. Branch-selectable dispatch `50449471025` also produced artifact `17294470658` and root-cause diagnostics.
+- Impact: the Gradle license audit and Android unit-test/lint/assemble verification have not passed. No Android build, APK, ELF alignment, or license-gate success is claimed.
+- Tracking: Issue #77 and APP PR #53; P-034 records the completed diagnostics/verification delivery separately from this source blocker.
+- Action: the authorized owner of `android-app/engine-bridge/build.gradle.kts` must correct the SourceSet Provider configuration at line 21 and rerun CI/dispatch. This session did not edit `android-app/**`.
+- Status: OPEN (source fix required).
