@@ -2,9 +2,12 @@ package id.statforge.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,6 +20,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,39 +69,61 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun StatForgeApp(gateway: EngineGateway?) {
     var selected by rememberSaveable { mutableStateOf(Workspace.DATA) }
+    BackHandler(enabled = selected != Workspace.DATA) { selected = Workspace.DATA }
     StatForgeTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Scaffold(
-                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-                bottomBar = {
-                    NavigationBar {
-                        Workspace.entries.forEach { workspace ->
-                            NavigationBarItem(
-                                selected = selected == workspace,
-                                onClick = { selected = workspace },
-                                icon = { Text(workspace.shortTitle.take(1)) },
-                                label = { Text(workspace.shortTitle) },
-                            )
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val expanded = maxWidth >= 600.dp
+                Scaffold(
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+                    bottomBar = {
+                        if (!expanded) {
+                            NavigationBar {
+                                Workspace.entries.forEach { workspace ->
+                                    NavigationBarItem(
+                                        selected = selected == workspace,
+                                        onClick = { selected = workspace },
+                                        icon = { Text(workspace.shortTitle.take(1)) },
+                                        label = { Text(workspace.shortTitle) },
+                                    )
+                                }
+                            }
                         }
-                    }
-                },
-            ) { padding ->
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text("StatForge", style = MaterialTheme.typography.headlineMedium)
-                    Text(selected.title, style = MaterialTheme.typography.titleLarge)
-                    Text(selected.description, style = MaterialTheme.typography.bodyLarge)
-                    if (gateway == null) {
-                        EngineMissingNotice()
-                    } else if (selected == Workspace.DATA) {
-                        DataStudioStarter(gateway)
-                    } else {
-                        Text(
-                            "Workspace ini siap menerima katalog dan hasil dari mesin. Pilih Data untuk membuka dataset ketika gateway tersedia.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                    },
+                ) { padding ->
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(padding),
+                    ) {
+                        if (expanded) {
+                            NavigationRail {
+                                Workspace.entries.forEach { workspace ->
+                                    NavigationRailItem(
+                                        selected = selected == workspace,
+                                        onClick = { selected = workspace },
+                                        icon = { Text(workspace.shortTitle.take(1)) },
+                                        label = { Text(workspace.shortTitle) },
+                                    )
+                                }
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f).fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text("StatForge", style = MaterialTheme.typography.headlineMedium)
+                            Text(selected.title, style = MaterialTheme.typography.titleLarge)
+                            Text(selected.description, style = MaterialTheme.typography.bodyLarge)
+                            if (gateway == null) {
+                                EngineMissingNotice()
+                            } else if (selected == Workspace.DATA) {
+                                DataStudioStarter(gateway)
+                            } else {
+                                Text(
+                                    "Workspace ini siap menerima katalog dan hasil dari mesin. Pilih Data untuk membuka dataset ketika gateway tersedia.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
                     }
                 }
             }

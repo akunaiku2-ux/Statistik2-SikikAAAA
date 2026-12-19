@@ -29,3 +29,11 @@ The SDK provisioning dependency is resolved. The remaining A-009 build blocker i
 ## A-011 — hosted verification blocked by PLATFORM bridge
 
 Theme source/tests are committed in `09c72af`. GitHub verifier #50449471025 failed before APP Kotlin compilation because `engine-bridge` passes Provider instances to Android SourceSet `srcDir`; exact AGP error and owner issue #100 are documented above. Thus A-011 remains incomplete, not `DONE`. Revisit after the PLATFORM fix and run hosted tests/lint/assemble. No local SDK/build/test fallback.
+
+## A-012 — verification blocked by PLATFORM bridge
+
+A-012 code and tests were pushed in `1abac82`. GitHub verify run #50450062452 ran against the open APP PR; the license diagnostic passed, but independent test/lint/assemble tasks all failed while configuring `engine-bridge/build.gradle.kts:21`, before compiling `core-common`. No pass is claimed. PLATFORM Issue #100 must be fixed before hosted verification can assess APP-owned code. Continue with the next serial task and revisit A-012 at every boundary.
+
+## A-013 — app shell verification blocked externally
+
+Adaptive bottom-bar/rail navigation, system Back behavior and edge-safe shell adjustments are in the current uncommitted worktree. This code has not been compiled; all Android hosted checks remain blocked by the PLATFORM bridge defect in Issue #100. Keep A-013 `IN_PROGRESS`; after the bridge is corrected, run GitHub Actions compilation and relevant UI checks. No local SDK/build/test.
