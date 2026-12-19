@@ -1,0 +1,17 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "id.statforge.data"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    defaultConfig { minSdk = providers.gradleProperty("statforge.minSdk").get().toInt() }
+    buildFeatures { compose = true }
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+}

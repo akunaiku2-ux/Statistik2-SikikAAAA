@@ -1,0 +1,15 @@
+{
+  "dataset_id": "dataset.fixture",
+  "revision": 3,
+  "offset": 0,
+  "row_count": 2,
+  "columns": [
+    {
+      "index": 0,
+      "name": "score",
+      "values": [1.25, null],
+      "user_missing_flags": [false, false]
+    }
+  ],
+  "future_rows_field": 42
+}

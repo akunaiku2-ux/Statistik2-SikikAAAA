@@ -1,0 +1,12 @@
+{
+  "contract": "1.0",
+  "method_id": "general.descriptives.summary",
+  "profile": "neutral",
+  "seed": 42,
+  "engine_version": "0.1.0-test",
+  "options_effective": {"missing": "listwise"},
+  "warnings": [{"code": "W_SMALL_SAMPLE", "message_id": "Sampel kecil", "message_en": "Small sample"}],
+  "blocks": [{"type": "chart", "id": "unknown.chart", "chart_kind": "new_kind", "future_series": [{"x": 1, "y": 2}]}],
+  "references": [{"id": "ref-1", "citation_text": "Doe (2026)", "doi": "10.0000/example", "why_id": "Alasan", "why_en": "Reason", "verified": true}],
+  "future_result_field": "ignored"
+}

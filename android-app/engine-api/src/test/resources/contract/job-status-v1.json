@@ -1,0 +1,7 @@
+{
+  "state": "succeeded",
+  "progress": 100,
+  "stage": "complete",
+  "result": {"contract": "1.0", "method_id": "general.descriptives.summary", "future_result_field": true},
+  "future_job_field": "ignored"
+}

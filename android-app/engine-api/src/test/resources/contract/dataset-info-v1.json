@@ -1,0 +1,26 @@
+{
+  "dataset_id": "dataset.fixture",
+  "name": "Survey fixture",
+  "n_rows": 2,
+  "n_cols": 2,
+  "revision": 3,
+  "can_undo": true,
+  "can_redo": false,
+  "filter_active": false,
+  "weight_col": null,
+  "split_cols": [],
+  "columns": [
+    {
+      "index": 0,
+      "name": "score",
+      "label": "Score",
+      "dtype": "f64",
+      "measure": "scale",
+      "value_labels": {},
+      "user_missing": [],
+      "n_missing": 0,
+      "future_column_flag": "ignored"
+    }
+  ],
+  "future_dataset_field": "ignored"
+}
