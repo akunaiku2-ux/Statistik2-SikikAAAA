@@ -8,3 +8,11 @@
 - Added the exact v2 prompt at `docs/agents/platform/MASTER_PROMPT.md`, with the requested hash, and created initial ledger/journal/traceability memory.
 - The pre-reset worktree had been backed up to `/tmp/statforge-pre-main-sync.patch` and `/tmp/statforge-pre-main-sync.status`; byte comparison found no unique content before synchronization to `origin/main`. These temporary files are outside the repository and are not deliverables.
 - Next: finish ownership/memory validation, commit only PLATFORM-owned paths, open the branch PR, and record actual GitHub Actions results. No runtime, Android, license, or release success is implied.
+
+## 2026-12-18 — A.0 merged; P-001 started
+
+- Draft PR #78 was opened from the assigned branch and its four checks passed on head `8a92d9b`: Guard `50437679947`, Rust `50437679944`, Oracle `50437679999`, and Android `50437679901`.
+- Android run `50437679901` explicitly skipped JDK/SDK/Gradle/native/APK/ELF steps because the APP wrapper/settings are absent; its success is not an Android build pass.
+- PR #78 was marked ready and merged squash as `177a045d0fdc94929b1ba39109ffca0e43089de3`. `origin/main` now contains the exact prompt and initial memory files.
+- The remote branch and `main` had identical trees but different squash histories. A merge sync commit `c659b9e` preserved both histories without force-pushing; the branch was pushed normally.
+- P-001 is now the only `IN_PROGRESS` task. The audit covers repository visibility/permissions, workflow triggers/caches, detected technology stacks, and quota strategy. It does not mark runtime or release tasks complete.
