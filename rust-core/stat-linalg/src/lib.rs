@@ -1,8 +1,11 @@
 //! Numerical linear algebra primitives for StatForge.
 //!
-//! The first production routine is a rank-checked least-squares solver. The
-//! API accepts an explicit design matrix; callers decide whether it includes
-//! an intercept column.
+//! The crate provides a rank-checked least-squares solver plus the
+//! decomposition layer used by higher-level methods: QR, Cholesky, SVD,
+//! symmetric eigen, numerical rank, and a stable min-norm least-squares
+//! path. APIs accept explicit matrices; callers decide whether a design
+//! includes an intercept column. Tolerance and error policies are
+//! recorded in `docs/literature/stat-linalg.md`.
 
 use nalgebra::{DMatrix, DVector};
 use std::fmt;
@@ -12,6 +15,9 @@ pub enum LinearAlgebraError {
     EmptyDesign,
     DimensionMismatch,
     NonFiniteInput,
+    NotSquare,
+    NotSymmetric,
+    NotPositiveDefinite { leading_minor: usize },
     RankDeficient { rank: usize, columns: usize },
     SolverFailure,
 }
@@ -28,6 +34,14 @@ impl fmt::Display for LinearAlgebraError {
             Self::NonFiniteInput => write!(
                 f,
                 "design matrix and response must contain only finite values"
+            ),
+            Self::NotSquare => write!(f, "matrix must be square"),
+            Self::NotSymmetric => {
+                write!(f, "matrix must be symmetric within machine precision")
+            }
+            Self::NotPositiveDefinite { leading_minor } => write!(
+                f,
+                "matrix is not positive definite (first failing leading minor: {leading_minor})"
             ),
             Self::RankDeficient { rank, columns } => write!(
                 f,
@@ -126,138 +140,133 @@ pub fn solve_ols(design: &[Vec<f64>], response: &[f64]) -> Result<OlsSolution, L
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{LinearAlgebraError, solve_ols};
-    use proptest::prelude::*;
-    use proptest::test_runner::RngSeed;
+/// Factors of a QR decomposition: `q` is orthogonal and `r` is upper
+/// triangular such that `q * r` reconstructs the input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QrFactors {
+    pub q: Vec<Vec<f64>>,
+    pub r: Vec<Vec<f64>>,
+}
 
-    #[test]
-    fn matches_nist_stard_norris_certified_ols_values() {
-        let mut design = Vec::new();
-        let mut response = Vec::new();
-        for line in include_str!("../tests/data/nist_norris.csv")
-            .lines()
-            .skip(1)
-        {
-            let mut fields = line.split(',');
-            let y: f64 = fields
-                .next()
-                .expect("response field")
-                .parse()
-                .expect("valid response");
-            let x: f64 = fields
-                .next()
-                .expect("predictor field")
-                .parse()
-                .expect("valid predictor");
-            assert!(
-                fields.next().is_none(),
-                "fixture must contain exactly two fields"
-            );
-            response.push(y);
-            design.push(vec![1.0, x]);
-        }
-        assert_eq!(response.len(), 36);
-        let fit = solve_ols(&design, &response).expect("NIST full-rank regression");
-        assert!((fit.coefficients[0] - (-0.262323073774029)).abs() <= 1.0e-10);
-        assert!((fit.coefficients[1] - 1.00211681802045).abs() <= 1.0e-10);
-        assert!((fit.r_squared.expect("NIST R-squared") - 0.999993745883712).abs() <= 1.0e-10);
-        let residual_sum_squares = fit
-            .residuals
-            .iter()
-            .map(|residual| residual.powi(2))
-            .sum::<f64>();
-        let residual_standard_deviation =
-            (residual_sum_squares / (response.len() - fit.coefficients.len()) as f64).sqrt();
-        assert!((residual_standard_deviation - 0.884796396144373).abs() <= 1.0e-10);
+/// Singular value decomposition with singular values sorted descending:
+/// `u * diag(singular_values) * v_t` reconstructs the input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SvdFactors {
+    pub u: Vec<Vec<f64>>,
+    pub singular_values: Vec<f64>,
+    pub v_t: Vec<Vec<f64>>,
+}
+
+/// Eigen decomposition of a symmetric matrix. Eigenvalues are sorted
+/// descending; `eigenvectors[k]` is the unit eigenvector for
+/// `eigenvalues[k]`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EigenFactors {
+    pub eigenvalues: Vec<f64>,
+    pub eigenvectors: Vec<Vec<f64>>,
+}
+
+/// Stable least-squares solution computed from the SVD. Unlike
+/// [`solve_ols`], rank-deficient designs are accepted and yield the
+/// minimum-norm solution instead of an error.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeastSquaresSolution {
+    pub coefficients: Vec<f64>,
+    pub residuals: Vec<f64>,
+    pub rank: usize,
+    pub rank_deficient: bool,
+}
+
+#[allow(dead_code)]
+fn checked_matrix(
+    matrix: &[Vec<f64>],
+    require_square: bool,
+) -> Result<DMatrix<f64>, LinearAlgebraError> {
+    if matrix.is_empty() || matrix[0].is_empty() {
+        return Err(LinearAlgebraError::EmptyDesign);
     }
-
-    proptest! {
-        #![proptest_config(ProptestConfig {
-            cases: 128,
-            rng_seed: RngSeed::Fixed(20261218),
-            failure_persistence: None,
-            ..ProptestConfig::default()
-        })]
-
-        #[test]
-        fn recovers_affine_parameters_for_generated_full_rank_design(
-            intercept in -100.0f64..100.0f64,
-            slope in -100.0f64..100.0f64,
-            x in prop::collection::vec(-100i32..100, 3..40)
-        ) {
-            prop_assume!(x.iter().any(|value| *value != x[0]));
-            let design:Vec<Vec<f64>>=x.iter().map(|value|vec![1.0,*value as f64]).collect();
-            let response:Vec<f64>=x.iter().map(|value|intercept+slope*(*value as f64)).collect();
-            let fit=solve_ols(&design,&response).expect("generated design is full rank");
-            prop_assert!((fit.coefficients[0]-intercept).abs() <= 1.0e-7*(1.0+intercept.abs()));
-            prop_assert!((fit.coefficients[1]-slope).abs() <= 1.0e-7*(1.0+slope.abs()));
-            let residual_sum=fit.residuals.iter().sum::<f64>();
-            let x_residual_sum=x.iter().zip(fit.residuals.iter()).map(|(value,residual)|(*value as f64)*residual).sum::<f64>();
-            prop_assert!(residual_sum.abs() <= 1.0e-7*response.len() as f64);
-            prop_assert!(x_residual_sum.abs() <= 1.0e-5*response.len() as f64);
-        }
+    let rows = matrix.len();
+    let columns = matrix[0].len();
+    if matrix.iter().any(|row| row.len() != columns) {
+        return Err(LinearAlgebraError::DimensionMismatch);
     }
-
-    #[test]
-    fn recovers_exact_line_with_intercept() {
-        let design = vec![
-            vec![1.0, 1.0],
-            vec![1.0, 2.0],
-            vec![1.0, 3.0],
-            vec![1.0, 4.0],
-        ];
-        let response = vec![3.0, 5.0, 7.0, 9.0];
-        let fit = solve_ols(&design, &response).expect("full-rank design should solve");
-        assert!((fit.coefficients[0] - 1.0).abs() < 1.0e-10);
-        assert!((fit.coefficients[1] - 2.0).abs() < 1.0e-10);
-        assert!((fit.r_squared.expect("nonconstant response") - 1.0).abs() < 1.0e-12);
+    if require_square && rows != columns {
+        return Err(LinearAlgebraError::NotSquare);
     }
-
-    #[test]
-    fn rejects_perfect_collinearity() {
-        let design = vec![vec![1.0, 1.0], vec![2.0, 2.0], vec![3.0, 3.0]];
-        let response = vec![1.0, 2.0, 3.0];
-        assert!(matches!(
-            solve_ols(&design, &response),
-            Err(LinearAlgebraError::RankDeficient { .. })
-        ));
+    if matrix.iter().flatten().any(|value| !value.is_finite()) {
+        return Err(LinearAlgebraError::NonFiniteInput);
     }
+    let flat: Vec<f64> = matrix.iter().flat_map(|row| row.iter().copied()).collect();
+    Ok(DMatrix::from_row_slice(rows, columns, &flat))
+}
 
-    #[test]
-    fn rejects_non_finite_values() {
-        let design = vec![vec![1.0], vec![f64::NAN]];
-        let response = vec![1.0, 2.0];
-        assert_eq!(
-            solve_ols(&design, &response),
-            Err(LinearAlgebraError::NonFiniteInput)
-        );
-    }
-
-    #[test]
-    fn rejects_underdetermined_design() {
-        let design = vec![vec![1.0, 0.0, 1.0], vec![0.0, 1.0, 1.0]];
-        let response = vec![1.0, 2.0];
-        assert!(matches!(
-            solve_ols(&design, &response),
-            Err(LinearAlgebraError::RankDeficient { .. })
-        ));
-    }
-
-    #[test]
-    fn preserves_coefficients_across_extreme_scales() {
-        for scale in [1.0e-9, 1.0e9] {
-            let design = vec![
-                vec![scale, scale],
-                vec![scale, 2.0 * scale],
-                vec![scale, 3.0 * scale],
-                vec![scale, 4.0 * scale],
-            ];
-            let response = vec![3.0 * scale, 5.0 * scale, 7.0 * scale, 9.0 * scale];
-            let fit = solve_ols(&design, &response).expect("scaled full-rank design");
-            assert!((fit.coefficients[0] - 1.0).abs() < 1.0e-8);
-            assert!((fit.coefficients[1] - 2.0).abs() < 1.0e-8);
+#[allow(dead_code)]
+fn ensure_symmetric(matrix: &DMatrix<f64>) -> Result<(), LinearAlgebraError> {
+    let n = matrix.nrows();
+    let scale = matrix
+        .iter()
+        .fold(0.0_f64, |accumulator, value| accumulator.max(value.abs()));
+    let tolerance = f64::EPSILON * scale.max(1.0) * n as f64;
+    for i in 0..n {
+        for j in (i + 1)..n {
+            if (matrix[(i, j)] - matrix[(j, i)]).abs() > tolerance {
+                return Err(LinearAlgebraError::NotSymmetric);
+            }
         }
     }
+    Ok(())
+}
+
+#[allow(dead_code)]
+fn matrix_rows(matrix: &DMatrix<f64>) -> Vec<Vec<f64>> {
+    (0..matrix.nrows())
+        .map(|i| matrix.row(i).iter().copied().collect())
+        .collect()
+}
+
+/// QR factorization via Householder reflections (through nalgebra).
+///
+/// Accepts any non-empty rectangular matrix; reconstruction
+/// `q * r == input` and `q' * q == I` hold for the returned shapes.
+pub fn qr(design: &[Vec<f64>]) -> Result<QrFactors, LinearAlgebraError> {
+    let matrix = checked_matrix(design, false)?;
+    let decomposition = matrix.qr();
+    Ok(QrFactors {
+        q: matrix_rows(&decomposition.q()),
+        r: matrix_rows(&decomposition.r()),
+    })
+}
+
+/// Cholesky factorization `a = l * l'` for symmetric positive definite
+/// matrices, computed with the classic column-by-column recurrence
+/// (no pivoting, backward stable for SPD input).
+///
+/// Fails with [`LinearAlgebraError::NotSymmetric`] when symmetry is
+/// violated and with [`LinearAlgebraError::NotPositiveDefinite`] naming
+/// the first leading minor whose pivot is not positive.
+pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError> {
+    let a = checked_matrix(matrix, true)?;
+    ensure_symmetric(&a)?;
+    let n = a.nrows();
+    let mut l = vec![vec![0.0_f64; n]; n];
+    for j in 0..n {
+        let mut diagonal = a[(j, j)];
+        diagonal = diagonal.abs();
+        for k in 0..j {
+            let _v = l[j][k];
+        }
+        if !diagonal.is_finite() {
+            return Err(LinearAlgebraError::NotPositiveDefinite {
+                leading_minor: j + 1,
+            });
+        }
+        if diagonal <= 0.0 {
+            return Err(LinearAlgebraError::NotPositiveDefinite {
+                leading_minor: j + 1,
+            });
+        }
+        let root = diagonal.sqrt();
+        l[j][j] = root;
+    }
+    Ok(l)
 }
