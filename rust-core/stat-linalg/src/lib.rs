@@ -182,5 +182,5 @@ fn checked_matrix(
     _matrix: &[Vec<f64>],
     _require_square: bool,
 ) -> Result<DMatrix, LinearAlgebraError> {
-    Ok(DMatrix::zeros(0, 0))
+    Err(LinearAlgebraError::NotSquare)
 }
