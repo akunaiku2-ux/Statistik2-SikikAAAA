@@ -1,9 +1,15 @@
+import contextlib
+import importlib.util
+import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +127,44 @@ class DevWorkflowContractTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn("Gradle", result.stdout)
+
+    def test_external_fixture_directory_does_not_raise_relative_path_error(self):
+        # Guard has no jsonschema dependency; stub schema checks while exercising
+        # the real validator's external-path branch.
+        class StubValidator:
+            def __init__(self, schema):
+                pass
+
+            @staticmethod
+            def check_schema(schema):
+                pass
+
+            def validate(self, instance):
+                pass
+
+            def iter_errors(self, instance):
+                return [object()]
+
+        stub_jsonschema = types.ModuleType("jsonschema")
+        stub_jsonschema.Draft202012Validator = StubValidator
+        spec = importlib.util.spec_from_file_location(
+            "check_contract_schema_external_fixtures",
+            ROOT / "scripts/check_contract_schema.py",
+        )
+        module = importlib.util.module_from_spec(spec)
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "fixture.json").write_text("{}", encoding="utf-8")
+            with (
+                mock.patch.dict(sys.modules, {"jsonschema": stub_jsonschema}),
+                mock.patch.object(
+                    sys,
+                    "argv",
+                    ["check_contract_schema.py", "--fixtures-dir", directory],
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                spec.loader.exec_module(module)
+                self.assertEqual(module.main(), 0)
 
     def test_entry_points_are_executable(self):
         for name in ("dev_rust.sh", "dev_oracle.sh", "dev_android.sh"):
