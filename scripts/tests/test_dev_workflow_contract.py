@@ -68,7 +68,12 @@ class DevWorkflowContractTests(unittest.TestCase):
     def test_missing_workspaces_fail_before_toolchains_run(self):
         with tempfile.TemporaryDirectory() as directory:
             cwd = Path(directory)
-            for script_name in ("dev_rust.sh", "dev_oracle.sh", "dev_android.sh"):
+            for script_name in (
+                "dev_rust.sh",
+                "dev_oracle.sh",
+                "dev_android.sh",
+                "verify_android_pr.sh",
+            ):
                 script = ROOT / "scripts" / script_name
                 result = subprocess.run(
                     ["bash", str(script)],
@@ -167,7 +172,12 @@ class DevWorkflowContractTests(unittest.TestCase):
                 self.assertEqual(module.main(), 0)
 
     def test_entry_points_are_executable(self):
-        for name in ("dev_rust.sh", "dev_oracle.sh", "dev_android.sh"):
+        for name in (
+            "dev_rust.sh",
+            "dev_oracle.sh",
+            "dev_android.sh",
+            "verify_android_pr.sh",
+        ):
             self.assertTrue(os.access(ROOT / "scripts" / name, os.X_OK), name)
 
 

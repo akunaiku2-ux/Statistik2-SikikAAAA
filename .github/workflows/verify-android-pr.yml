@@ -1,0 +1,230 @@
+name: Verify Android PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Open same-repository PR branch (arena/... or agent-app/...)
+        required: true
+        type: string
+      variant:
+        description: Android build variant
+        required: true
+        default: debug
+        type: choice
+        options:
+          - debug
+          - release
+      test_filter:
+        description: Optional Gradle unit-test filter
+        required: false
+        default: ""
+        type: string
+
+# The workflow runs only from a trusted ref. The source checkout is untrusted
+# PR code, so this job has no secrets. Repository/PR access is read-only;
+# issue write permission is used only for bounded failure diagnostics.
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.source_ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Android PR verification (fail-closed diagnostics)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SOURCE_REF: ${{ inputs.source_ref }}
+      VARIANT: ${{ inputs.variant }}
+      TEST_FILTER: ${{ inputs.test_filter }}
+    steps:
+      - name: Validate open PR source ref
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REF" =~ ^(arena|agent-app)/[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::source_ref must be an arena/ or agent-app/ branch name."
+            exit 1
+          fi
+          case "$SOURCE_REF" in
+            *..*|*//*|*/)
+              echo "::error::source_ref is not a valid branch name."
+              exit 1
+              ;;
+          esac
+          git check-ref-format --branch "$SOURCE_REF" >/dev/null
+          source_sha=$(
+            gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | "\(.head.ref)|\(.head.repo.full_name)|\(.head.sha)"' |
+              awk -F'|' -v ref="$SOURCE_REF" -v repo="$GITHUB_REPOSITORY" '$1 == ref && $2 == repo { print $3; exit }'
+          )
+          if [[ ! "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_ref must belong to an open same-repository PR."
+            exit 1
+          fi
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+      - name: Checkout trusted PLATFORM workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.ref }}
+          path: runner
+          fetch-depth: 1
+      - name: Checkout validated APP PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          path: source
+          fetch-depth: 1
+          clean: false
+      - name: Preflight Android project
+        id: preflight
+        shell: bash
+        env:
+          ANDROID_PROJECT_ROOT: ${{ github.workspace }}/source
+        run: bash runner/scripts/verify_android_pr.sh --preflight
+      - name: Set up JDK
+        id: jdk
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          problem-matcher: true
+      - name: Set up Android SDK
+        id: sdk
+        if: steps.preflight.outputs.ready == 'true'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools platforms;android-37.1
+      - name: Generate and audit Gradle license report (diagnostic)
+        id: license
+        if: steps.preflight.outputs.ready == 'true' && steps.jdk.outcome == 'success' && steps.sdk.outcome == 'success'
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}/source/android-app
+        shell: bash
+        env:
+          TRUSTED_ROOT: ${{ github.workspace }}/runner
+        run: |
+          set -uo pipefail
+          log="$RUNNER_TEMP/android-pr-license.log"
+          : > "$log" || exit 1
+          if ! ./gradlew --no-parallel --stacktrace --console=plain :app:generateThirdPartyLicenses 2>&1 | tee "$log"; then
+            echo "License generation failed; validation was not run." | tee -a "$log"
+            exit 1
+          fi
+          python "$TRUSTED_ROOT/scripts/check_gradle_licenses.py" \
+            --json app/build/outputs/THIRD_PARTY_LICENSES.json \
+            --markdown app/build/outputs/THIRD_PARTY_LICENSES.md 2>&1 | tee -a "$log"
+      - name: Run independent Android checks
+        id: checks
+        if: always() && steps.preflight.outputs.ready == 'true' && steps.jdk.outcome == 'success' && steps.sdk.outcome == 'success'
+        shell: bash
+        env:
+          ANDROID_PROJECT_ROOT: ${{ github.workspace }}/source
+        run: bash runner/scripts/verify_android_pr.sh
+      - name: Upload Android PR diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: statforge-android-pr-diagnostics-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/android-pr-*.log
+            ${{ runner.temp }}/android-pr-status.env
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish Android PR verification summary
+        if: always()
+        shell: bash
+        env:
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          JDK_OUTCOME: ${{ steps.jdk.outcome }}
+          SDK_OUTCOME: ${{ steps.sdk.outcome }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
+          CHECKS_OUTCOME: ${{ steps.checks.outcome }}
+        run: |
+          set -u
+          status="FAILED/BLOCKED; no Android or license pass is claimed"
+          if [[ "$PREFLIGHT_OUTCOME" == "success" && "$JDK_OUTCOME" == "success" && "$SDK_OUTCOME" == "success" && "$LICENSE_OUTCOME" == "success" && "$CHECKS_OUTCOME" == "success" ]]; then
+            status="PASS"
+          fi
+          if [[ -f runner/scripts/android_ci_diagnostics.py ]]; then
+            python runner/scripts/android_ci_diagnostics.py summary \
+              --summary "$GITHUB_STEP_SUMMARY" \
+              --title "Android PR verification" \
+              --status "Source: \`$SOURCE_REF\`" \
+              --status "Preflight: $PREFLIGHT_OUTCOME" \
+              --status "JDK: $JDK_OUTCOME" \
+              --status "SDK: $SDK_OUTCOME" \
+              --status "License: $LICENSE_OUTCOME" \
+              --status "Checks: $CHECKS_OUTCOME" \
+              --status "Status: $status" \
+              --log "$RUNNER_TEMP/android-pr-license.log" \
+              --log "$RUNNER_TEMP/android-pr-combined.log" || echo "::warning::Could not render the Android PR summary."
+          else
+            echo "Android PR verification could not render diagnostics because the trusted checkout is unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish Android PR license failure diagnostics
+        if: always() && steps.license.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -u
+          if [[ -f runner/scripts/android_ci_diagnostics.py ]]; then
+            python runner/scripts/android_ci_diagnostics.py issue \
+              --repo "$GITHUB_REPOSITORY" \
+              --issue 77 \
+              --run-url "$RUN_URL" \
+              --log "$RUNNER_TEMP/android-pr-license.log" || echo "::warning::Could not publish Android license diagnostics to Issue #77."
+          fi
+      - name: Publish Android PR failure diagnostics
+        if: always() && steps.checks.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -u
+          log="$RUNNER_TEMP/android-pr-combined.log"
+          if [[ ! -f "$log" && -f "$RUNNER_TEMP/android-pr-version.log" ]]; then
+            log="$RUNNER_TEMP/android-pr-version.log"
+          fi
+          if [[ -f runner/scripts/android_ci_diagnostics.py ]]; then
+            python runner/scripts/android_ci_diagnostics.py issue \
+              --repo "$GITHUB_REPOSITORY" \
+              --issue 77 \
+              --run-url "$RUN_URL" \
+              --log "$log" || echo "::warning::Could not publish Android PR diagnostics to Issue #77."
+          fi
+      - name: Enforce Android PR verification gates
+        if: always()
+        shell: bash
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          JDK_OUTCOME: ${{ steps.jdk.outcome }}
+          SDK_OUTCOME: ${{ steps.sdk.outcome }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
+          CHECKS_OUTCOME: ${{ steps.checks.outcome }}
+        run: |
+          set -u
+          failed=0
+          for check in SOURCE PREFLIGHT JDK SDK LICENSE CHECKS; do
+            variable="${check}_OUTCOME"
+            outcome="${!variable:-}"
+            if [[ "$outcome" != "success" ]]; then
+              echo "::error::Android PR $check gate did not pass (outcome: ${outcome:-missing})."
+              failed=1
+            fi
+          done
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
+          fi
