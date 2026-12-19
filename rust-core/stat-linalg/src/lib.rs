@@ -177,6 +177,6 @@ pub struct LeastSquaresSolution {
     pub rank_deficient: bool,
 }
 
-fn probe() -> Result<(), LinearAlgebraError> {
-    Err(LinearAlgebraError::NotSquare)
+pub fn probe() -> Result<(), LinearAlgebraError> {
+    Ok(())
 }
