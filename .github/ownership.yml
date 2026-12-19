@@ -1,4 +1,7 @@
 version: 1
+# Arena-assigned session branch; replace with platform-supplied role metadata when available.
+session_branch_agents:
+  arena/0578af90-statistik2-sikikaaaa: agent-platform
 agents:
   agent-core:
     - "rust-core/**"

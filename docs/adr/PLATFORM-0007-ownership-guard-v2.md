@@ -1,0 +1,9 @@
+# PLATFORM-0007 — Ownership and agent trailer guard v2
+
+- Status: Implemented; P-004 validation in progress, 2026-12-18.
+- Context: the v1 guard only recognized `agent-core/*`, `agent-app/*`, and `agent-platform/*`. The assigned Arena branch therefore bypassed path enforcement, and the guard did not validate PR titles or Agent trailers. The v2 ownership policy also needs the new PLATFORM prompt/progress directories and root governance files.
+- Decision: resolve roles from agent prefixes plus an explicit `session_branch_agents` mapping for the assigned Arena branch. Evaluate changed paths against allowlist/denylist patterns, require a Conventional Commit PR title, and validate Agent trailers with `git interpret-trailers`.
+- Legacy history: squash-merged branches can contain older commits by the shared GitHub account without an Agent trailer. Such unlabelled legacy commits are tolerated; commits by the current agent identity must carry the correct trailer, every explicit trailer must match the branch role, and the PR range must contain at least one matching trailer.
+- Negative tests: unit tests cover allowed/denied paths, session/prefix role resolution, matching trailers, missing trailers, wrong trailers, and invalid PR titles. No CORE/APP file or peer PR was changed to create the requested deliberate-violation PR; the standing no-peer-edit and fixed-branch constraints take precedence. This is an executed unit-test alternative, not a claim that the separate PR test was completed.
+- Validation boundary: local unit tests and actual Git trailer inspection are supporting evidence only. CI Guard must validate the workflow, YAML, Python tests, real Git path diff, and PR metadata before P-004 can be considered complete.
+- Scope: the session mapping does not change role resolution for other Arena branches or human branches. No branch protection or repository settings claim is made.

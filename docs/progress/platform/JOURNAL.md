@@ -38,3 +38,18 @@
 - The repository settings PATCH returned HTTP 403 `Resource not accessible by integration`; no settings change is claimed. Branch-protection GET also returned HTTP 403. Issue #3 was updated and BPLATFORM-0013 records the settings limitation.
 - Automatic branch deletion was not enabled because the assigned Arena branch must remain available. The GPL-3.0 license and dependency allowlist were not changed; Issue #2/ADR `PLATFORM-0005` remains the owner-election boundary.
 - P-003 remains `IN_PROGRESS` until its PR passes CI and merges. The settings fallback is documented rather than silently treated as a successful configuration change.
+
+## 2026-12-18 — P-003 complete; P-004 started
+
+- PR #81 was merged squash as `86f080aa41db22cf525c0502f6bc3c2a21362a83`; Guard `50438406345` passed on head `f0c482e`.
+- Post-merge Guard `50438480722` and Status Monitor `50438480743` passed for `86f080a`. The branch was synchronized with `main` using a non-force merge commit.
+- P-003 is `DONE` with the implementable governance deliverables and the documented HTTP 403 settings fallback. It does not claim repository settings or branch-protection changes.
+- P-004 is now the only `IN_PROGRESS` task. The v2 ownership paths are present; branch/trailer validation and deliberate-violation testing are being implemented without editing CORE/APP-owned paths.
+
+## 2026-12-18 — P-004 guard implementation
+
+- Added explicit session role mapping for the assigned Arena branch, v2 path enforcement, Conventional Commit PR-title validation, and Agent trailer validation using `git interpret-trailers`.
+- Added negative unit tests for path violations, missing/wrong trailers, session mapping, and invalid titles. Legacy unlabelled commits from squash history are handled explicitly; agent-identity commits still require the correct trailer.
+- Local validation passed: 54 Python tests, actual Git trailer inspection, PR-title checks, shell syntax, and `git diff --check`.
+- A separate deliberate-violation PR was not created because the standing constraint prohibits editing CORE/APP-owned paths and creating/switching another branch. This limitation remains visible in P-004; CI Guard and the PR-level test requirement are not claimed complete.
+- ADR `PLATFORM-0007` records the design and evidence boundary. P-004 remains `IN_PROGRESS` pending CI review.

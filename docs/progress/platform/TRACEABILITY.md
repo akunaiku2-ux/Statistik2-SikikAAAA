@@ -26,3 +26,9 @@ Lampiran menyebut `akunaiku2-ux/FIXStatistik3-SikikAAAA`; Git remote dan branch 
 ## Aturan audit penyelesaian
 
 Saat penyelesaian, bandingkan setiap persyaratan dengan file yang dapat diperiksa dan hasil CI/runtime aktual. Catat langkah yang dilewati/deferred apa adanya; jangan mengubahnya menjadi bukti lulus.
+
+## P-004 ownership guard
+
+- Implementasi: `scripts/check_ownership.py`, `.github/ownership.yml`, `.github/workflows/ci-guard.yml`, dan `scripts/tests/test_ownership_guard.py`.
+- Bukti lokal: 54 tes Python, pemeriksaan trailer Git aktual, dan validasi judul PR lulus.
+- Batas: CI Guard dan PR uji pelanggaran terpisah belum selesai. Tes negatif unit digunakan sebagai alternatif; tidak ada path CORE/APP atau branch lain yang diubah untuk membuat pelanggaran sengaja.
