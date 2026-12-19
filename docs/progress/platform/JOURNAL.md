@@ -159,3 +159,8 @@
 - Added an integration regression test for v2 LEDGER selection and visible GitHub failures. Ran the actual generator, updated `docs/STATUS.md`, and updated `README.md` with the serial ledger, B.9 quality gate, and current conditional Android prerequisites. Scoped `typos`, Markdownlint, Markdown link check, A.12, and diff checks passed after the generated report was corrected.
 - Attempted a byte-exact v2 Part A copy only as an audit; the preserved v2 text produced a `typos` finding for `cips` and Markdownlint MD029/MD031/MD040 findings. Restored the validated v1 `docs/CHARTER.md` and its original test. The v2 prompt hash and all CORE/APP prompts remain unchanged; no quality rule was disabled and no peer path was edited.
 - Opened Issue #105 for the CORE/APP shared-Charter handoff and recorded `BPLATFORM-0016` for the source-quality conflict. P-007 remains `IN_PROGRESS`: the STATUS/README work is a partial deliverable, not a claim that shared v2 migration or Actions verification is complete.
+
+## 2026-12-19 — P-007 partial status work verified
+
+- PR #106 was squash-merged as `593e0ce403a26581ef21eb2a5a24140938727a54`. Guard `50452282853`/job `155672919016` passed on head `64794c6`; post-merge Guard `50452336279` and Repository Status Monitor `50452336265` also passed on `main`.
+- The branch was synchronized with `origin/main` using merge commit `936e4e5beb293c1d27ae514f72c799a2acfa8125`, whose tree matches `593e0ce`. P-007 remains `IN_PROGRESS` only because the shared Charter v2 migration and its source-quality/handoff boundary remain open in Issue #105/`BPLATFORM-0016`; the merged STATUS/README work is not represented as completion of that migration.
