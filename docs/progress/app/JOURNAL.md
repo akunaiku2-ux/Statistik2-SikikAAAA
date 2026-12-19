@@ -49,3 +49,15 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - Inspected Reply's `ReplyApp`, adaptive NavigationSuite wrapper and posture enums; inspected JetNews's sealed home UI state/ViewModel, saveable per-top-level navigation state, and instrumentation tests for error/UI/navigation behavior.
 - Rewrote `docs/design/references/compose-samples.md` with the sample-specific scope, exact source locations, concrete StatForge applications, licensing boundary, and limits. It explicitly avoids treating all samples as one architecture or claiming their APIs are compatible with StatForge without compilation.
 - A-003 remains the only active task until its diff and GitHub CI Guard check are verified.
+
+## 2026-12-18 — A-003 completed; A-004 started
+
+- Reviewed and pushed the Compose samples study as `63c2360` (`docs(app): audit official Compose sample patterns`); CI Guard #50437575111 passed.
+- Android run #50437575128 passed setup/wrapper, reached the license-report step, then that step failed and the job was canceled by GitHub's higher-priority PR merge-ref request. The diagnostics artifact uploaded, but its content remains inaccessible via the signed blob host from this sandbox. No unit-test/lint/APK result is claimed.
+- Marked A-003 done on its research/documentation acceptance and advanced the sole active task to A-004 Material 3 Design Kit.
+
+## 2026-12-18 — A-004 Material 3 Design Kit review (in progress)
+
+- Upstream `devrath/Material-3-Design-Kit` main is `4d26a5a84cb594b6f3150e2220e3d0a60c904251`; checked README and Apache-2.0 LICENSE, plus `Color.kt`, `Theme.kt`, `Type.kt`, and `MainActivity.kt`.
+- Replaced the prior unsourced summary with a source-located study and explicitly recorded that this is a community educational catalog, not an official normative spec. Noted its stale “Material 2 colors” comment despite code using Material 3 color-scheme functions, incomplete typography override, and system-bar implementation not adopted as edge-to-edge advice.
+- No source or visual assets copied. A-004 remains active pending diff review and CI Guard.
