@@ -53,3 +53,10 @@
 - Local validation passed: 54 Python tests, actual Git trailer inspection, PR-title checks, shell syntax, and `git diff --check`.
 - A separate deliberate-violation PR was not created because the standing constraint prohibits editing CORE/APP-owned paths and creating/switching another branch. This limitation remains visible in P-004; CI Guard and the PR-level test requirement are not claimed complete.
 - ADR `PLATFORM-0007` records the design and evidence boundary. P-004 remains `IN_PROGRESS` pending CI review.
+
+## 2026-12-18 — P-004 negative PR test completed
+
+- PR #83 temporarily denied only the PLATFORM-owned `scripts/tests/test_ownership_guard.py`; CI Guard run `50438687925` failed at `Enforce branch ownership` as intended.
+- Signed log download returned EOF, so a local run of the same guard with PyYAML and identical PR metadata was used to confirm the exact denied path. It exited 1 and named `scripts/tests/test_ownership_guard.py`.
+- PR #83 was closed unmerged. The temporary rule was reverted in `a9b8a21`; no CORE/APP path or peer branch was changed.
+- P-004 remains `IN_PROGRESS` until the final clean PR passes CI and merges. The negative test is evidence of rejection, not a merged implementation.

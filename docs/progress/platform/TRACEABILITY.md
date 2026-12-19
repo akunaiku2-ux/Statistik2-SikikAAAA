@@ -31,4 +31,4 @@ Saat penyelesaian, bandingkan setiap persyaratan dengan file yang dapat diperiks
 
 - Implementasi: `scripts/check_ownership.py`, `.github/ownership.yml`, `.github/workflows/ci-guard.yml`, dan `scripts/tests/test_ownership_guard.py`.
 - Bukti lokal: 54 tes Python, pemeriksaan trailer Git aktual, dan validasi judul PR lulus.
-- Batas: CI Guard dan PR uji pelanggaran terpisah belum selesai. Tes negatif unit digunakan sebagai alternatif; tidak ada path CORE/APP atau branch lain yang diubah untuk membuat pelanggaran sengaja.
+- Uji negatif: PR #83 sengaja menolak path test milik PLATFORM; CI Guard `50438687925` gagal di ownership sesuai harapan dan PR ditutup tanpa merge. Rule sementara direvert di `a9b8a21`; final clean PR/CI masih menunggu. Tidak ada path CORE/APP atau branch lain yang diubah.
