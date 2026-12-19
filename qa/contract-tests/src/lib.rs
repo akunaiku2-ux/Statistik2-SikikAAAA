@@ -155,7 +155,7 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
                 violations.push(format!("{where_} (`{id}`): `{field}` must be an array"));
             }
         }
-        if !method.get("supports_canvas").is_some_and(Value::is_bool) {
+        if !method.get("supports_canvas").is_some_and(Value::is_boolean) {
             violations.push(format!(
                 "{where_} (`{id}`): `supports_canvas` must be a boolean"
             ));

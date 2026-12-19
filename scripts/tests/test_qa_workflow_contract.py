@@ -50,6 +50,8 @@ class QaWorkflowContractTests(unittest.TestCase):
         contract = (ROOT / "qa/contract-tests/src/lib.rs").read_text(encoding="utf-8")
         oracle = (ROOT / "qa/oracle-harness/src/lib.rs").read_text(encoding="utf-8")
         self.assertIn("statforge::engine_info()", contract)
+        self.assertIn("Value::is_boolean", contract)
+        self.assertNotIn("Value::is_bool)", contract)
         self.assertIn("statforge::list_methods()", contract)
         self.assertEqual(contract.count("statforge::new_session()"), 2)
         self.assertIn("statforge::list_methods()", oracle)

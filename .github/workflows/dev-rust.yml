@@ -21,7 +21,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -61,47 +60,6 @@ jobs:
       - name: Run selected Rust tests
         id: dev
         run: bash scripts/dev_rust.sh
-      - name: Capture QA diagnostics temporarily
-        if: always()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set +e
-          {
-            echo "HEAD: $(git rev-parse HEAD)"
-            echo "=== core lockfile ==="
-            cargo generate-lockfile --manifest-path rust-core/Cargo.toml
-            echo "core lockfile exit=$?"
-            echo "=== QA lockfile ==="
-            cargo generate-lockfile --manifest-path qa/Cargo.toml
-            echo "QA lockfile exit=$?"
-            echo "=== contract tests ==="
-            cargo test --locked --manifest-path qa/Cargo.toml -p contract-tests
-            echo "contract tests exit=$?"
-            echo "=== oracle harness ==="
-            cargo run --locked --manifest-path qa/Cargo.toml -p oracle-harness -- --fixtures-dir tools/oracle_r/fixtures --report /tmp/oracle-debug-report.json
-            echo "oracle harness exit=$?"
-            echo "=== QA rustfmt ==="
-            find qa -type f -name '*.rs' -print0 | xargs -0 rustfmt --edition 2024 --check
-            echo "rustfmt exit=$?"
-          } > /tmp/qa-debug.log 2>&1
-          python - <<'PY'
-          import json
-          import os
-          import subprocess
-          from pathlib import Path
-
-          log = Path('/tmp/qa-debug.log').read_text(encoding='utf-8', errors='replace')
-          if len(log) > 30000:
-              log = log[-30000:]
-          body = '## Temporary QA diagnostics\\n\\n```text\\n' + log + '\\n```\\n'
-          Path('/tmp/qa-comment.json').write_text(json.dumps({'body': body}), encoding='utf-8')
-          subprocess.run(
-              ['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/issues/93/comments", '-X', 'POST', '--input', '/tmp/qa-comment.json'],
-              check=True,
-          )
-          PY
       - name: Upload resolved Cargo lockfile
         id: lockfile
         if: always() && steps.preflight.outcome == 'success'
