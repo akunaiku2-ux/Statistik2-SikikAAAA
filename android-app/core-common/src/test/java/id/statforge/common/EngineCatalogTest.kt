@@ -8,12 +8,13 @@ class EngineCatalogTest {
     @Test
     fun parsesV1MethodsAndIgnoresUnknownFields() {
         val methods = EngineCatalog.methods(
-            """{"contract":"1.0","methods":[{"id":"general.descriptives.summary","tier":"general","family":"descriptives","title_id":"Statistik deskriptif","title_en":"Descriptive statistics","description_id":"Ringkasan","description_en":"Summary","status":"implemented","future_field":true},{"id":"general.reg.ols","tier":"general","family":"regression","title_id":"Regresi","title_en":"Regression","description_id":"Rencana","description_en":"Planned","status":"planned"}]}""",
+            """{"contract":"1.0","methods":[{"id":"general.descriptives.summary","tier":"general","family":"descriptives","title_id":"Statistik deskriptif","title_en":"Descriptive statistics","description_id":"Ringkasan","description_en":"Summary","status":"implemented","slots":[{"key":"dependent","label_id":"Terikat","label_en":"Dependent","min":1,"max":1}],"future_field":true},{"id":"general.reg.ols","tier":"general","family":"regression","title_id":"Regresi","title_en":"Regression","description_id":"Rencana","description_en":"Planned","status":"planned"}]}""",
             "id-ID",
         )
         assertEquals(2, methods.size)
         assertEquals("Statistik deskriptif", methods.first().title)
         assertEquals(MethodStatus.IMPLEMENTED, methods.first().status)
+        assertEquals(listOf(MethodSlot("dependent", "Terikat", 1, 1)), methods.first().slots)
         assertEquals(MethodStatus.PLANNED, methods.last().status)
     }
 
