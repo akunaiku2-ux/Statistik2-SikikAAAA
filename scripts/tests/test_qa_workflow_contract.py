@@ -54,6 +54,8 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertEqual(contract.count("statforge::new_session()"), 2)
         self.assertIn("statforge::list_methods()", oracle)
         self.assertEqual(oracle.count("statforge::engine_info()"), 2)
+        self.assertIn('.filter(|(_, status)| status.as_str() == "planned")', oracle)
+        self.assertNotIn('.filter(|(_, status)| status == "planned")', oracle)
         for manifest in (
             ROOT / "qa/contract-tests/Cargo.toml",
             ROOT / "qa/oracle-harness/Cargo.toml",

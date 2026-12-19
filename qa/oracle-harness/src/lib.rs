@@ -383,7 +383,7 @@ pub fn run(options: &RunOptions) -> Report {
 
     let planned: Vec<&str> = catalog
         .iter()
-        .filter(|(_, status)| status == "planned")
+        .filter(|(_, status)| status.as_str() == "planned")
         .map(|(id, _)| id.as_str())
         .collect();
     let implemented = catalog
@@ -515,7 +515,8 @@ mod tests {
         let (catalog, value) = load_catalog().expect("live catalog must parse");
         assert!(!catalog.is_empty());
         assert_eq!(value["contract"], "1.0");
-        let info: Value = serde_json::from_str(&statforge::engine_info()).expect("engine_info JSON");
+        let info: Value =
+            serde_json::from_str(&statforge::engine_info()).expect("engine_info JSON");
         assert_eq!(info["contract_version"], "1.0");
         for id in info["methods_implemented"].as_array().expect("array") {
             let id = id.as_str().expect("string id");
