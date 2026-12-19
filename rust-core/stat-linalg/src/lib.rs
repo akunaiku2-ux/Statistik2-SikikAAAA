@@ -250,12 +250,7 @@ pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError
     let n = a.nrows();
     let mut l = vec![vec![0.0_f64; n]; n];
     for j in 0..n {
-        let mut diagonal = a[(j, j)];
-        if !diagonal.is_finite() || diagonal <= 0.0 {
-            return Err(LinearAlgebraError::NotPositiveDefinite {
-                leading_minor: j + 1,
-            });
-        }
+        let diagonal = a[(j, j)];
         let root = diagonal.sqrt();
         l[j][j] = root;
     }
