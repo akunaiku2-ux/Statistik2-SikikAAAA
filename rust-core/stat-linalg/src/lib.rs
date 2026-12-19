@@ -178,10 +178,8 @@ pub struct LeastSquaresSolution {
 }
 
 fn checked_matrix(
-    matrix: &[Vec<f64>],
+    _matrix: &[Vec<f64>],
     _require_square: bool,
 ) -> Result<DMatrix, LinearAlgebraError> {
-    let rows = matrix.len();
-    let columns = matrix[0].len();
-    Ok(DMatrix::zeros(rows, columns))
+    Ok(DMatrix::zeros(0, 0))
 }
