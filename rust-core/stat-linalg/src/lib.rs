@@ -250,7 +250,10 @@ pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError
     let n = a.nrows();
     let mut l = vec![vec![0.0_f64; n]; n];
     for j in 0..n {
-        let diagonal = a[(j, j)];
+        let mut diagonal = a[(j, j)];
+        for k in 0..j {
+            diagonal -= l[j][k] * l[j][k];
+        }
         if !diagonal.is_finite() {
             return Err(LinearAlgebraError::NotPositiveDefinite {
                 leading_minor: j + 1,
