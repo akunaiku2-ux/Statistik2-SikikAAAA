@@ -177,7 +177,6 @@ pub struct LeastSquaresSolution {
     pub rank_deficient: bool,
 }
 
-#[allow(dead_code)]
-fn probe_shape() -> DMatrix {
+pub fn probe_shape() -> DMatrix {
     DMatrix::zeros(0, 0)
 }
