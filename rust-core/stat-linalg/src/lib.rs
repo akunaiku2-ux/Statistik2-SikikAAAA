@@ -236,3 +236,38 @@ pub fn qr(design: &[Vec<f64>]) -> Result<QrFactors, LinearAlgebraError> {
         r: matrix_rows(&decomposition.r()),
     })
 }
+
+/// Cholesky factorization `a = l * l'` for symmetric positive definite
+/// matrices, computed with the classic column-by-column recurrence
+/// (no pivoting, backward stable for SPD input).
+///
+/// Fails with [`LinearAlgebraError::NotSymmetric`] when symmetry is
+/// violated and with [`LinearAlgebraError::NotPositiveDefinite`] naming
+/// the first leading minor whose pivot is not positive.
+pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError> {
+    let a = checked_matrix(matrix, true)?;
+    ensure_symmetric(&a)?;
+    let n = a.nrows();
+    let mut l = vec![vec![0.0_f64; n]; n];
+    for j in 0..n {
+        let mut diagonal = a[(j, j)];
+        for k in 0..j {
+            diagonal -= l[j][k] * l[j][k];
+        }
+        if !diagonal.is_finite() || diagonal <= 0.0 {
+            return Err(LinearAlgebraError::NotPositiveDefinite {
+                leading_minor: j + 1,
+            });
+        }
+        let root = diagonal.sqrt();
+        l[j][j] = root;
+        for i in (j + 1)..n {
+            let mut value = a[(i, j)];
+            for k in 0..j {
+                value -= l[i][k] * l[j][k];
+            }
+            l[i][j] = value / root;
+        }
+    }
+    Ok(l)
+}
