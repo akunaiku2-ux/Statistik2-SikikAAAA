@@ -116,7 +116,12 @@ def main() -> int:
     fixture_validator = Draft202012Validator(fixture_schema)
     for fixture_path in fixture_paths:
         fixture_validator.validate(json.loads(fixture_path.read_text(encoding="utf-8")))
-        print(f"Fixture OK: {fixture_path.relative_to(ROOT)}")
+        try:
+            display_path = fixture_path.relative_to(ROOT)
+        except ValueError:
+            # Development dispatches isolate fixtures under runner.temp, outside ROOT.
+            display_path = fixture_path
+        print(f"Fixture OK: {display_path}")
     print(f"Validated {len(schema_paths)} JSON Schema document(s) and {len(fixture_paths)} oracle fixture(s).")
     print("Contract smoke checks: request valid/invalid, error, job poll, engine info, catalog, method registry")
     print("NOTE: schema self-checks only; live engine output is validated by qa/contract-tests + scripts/validate_engine_outputs.py in CI.")
