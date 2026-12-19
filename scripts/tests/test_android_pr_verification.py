@@ -51,11 +51,20 @@ class AndroidPrVerificationWorkflowTests(unittest.TestCase):
         self.assertIn("issues: write", self.android)
 
     def test_verifier_runs_checks_independently_and_uploads_logs(self):
-        self.assertIn("id: checks", self.verifier)
-        self.assertIn("Upload Android PR diagnostics", self.verifier)
-        self.assertIn("android-pr-combined.log", self.verifier)
-        self.assertIn("Publish Android PR failure diagnostics", self.verifier)
-        self.assertIn("--issue 77", self.verifier)
+        for text in (
+            "id: checks",
+            "Generate and audit Gradle license report (diagnostic)",
+            "TRUSTED_ROOT",
+            "check_gradle_licenses.py",
+            "Upload Android PR diagnostics",
+            "android-pr-combined.log",
+            "Publish Android PR license failure diagnostics",
+            "Publish Android PR failure diagnostics",
+            "Enforce Android PR verification gates",
+            "--issue 77",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, self.verifier)
 
 
 if __name__ == "__main__":

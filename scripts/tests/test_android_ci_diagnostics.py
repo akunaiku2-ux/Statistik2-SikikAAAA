@@ -36,6 +36,20 @@ class AndroidCiDiagnosticsTests(unittest.TestCase):
             self.assertLessEqual(len(excerpt), DIAGNOSTICS.MAX_CHARS)
             self.assertLessEqual(len(excerpt.splitlines()), DIAGNOSTICS.MAX_LINES)
 
+    def test_excerpt_redacts_unquoted_ci_credentials(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "gradle.log"
+            github_value = "not-a-real-github-value"
+            password_value = "not-a-real-password"
+            log.write_text(
+                f"GITHUB_TOKEN={github_value}\npassword={password_value}\n",
+                encoding="utf-8",
+            )
+            excerpt = DIAGNOSTICS.clean_excerpt(log)
+            self.assertNotIn(github_value, excerpt)
+            self.assertNotIn(password_value, excerpt)
+            self.assertIn("<redacted>", excerpt)
+
     def test_summary_and_issue_body_include_bounded_excerpt(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "android.log"
@@ -118,6 +132,78 @@ class AndroidCiDiagnosticsTests(unittest.TestCase):
                 self.assertTrue((runner_temp / f"android-pr-{name}.log").is_file(), name)
             self.assertIn(":app:lintDebug", calls.read_text(encoding="utf-8"))
             self.assertIn(":app:assembleDebug", calls.read_text(encoding="utf-8"))
+
+    def test_runner_fails_closed_when_wrapper_version_fails(self):
+        # This is a test double only; it is not evidence of an Android build.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            app = root / "android-app"
+            app.mkdir(parents=True)
+            (app / "settings.gradle.kts").write_text("", encoding="utf-8")
+            calls = Path(directory) / "gradle-calls.txt"
+            wrapper = app / "gradlew"
+            wrapper.write_text(
+                "#!/usr/bin/env bash\n"
+                "printf '%s\\n' \"$*\" >> \"$GRADLE_CALLS\"\n"
+                "if [[ \"$1\" == \"--version\" ]]; then exit 9; fi\n"
+                "exit 0\n",
+                encoding="utf-8",
+            )
+            wrapper.chmod(0o755)
+            runner_temp = Path(directory) / "runner-temp"
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts/verify_android_pr.sh")],
+                cwd=root,
+                env={
+                    **os.environ,
+                    "ANDROID_PROJECT_ROOT": str(root),
+                    "RUNNER_TEMP": str(runner_temp),
+                    "GRADLE_CALLS": str(calls),
+                },
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+            status = (runner_temp / "android-pr-status.env").read_text(encoding="utf-8")
+            self.assertIn("version=9", status)
+            self.assertNotIn("test=", status)
+            self.assertNotIn("testDebugUnitTest", calls.read_text(encoding="utf-8"))
+            self.assertTrue((runner_temp / "android-pr-combined.log").is_file())
+
+    def test_runner_fails_closed_when_log_tee_fails(self):
+        # This is a test double only; it is not evidence of an Android build.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            app = root / "android-app"
+            app.mkdir(parents=True)
+            (app / "settings.gradle.kts").write_text("", encoding="utf-8")
+            wrapper = app / "gradlew"
+            wrapper.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+            wrapper.chmod(0o755)
+            bin_dir = Path(directory) / "bin"
+            bin_dir.mkdir()
+            tee = bin_dir / "tee"
+            tee.write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+            tee.chmod(0o755)
+            runner_temp = Path(directory) / "runner-temp"
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts/verify_android_pr.sh")],
+                cwd=root,
+                env={
+                    **os.environ,
+                    "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                    "ANDROID_PROJECT_ROOT": str(root),
+                    "RUNNER_TEMP": str(runner_temp),
+                },
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+            status = (runner_temp / "android-pr-status.env").read_text(encoding="utf-8")
+            test_status = next(line for line in status.splitlines() if line.startswith("test="))
+            self.assertNotEqual(test_status, "test=0")
 
 
 if __name__ == "__main__":

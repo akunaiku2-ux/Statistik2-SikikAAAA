@@ -15,7 +15,7 @@ REDACTION_PATTERNS = (
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(
-        r"(?i)\b(password|passwd|secret|api[_-]?key)\s*[:=]\s*['\"][^'\"]{12,}['\"]"
+        r"(?i)\b(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|github[_-]?token|gh[_-]?token|android[_-]?keystore[_-]?base64|token)\s*[:=]\s*(?:['\"][^'\"]*['\"]|[^\s]+)"
     ),
 )
 MAX_LINES = 80

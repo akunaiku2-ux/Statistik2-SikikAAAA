@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Android PR verification (license-independent)
+    name: Android PR verification (fail-closed diagnostics)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -103,6 +103,25 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools platforms;android-37.1
+      - name: Generate and audit Gradle license report (diagnostic)
+        id: license
+        if: steps.preflight.outputs.ready == 'true' && steps.jdk.outcome == 'success' && steps.sdk.outcome == 'success'
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}/source/android-app
+        shell: bash
+        env:
+          TRUSTED_ROOT: ${{ github.workspace }}/runner
+        run: |
+          set -uo pipefail
+          log="$RUNNER_TEMP/android-pr-license.log"
+          : > "$log" || exit 1
+          if ! ./gradlew --no-parallel --stacktrace --console=plain :app:generateThirdPartyLicenses 2>&1 | tee "$log"; then
+            echo "License generation failed; validation was not run." | tee -a "$log"
+            exit 1
+          fi
+          python "$TRUSTED_ROOT/scripts/check_gradle_licenses.py" \
+            --json app/build/outputs/THIRD_PARTY_LICENSES.json \
+            --markdown app/build/outputs/THIRD_PARTY_LICENSES.md 2>&1 | tee -a "$log"
       - name: Run independent Android checks
         id: checks
         if: always() && steps.preflight.outputs.ready == 'true' && steps.jdk.outcome == 'success' && steps.sdk.outcome == 'success'
@@ -127,12 +146,12 @@ jobs:
           PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
           JDK_OUTCOME: ${{ steps.jdk.outcome }}
           SDK_OUTCOME: ${{ steps.sdk.outcome }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
           CHECKS_OUTCOME: ${{ steps.checks.outcome }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -u
-          status="FAILED/BLOCKED; no Android pass is claimed"
-          if [[ "$PREFLIGHT_OUTCOME" == "success" && "$JDK_OUTCOME" == "success" && "$SDK_OUTCOME" == "success" && "$CHECKS_OUTCOME" == "success" ]]; then
+          status="FAILED/BLOCKED; no Android or license pass is claimed"
+          if [[ "$PREFLIGHT_OUTCOME" == "success" && "$JDK_OUTCOME" == "success" && "$SDK_OUTCOME" == "success" && "$LICENSE_OUTCOME" == "success" && "$CHECKS_OUTCOME" == "success" ]]; then
             status="PASS"
           fi
           if [[ -f runner/scripts/android_ci_diagnostics.py ]]; then
@@ -143,11 +162,28 @@ jobs:
               --status "Preflight: $PREFLIGHT_OUTCOME" \
               --status "JDK: $JDK_OUTCOME" \
               --status "SDK: $SDK_OUTCOME" \
+              --status "License: $LICENSE_OUTCOME" \
               --status "Checks: $CHECKS_OUTCOME" \
               --status "Status: $status" \
+              --log "$RUNNER_TEMP/android-pr-license.log" \
               --log "$RUNNER_TEMP/android-pr-combined.log" || echo "::warning::Could not render the Android PR summary."
           else
             echo "Android PR verification could not render diagnostics because the trusted checkout is unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish Android PR license failure diagnostics
+        if: always() && steps.license.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -u
+          if [[ -f runner/scripts/android_ci_diagnostics.py ]]; then
+            python runner/scripts/android_ci_diagnostics.py issue \
+              --repo "$GITHUB_REPOSITORY" \
+              --issue 77 \
+              --run-url "$RUN_URL" \
+              --log "$RUNNER_TEMP/android-pr-license.log" || echo "::warning::Could not publish Android license diagnostics to Issue #77."
           fi
       - name: Publish Android PR failure diagnostics
         if: always() && steps.checks.outcome == 'failure'
@@ -167,4 +203,28 @@ jobs:
               --issue 77 \
               --run-url "$RUN_URL" \
               --log "$log" || echo "::warning::Could not publish Android PR diagnostics to Issue #77."
+          fi
+      - name: Enforce Android PR verification gates
+        if: always()
+        shell: bash
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          JDK_OUTCOME: ${{ steps.jdk.outcome }}
+          SDK_OUTCOME: ${{ steps.sdk.outcome }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
+          CHECKS_OUTCOME: ${{ steps.checks.outcome }}
+        run: |
+          set -u
+          failed=0
+          for check in SOURCE PREFLIGHT JDK SDK LICENSE CHECKS; do
+            variable="${check}_OUTCOME"
+            outcome="${!variable:-}"
+            if [[ "$outcome" != "success" ]]; then
+              echo "::error::Android PR $check gate did not pass (outcome: ${outcome:-missing})."
+              failed=1
+            fi
+          done
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
           fi
