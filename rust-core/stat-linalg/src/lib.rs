@@ -261,13 +261,6 @@ pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError
         }
         let root = diagonal.sqrt();
         l[j][j] = root;
-        for i in (j + 1)..n {
-            let mut value = a[(i, j)];
-            for k in 0..j {
-                value -= l[i][k] * l[j][k];
-            }
-            l[i][j] = value / root;
-        }
     }
     Ok(l)
 }
