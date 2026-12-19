@@ -61,3 +61,9 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - Upstream `devrath/Material-3-Design-Kit` main is `4d26a5a84cb594b6f3150e2220e3d0a60c904251`; checked README and Apache-2.0 LICENSE, plus `Color.kt`, `Theme.kt`, `Type.kt`, and `MainActivity.kt`.
 - Replaced the prior unsourced summary with a source-located study and explicitly recorded that this is a community educational catalog, not an official normative spec. Noted its stale “Material 2 colors” comment despite code using Material 3 color-scheme functions, incomplete typography override, and system-bar implementation not adopted as edge-to-edge advice.
 - No source or visual assets copied. A-004 remains active pending diff review and CI Guard.
+
+## 2026-12-18 — A-004 completed; A-005 started
+
+- Pushed the Material 3 Design Kit research as `6a6b460` (`docs(app): audit Material 3 design kit reference`); CI Guard #50437697615 passed.
+- Android run #50437697677 again passed environment setup and Gradle wrapper, then failed the Gradle runtime license-report gate; diagnostic upload ran, but the run was canceled by the higher-priority PR merge-ref request. Unit tests, lint and APK assembly were skipped. Android build verification remains unproven.
+- Closed A-004 for its source-backed documentation acceptance; A-005 Rhythm is now the only active serial research task.
