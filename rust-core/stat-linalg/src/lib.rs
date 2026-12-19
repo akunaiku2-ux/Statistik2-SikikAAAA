@@ -304,7 +304,3 @@ pub fn svd(matrix: &[Vec<f64>]) -> Result<SvdFactors, LinearAlgebraError> {
         v_t: matrix_rows(&v_t),
     })
 }
-
-/// Eigen decomposition of a symmetric matrix (through nalgebra's
-/// symmetric eigensolver). Eigenvalues are sorted descending and paired
-/// with the corresponding unit eigenvectors.
