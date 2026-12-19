@@ -20,6 +20,40 @@ REDACTION_PATTERNS = (
 )
 MAX_LINES = 80
 MAX_CHARS = 12_000
+FAILURE_MARKER = re.compile(
+    r"(?i)(what went wrong|caused by:|execution failed|build failed|failure:|\bfail\b|error:)"
+)
+
+
+def _select_lines(lines: list[str]) -> list[str]:
+    """Keep failure context and the final status when a log is too long."""
+    if len(lines) <= MAX_LINES:
+        return lines
+    marker_indices = [
+        index for index, line in enumerate(lines) if FAILURE_MARKER.search(line)
+    ]
+    if not marker_indices:
+        return lines[-MAX_LINES:]
+    if len(marker_indices) > 8:
+        marker_indices = marker_indices[:4] + marker_indices[-4:]
+    # Reserve room for headers and the final build status, then add a small
+    # context window around each failure marker. Overlap only reduces the size.
+    selected = set(range(min(4, len(lines))))
+    selected.update(range(max(0, len(lines) - 16), len(lines)))
+    for index in marker_indices:
+        selected.update(range(max(0, index - 2), min(len(lines), index + 5)))
+    return [lines[index] for index in sorted(selected)]
+
+
+def _bound_text(text: str) -> str:
+    if len(text) <= MAX_CHARS:
+        return text
+    # Keep the separator on the current line so truncation cannot exceed MAX_LINES.
+    separator = " ... [truncated] ... "
+    remaining = MAX_CHARS - len(separator)
+    head_length = remaining // 2
+    tail_length = remaining - head_length
+    return text[:head_length] + separator + text[-tail_length:]
 
 
 def clean_excerpt(path: str | Path) -> str:
@@ -35,8 +69,7 @@ def clean_excerpt(path: str | Path) -> str:
     for pattern in REDACTION_PATTERNS:
         text = pattern.sub("<redacted>", text)
     text = text.replace("```", "'''")
-    lines = text.splitlines()[-MAX_LINES:]
-    return "\n".join(lines)[-MAX_CHARS:]
+    return _bound_text("\n".join(_select_lines(text.splitlines())))
 
 
 def write_summary(

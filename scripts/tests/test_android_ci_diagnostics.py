@@ -36,6 +36,35 @@ class AndroidCiDiagnosticsTests(unittest.TestCase):
             self.assertLessEqual(len(excerpt), DIAGNOSTICS.MAX_CHARS)
             self.assertLessEqual(len(excerpt.splitlines()), DIAGNOSTICS.MAX_LINES)
 
+    def test_truncated_long_lines_stay_within_line_and_character_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "gradle.log"
+            log.write_text("\n".join(["x" * 1000] * 100), encoding="utf-8")
+            excerpt = DIAGNOSTICS.clean_excerpt(log)
+            self.assertLessEqual(len(excerpt), DIAGNOSTICS.MAX_CHARS)
+            self.assertLessEqual(len(excerpt.splitlines()), DIAGNOSTICS.MAX_LINES)
+            self.assertIn("[truncated]", excerpt)
+
+    def test_long_gradle_excerpt_preserves_root_cause_and_final_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "gradle.log"
+            lines = [
+                "> Task :app:generateThirdPartyLicenses FAILED",
+                "FAILURE: Build failed with an exception.",
+                "* What went wrong:",
+                "Execution failed for task ':app:generateThirdPartyLicenses'.",
+                "Caused by: java.lang.IllegalStateException: ROOT_CAUSE_FOR_APP",
+            ]
+            lines.extend(f"\tat example.StackFrame.line({number})" for number in range(200))
+            lines.append("BUILD FAILED in 1s")
+            log.write_text("\n".join(lines), encoding="utf-8")
+            excerpt = DIAGNOSTICS.clean_excerpt(log)
+            self.assertIn("ROOT_CAUSE_FOR_APP", excerpt)
+            self.assertIn("What went wrong", excerpt)
+            self.assertIn("BUILD FAILED in 1s", excerpt)
+            self.assertLessEqual(len(excerpt), DIAGNOSTICS.MAX_CHARS)
+            self.assertLessEqual(len(excerpt.splitlines()), DIAGNOSTICS.MAX_LINES)
+
     def test_excerpt_redacts_unquoted_ci_credentials(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "gradle.log"
