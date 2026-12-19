@@ -68,3 +68,17 @@
 - The assigned branch was synchronized with `origin/main` using non-force merge commit `8522c0c`; no force push, peer PR merge, or CORE/APP-owned path change occurred.
 - Boundary audit inspected `origin/main` changes since P-003, cross-agent request files, and open `for:platform` Issues. The P-004 squash diff contained only eight PLATFORM-owned paths. Issue #82 (Android API 37.1 verification) and Issue #77 (Gradle license-report diagnostics) were added to LEDGER as P-033 and P-034. P-033 is queued first under A.6 because it blocks APP compile compatibility verification; neither issue is represented as resolved by this documentation commit.
 - P-004 is `DONE`. P-033 and P-034 remain `TODO`; no Android build, numeric Rust-vs-R result, license gate, branch protection, or release success is claimed.
+
+## 2026-12-18 — P-033 Android SDK minor API investigation
+
+- P-033 is the only `IN_PROGRESS` task. Read-only inspection of APP PR #53 found `compileSdk` API 37 with `minorApiLevel = 1`, while the PLATFORM workflows installed only `platforms;android-36`. No APP-owned file was edited.
+- Official AGP 9.5 compatibility documentation states a maximum API level of 37; the exact minor-platform package must be verified by execution. The `main` branch still lacks the APP wrapper/settings, so the normal Android job would skip rather than prove SDK installation.
+- Plan: update CI Android and release to `platforms;android-37.1`; add a path-filtered SDK-only workflow that checks `sdkmanager --list_installed` and `platforms/android-37.1/android.jar`, writes a job summary, and never invokes Gradle/APK. Update workflow-contract tests and record the design in ADR `PLATFORM-0008`.
+- Local validation before the Actions run: 55 Python tests passed and all workflow YAML parsed. GitHub Actions SDK verification remains pending; no Android build or release claim is made.
+
+## 2026-12-18 — P-033 SDK-only CI evidence
+
+- PR #86 Guard run `50439295641` passed on head `2aa27e4`, including actionlint, YAML, shell syntax, 55 Python tests, ownership, trailers, title validation, and hygiene checks.
+- SDK-only run `50439295697` passed on the same head. The observed job steps `Set up Android SDK API 37.1` and `Verify Android SDK API 37.1` both succeeded; the workflow requires the installed package listing and `platforms/android-37.1/android.jar` before it can pass.
+- Conditional CI Android run `50439295666` also passed, but its APP Gradle steps were skipped because this branch has no APP wrapper/settings. It is not an Android build pass.
+- Raw Actions log retrieval returned `EOF`; the evidence is limited to the observed run and step conclusions. ADR `PLATFORM-0008`, CI documentation, LEDGER, and TRACEABILITY record the same boundary. P-033 remains `IN_PROGRESS` until PR #86 merges and post-merge CI is observed.
