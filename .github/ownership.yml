@@ -21,6 +21,7 @@ agents:
   agent-platform:
     - ".github/**"
     - "scripts/**"
+    - "!scripts/tests/test_ownership_guard.py"
     - "deny.toml"
     - ".editorconfig"
     - ".gitignore"
