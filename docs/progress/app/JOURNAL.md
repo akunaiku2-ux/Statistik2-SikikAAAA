@@ -35,3 +35,17 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - Verified GPL-3.0 from the LICENSE text. Corrected the reference: GPL-3.0 is not inherently incompatible with this repository (root LICENSE is GPL-3.0), but this design task copies no code/assets and records future reuse requires a deliberate license review. Also corrected claims about “zero trackers”: README describes an optional Unity rewarded-video SDK component; Orion-specific privacy statements are not adopted.
 - Documented concrete theme/motion, reduced-motion switch, typography, adaptive navigation, density hierarchy, loading/empty states, and edge-to-edge/inset patterns with file paths and limits. StatForge adaptations are design guidance only, not claims of implementation.
 - Remaining A-002 gate: review the staged diff and get GitHub CI Guard evidence for this documentation change; Android compilation is not relevant to this research deliverable and remains unverified globally.
+
+## 2026-12-18 — A-002 completed; A-003 started
+
+- Reviewed the Orion Store reference diff and corrected stale license/privacy assertions; no Orion code or asset reuse was introduced.
+- Pushed `a87daa7` (`docs(app): audit Orion Store design reference`). CI Guard run #50437528490 passed.
+- Android CI run #50437528511 was canceled by GitHub due to a higher-priority merge-ref request before wrapper verification; it is not a failure or pass for Android build gates. The latest full Android evidence remains #50437021858: report step failure, diagnostic artifact uploaded but inaccessible at its signed blob host, no unit tests/lint/APK.
+- Marked A-002 done on its research/documentation acceptance and advanced the sole active task to A-003. PR #53 remains open; do not represent global app build as green.
+
+## 2026-12-18 — A-003 Compose samples review (in progress)
+
+- Read official `android/compose-samples` README and Apache-2.0 LICENSE at upstream main `924e1b5587f54f1a8b48c39aee0f30c2f503f97d`.
+- Inspected Reply's `ReplyApp`, adaptive NavigationSuite wrapper and posture enums; inspected JetNews's sealed home UI state/ViewModel, saveable per-top-level navigation state, and instrumentation tests for error/UI/navigation behavior.
+- Rewrote `docs/design/references/compose-samples.md` with the sample-specific scope, exact source locations, concrete StatForge applications, licensing boundary, and limits. It explicitly avoids treating all samples as one architecture or claiming their APIs are compatible with StatForge without compilation.
+- A-003 remains the only active task until its diff and GitHub CI Guard check are verified.
