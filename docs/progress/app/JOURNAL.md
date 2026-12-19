@@ -121,3 +121,16 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - A-009 remains active: cannot claim compilation until the hosted report gate is diagnosed/passes and a GitHub run reaches successful tests, lint and `assembleDebug`.
 - On the compileSdk migration commit `198c539`, Android run #50438497478 confirmed JDK/SDK setup and `./gradlew --version` success, but failed at `Generate and audit Gradle runtime license report`; unit tests, lint and APK were skipped. Check-run annotations still expose only generic exit code 1. Artifact #17289825988 uploaded (3,563 bytes) but its signed blob URL is inaccessible from this sandbox. CI Guard #50438497479 passed. The Android run configured the APP Gradle scripts without reporting a Kotlin DSL configuration error, but it did not execute compilation.
 - Investigated Gradle License Report upstream compatibility notes: plugin 3.x documents Gradle 9 support but warns that multi-project builds must disable parallel; APP already sets `org.gradle.parallel=false`. No upstream finding identifies this specific root cause; do not claim diagnosis based on speculation. Platform requests #77 and #82 remain open.
+
+## 2026-12-18 — A-009 externally blocked; A-010 started
+
+- Rechecked open Issues #77/#82: both remain open with no response that supplies failure text or provisions the required minor SDK. Latest Android run #50438744593 (head `4a2bf50`) failed at the composite license-report step after wrapper verification; tests/lint/APK did not execute. Diagnostic artifact #17289253377 uploaded but remains inaccessible via its signed blob host.
+- Documented six distinct escalation approaches and evidence in `docs/blockers/app.md`. A-009 is now `BLOCKED_EXTERNAL` per A.3.2; not marked done. Return to it at every task boundary and before final report.
+- Started A-010 as the sole active task. No local Kotlin/Android build will be used as verification.
+
+## 2026-12-18 — A-010 contract-model and fixture implementation (in progress)
+
+- Audited `EngineGateway`/`EngineSession` against the frozen A.7.2 signatures; retained the 1:1 String/IntArray API and optional reflection loader.
+- Added serializable typed models for engine metadata, dataset/columns, paged rows, column profiles, job state and structured errors. Wire enum-like fields remain strings/JSON values so additive values do not break clients. `ContractJson.decodeOrNull<T>` uses `ignoreUnknownKeys` and safe failure behavior.
+- Added small JSON fixtures for all typed response families, contract model tests, and a test-only class under `id.statforge.bridge` to test successful optional loader reflection (never in production source). Refactored human-error mapping to typed model and retained omission of technical diagnostics; added localized/fallback/invalid-action tests.
+- CI test execution is not yet available because the active external A-009 gate fails before unit tests; authored sources are not reported as passing. APP requested PLATFORM to decouple test/lint/APK steps from the separate license check in Issue #77 comment `7860260373`.

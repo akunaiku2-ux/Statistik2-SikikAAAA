@@ -1,0 +1,7 @@
+{
+  "missing_count": 1,
+  "n_unique": 4,
+  "stats": {"mean": 3.5, "variance": 2.25},
+  "sparkline_bins": [1, 2, 4],
+  "future_profile_field": "ignored"
+}

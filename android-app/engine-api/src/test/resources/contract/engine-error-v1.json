@@ -1,0 +1,11 @@
+{
+  "code": "E_ZERO_VARIANCE",
+  "message_id": "Variabel tidak bervariasi.",
+  "message_en": "Variable has no variance.",
+  "suggested_actions": [
+    {"action_id": "drop_zero_variance_column", "label_id": "Hapus variabel", "label_en": "Drop variable", "payload": {"column": "x"}}
+  ],
+  "details": {"column": "x"},
+  "technical": "private diagnostic only",
+  "future_error_field": true
+}

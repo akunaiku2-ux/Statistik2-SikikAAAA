@@ -9,4 +9,7 @@ android {
     defaultConfig { minSdk = providers.gradleProperty("statforge.minSdk").get().toInt() }
 }
 
-dependencies { implementation(libs.kotlinx.serialization.json) }
+dependencies {
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.junit)
+}
