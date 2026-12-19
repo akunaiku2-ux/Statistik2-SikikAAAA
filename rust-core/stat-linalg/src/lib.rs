@@ -179,5 +179,5 @@ pub struct LeastSquaresSolution {
 
 #[allow(dead_code)]
 fn probe_shape() -> Result<DMatrix, LinearAlgebraError> {
-    Err(LinearAlgebraError::NotSquare)
+    Ok(DMatrix::zeros(0, 0))
 }
