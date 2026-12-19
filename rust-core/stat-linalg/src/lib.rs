@@ -214,9 +214,7 @@ fn ensure_symmetric(matrix: &DMatrix) -> Result<(), LinearAlgebraError> {
 }
 
 fn matrix_rows(matrix: &DMatrix) -> Vec<Vec<f64>> {
-    (0..matrix.nrows())
-        .map(|i| matrix.row(i).iter().copied().collect())
-        .collect()
+    (0..matrix.nrows()).map(|i| matrix.row(i).iter().copied().collect()).collect()
 }
 
 /// QR factorization via Householder reflections (through nalgebra).
@@ -226,10 +224,7 @@ fn matrix_rows(matrix: &DMatrix) -> Vec<Vec<f64>> {
 pub fn qr(design: &[Vec<f64>]) -> Result<QrFactors, LinearAlgebraError> {
     let matrix = checked_matrix(design, false)?;
     let decomposition = matrix.qr();
-    Ok(QrFactors {
-        q: matrix_rows(&decomposition.q()),
-        r: matrix_rows(&decomposition.r()),
-    })
+    Ok(QrFactors { q: matrix_rows(&decomposition.q()), r: matrix_rows(&decomposition.r()) })
 }
 
 /// Cholesky factorization `a = l * l'` for symmetric positive definite
@@ -250,9 +245,7 @@ pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError
             diagonal -= l[j][k] * l[j][k];
         }
         if !diagonal.is_finite() || diagonal <= 0.0 {
-            return Err(LinearAlgebraError::NotPositiveDefinite {
-                leading_minor: j + 1,
-            });
+            return Err(LinearAlgebraError::NotPositiveDefinite { leading_minor: j + 1 });
         }
         let root = diagonal.sqrt();
         l[j][j] = root;
@@ -297,11 +290,7 @@ pub fn svd(matrix: &[Vec<f64>]) -> Result<SvdFactors, LinearAlgebraError> {
         }
     }
     singular_values = sorted;
-    Ok(SvdFactors {
-        u: matrix_rows(&u),
-        singular_values,
-        v_t: matrix_rows(&v_t),
-    })
+    Ok(SvdFactors { u: matrix_rows(&u), singular_values, v_t: matrix_rows(&v_t) })
 }
 
 /// Eigen decomposition of a symmetric matrix (through nalgebra's
@@ -321,7 +310,9 @@ pub fn symmetric_eigen(matrix: &[Vec<f64>]) -> Result<EigenFactors, LinearAlgebr
         right.0.partial_cmp(&left.0).unwrap_or(std::cmp::Ordering::Equal)
     });
     let eigenvalues: Vec<f64> = pairs.iter().map(|(value, _)| *value).collect();
-    let eigenvectors: Vec<Vec<f64>> = pairs.iter().map(|(_, index)| {
+    let eigenvectors: Vec<Vec<f64>> = pairs
+        .iter()
+        .map(|(_, index)| {
             decomposition
                 .eigenvectors
                 .column(*index)
@@ -330,10 +321,7 @@ pub fn symmetric_eigen(matrix: &[Vec<f64>]) -> Result<EigenFactors, LinearAlgebr
                 .collect()
         })
         .collect();
-    Ok(EigenFactors {
-        eigenvalues,
-        eigenvectors,
-    })
+    Ok(EigenFactors { eigenvalues, eigenvectors })
 }
 
 /// Numerical rank from the singular values of the matrix.
@@ -345,25 +333,15 @@ pub fn numerical_rank(
     matrix: &[Vec<f64>],
     relative_tolerance: Option<f64>,
 ) -> Result<usize, LinearAlgebraError> {
-    if let Some(value) = relative_tolerance {
-        if !value.is_finite() || value < 0.0 {
-            return Err(LinearAlgebraError::NonFiniteInput);
-        }
+    if relative_tolerance.is_some_and(|value| !value.is_finite() || value < 0.0) {
+        return Err(LinearAlgebraError::NonFiniteInput);
     }
     let a = checked_matrix(matrix, false)?;
     let decomposition = a.clone().svd(false, false);
-    let largest = decomposition
-        .singular_values
-        .iter()
-        .copied()
-        .fold(0.0_f64, f64::max);
+    let largest = decomposition.singular_values.iter().copied().fold(0.0_f64, f64::max);
     let factor = relative_tolerance.unwrap_or(f64::EPSILON * a.nrows().max(a.ncols()) as f64);
     let tolerance = factor * largest;
-    Ok(decomposition
-        .singular_values
-        .iter()
-        .filter(|&&value| value > tolerance)
-        .count())
+    Ok(decomposition.singular_values.iter().filter(|&&value| value > tolerance).count())
 }
 
 /// Stable least-squares solution `min ||a * x - b||` computed from the
@@ -382,17 +360,9 @@ pub fn least_squares(
     }
     let b = DVector::from_column_slice(response);
     let decomposition = a.clone().svd(true, true);
-    let largest = decomposition
-        .singular_values
-        .iter()
-        .copied()
-        .fold(0.0_f64, f64::max);
+    let largest = decomposition.singular_values.iter().copied().fold(0.0_f64, f64::max);
     let tolerance = f64::EPSILON * a.nrows().max(a.ncols()) as f64 * largest;
-    let rank = decomposition
-        .singular_values
-        .iter()
-        .filter(|&&value| value > tolerance)
-        .count();
+    let rank = decomposition.singular_values.iter().filter(|&&value| value > tolerance).count();
     let coefficients = decomposition
         .solve(&b, tolerance)
         .map_err(|_| LinearAlgebraError::SolverFailure)?;
@@ -426,9 +396,7 @@ mod tests {
         if a.is_empty() {
             return Vec::new();
         }
-        (0..a[0].len())
-            .map(|j| a.iter().map(|row| row[j]).collect())
-            .collect()
+        (0..a[0].len()).map(|j| a.iter().map(|row| row[j]).collect()).collect()
     }
 
     fn mat_mul(a: &[Vec<f64>], b: &[Vec<f64>]) -> Vec<Vec<f64>> {
@@ -478,9 +446,7 @@ mod tests {
 
     fn is_upper_triangular(r: &[Vec<f64>], tolerance: f64) -> bool {
         r.iter().enumerate().all(|(i, row)| {
-            row.iter()
-                .enumerate()
-                .all(|(j, value)| j >= i || value.abs() <= tolerance)
+            row.iter().enumerate().all(|(j, value)| j >= i || value.abs() <= tolerance)
         })
     }
 
@@ -671,23 +637,17 @@ mod tests {
         let indefinite = vec![vec![1.0, 2.0], vec![2.0, 1.0]];
         assert_eq!(
             cholesky(&indefinite),
-            Err(LinearAlgebraError::NotPositiveDefinite {
-                leading_minor: 2
-            })
+            Err(LinearAlgebraError::NotPositiveDefinite { leading_minor: 2 })
         );
         let negative_definite = vec![vec![-1.0]];
         assert_eq!(
             cholesky(&negative_definite),
-            Err(LinearAlgebraError::NotPositiveDefinite {
-                leading_minor: 1
-            })
+            Err(LinearAlgebraError::NotPositiveDefinite { leading_minor: 1 })
         );
         let singular_psd = vec![vec![1.0, 1.0], vec![1.0, 1.0]];
         assert_eq!(
             cholesky(&singular_psd),
-            Err(LinearAlgebraError::NotPositiveDefinite {
-                leading_minor: 2
-            })
+            Err(LinearAlgebraError::NotPositiveDefinite { leading_minor: 2 })
         );
         assert_eq!(
             cholesky(&[vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]),
@@ -828,10 +788,7 @@ mod tests {
         assert_eq!(fit.rank, 1);
         assert!((fit.coefficients[0] - 0.5).abs() <= 1.0e-12);
         assert!((fit.coefficients[1] - 0.5).abs() <= 1.0e-12);
-        let fitted: Vec<f64> = design
-            .iter()
-            .map(|row| dot(row, &fit.coefficients))
-            .collect();
+        let fitted: Vec<f64> = design.iter().map(|row| dot(row, &fit.coefficients)).collect();
         for (observed, predicted) in response.iter().zip(&fitted) {
             assert!((observed - predicted).abs() <= 1.0e-12);
         }
