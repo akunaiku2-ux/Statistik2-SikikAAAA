@@ -178,6 +178,6 @@ pub struct LeastSquaresSolution {
 }
 
 #[allow(dead_code)]
-fn probe_shape() -> Result<DMatrix, LinearAlgebraError> {
-    Ok(DMatrix::zeros(0, 0))
+fn probe_shape() -> DMatrix {
+    DMatrix::zeros(0, 0)
 }
