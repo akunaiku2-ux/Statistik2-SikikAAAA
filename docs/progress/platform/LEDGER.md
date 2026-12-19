@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 TODO; P-034 TODO**
+- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 IN_PROGRESS; P-034 TODO**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -16,7 +16,7 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-002 | PR optimasi CI/CD | Jalankan B.3: cache hanya untuk teknologi yang ada, tanpa pemicu ganda, concurrency, debug saat PR/release saat main, YAML valid, dan ringkasan teknologi/cache di PR. | DONE | PR #80 merged as `b54597f`; Guard `50438103105` passed on `23eae37`; post-merge Guard `50438189167` and Status Monitor `50438189154` passed; 44 local Python tests passed. |
 | P-003 | Pengaturan repo, label, templat, dan berkas akar | Jalankan B.6 dan B.9, termasuk keputusan lisensi yang terdokumentasi dan berkas akar profesional; jangan menimpa lisensi yang sudah ada tanpa keputusan. | DONE | PR #81 merged as `86f080a`; Guard `50438406345` passed on `f0c482e`; post-merge Guard `50438480722` and Status Monitor `50438480743` passed; 48 local tests passed. Settings 403 fallback is documented in ADR `PLATFORM-0006`/BPLATFORM-0013. |
 | P-004 | Penjaga kepemilikan jalur | Jalankan B.5 dengan ownership A.4 yang tepat, validasi branch/trailer, uji pelanggaran sengaja, dan tutup PR uji. | DONE | PR #84 squash-merged as `2ad283f`; Guard `50438801384` passed on `26779c4`; post-merge Guard `50438866392` and Status Monitor `50438866444` passed. Deliberate PR #83 failed at ownership for the intentional PLATFORM-owned test path and was closed unmerged; temporary rule reverted in `a9b8a21`. 54 local tests and actual Git trailer inspection passed. |
-| P-005 | Workflow `dev-*` untuk rekan | Sediakan `dev-rust`, `dev-oracle`, dan `dev-android` melalui `workflow_dispatch` dengan ringkasan job yang ringkas. | TODO | Menunggu audit v2; tidak ada run dispatch baru yang diklaim. |
+| P-005 | Workflow `dev-*` untuk rekan | Sediakan `dev-rust`, `dev-oracle`, dan `dev-android` melalui `workflow_dispatch` dengan input dan ringkasan job yang ringkas. | IN_PROGRESS | Audit menemukan dispatch sudah ada pada `ci-rust.yml`/`ci-oracle.yml` tanpa input yang memadai; `ci-android.yml` belum memiliki dispatch. Implementasi dan run dispatch akan dicatat setelah diverifikasi. |
 | P-006 | CI kualitas repo | Tambahkan pemeriksaan objektif B.9 ke `ci-guard`, termasuk spelling/editor/Markdown/link bila alat yang diverifikasi tersedia. | TODO | Menunggu; tidak ada alat yang belum diverifikasi diasumsikan tersedia. |
 | P-007 | Charter bersama, README, skrip status, dan STATUS | Jaga `docs/CHARTER.md` persis sama dengan Bagian A, perbarui README/status, dan hasilkan `docs/STATUS.md` dari keadaan agen yang jujur. | TODO | Migrasi Charter v1 bersama memerlukan handoff CORE/APP; lihat request file. |
 | P-008 | Skema kontrak | Sediakan JSON Schema untuk A.7.3–A.7.6 serta tes validasi skema itu sendiri. | TODO | File schema yang sudah ada memerlukan audit penerimaan v2. |
