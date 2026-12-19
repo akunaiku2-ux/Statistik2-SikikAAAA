@@ -100,3 +100,10 @@
 - Tracking: Issue #77 and APP PR #53; P-034 records the completed diagnostics/verification delivery separately from this source blocker.
 - Action: the authorized owner of `android-app/engine-bridge/build.gradle.kts` must correct the SourceSet Provider configuration at line 21 and rerun CI/dispatch. This session did not edit `android-app/**`.
 - Status: OPEN (source fix required).
+
+## BPLATFORM-0015: APP-owned A.12 emoji findings
+- Evidence: the full A.12 scan reports 21 emoji code points in APP-owned `docs/progress/app-traceability.md` at lines 3, 9–15, and 21–27. Issue #102 contains the reproduction and requested replacement with explicit text status labels.
+- Impact: the full-repository A.12 scan is not clean. Scoped PLATFORM quality checks passed, and this peer-owned finding does not justify editing an APP path or weakening the scanner.
+- Tracking: Issue #102; P-006 records the handoff separately from the completed B.9 gate.
+- Action: the APP owner must replace the emoji markers while preserving the existing meaning and evidence, then rerun the scanner and relevant documentation checks. PLATFORM has not edited this file or any other APP/CORE-owned path.
+- Status: OPEN (APP-owned).
