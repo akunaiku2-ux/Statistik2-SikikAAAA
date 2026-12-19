@@ -128,3 +128,18 @@
 
 - Issue #77 remains open. Its latest APP request says regular PR CI is blocked at the license report and `dev-android` cannot be dispatched against an APP branch because that branch does not contain the workflow file. The requested PLATFORM scope is diagnostics, independent test/lint/APK verification, and a safe branch-selectable entrypoint; APP-owned Gradle configuration remains read-only.
 - P-034 is now the only `IN_PROGRESS` task. The implementation will keep the license gate fail-closed, publish bounded log excerpts to the job summary and Issue #77 when permitted, run independent PR checks after a license failure, and validate a source branch against an open same-repository PR before checking it out with a read-only token. No Android or license pass is claimed in advance.
+
+## 2026-12-19 — P-034 Android Actions diagnostics initial evidence
+
+- PR #98 was squash-merged as `a47b2ef`; its final Guard run `50448713439` passed on `5e82f86`, including actionlint, shell syntax, Python tests, ownership, and hygiene. The conditional Android run `50448713523` skipped every Gradle step because the PLATFORM head has no APP wrapper/settings; it is not an Android pass.
+- Dispatch `50448780803` was cancelled when another dispatch entered the same concurrency group. It is retained only as a cancelled attempt, not as verification evidence.
+- Dispatch `50448830489` on `a47b2ef` completed with `failure`: source validation, both checkouts, preflight, JDK, and SDK succeeded; the license diagnostic and independent Android checks failed; artifact `17293309371` uploaded; the summary and two Issue #77 diagnostic comments published; and the final gate rejected both failed outcomes. This proves fail-closed behavior and publication, not an Android/APK/license pass.
+- Those comments contained trailing Gradle stack frames rather than the root cause. Follow-up PR #99 (`5945f13`) therefore preserves `What went wrong`/`Caused by` and final status within bounded excerpts and sets `cancel-in-progress: false`; 76 local Python tests and Guard `50449080292` passed.
+- Dispatch `50449471025` on `5945f13` was initially queued while another peer dispatch remained active. Its final result is recorded in the next entry; no Android build, APK, ELF, or license success is claimed.
+
+## 2026-12-19 — P-034 diagnostics delivery complete; P-006 started
+
+- Regular PR CI `50449579191` on APP PR #53 head `8a08172a59a256bc45ee37740ef9c3eae5ca6bb8` reached the license and independent PR-check steps. Artifact `17293754166` uploaded, and Issue #77 received bounded redacted comments containing the actual root cause: `android-app/engine-bridge/build.gradle.kts:21` cannot add `Provider` instances to the Android `SourceSet` API. Separate `test`, `lint`, and `assemble` sections all failed at that location; the final license/PR gate failed closed.
+- Branch-selectable dispatch `50449471025` on PLATFORM `main` `5945f13` also validated/pinned the source, uploaded artifact `17294470658`, published root-cause diagnostics, and rejected the failed outcomes. PR #53 Guard `50449579209` and Android SDK `50449579197` passed; its CI Android run `50449579191` is a failure, not a build pass.
+- A handoff comment was added to Issue #77 and `BPLATFORM-0014` records the source blocker. No `android-app/**` file was edited. P-034 is `DONE` only for diagnostics and independent-verification delivery; the Android/license source fix remains open and no Android/APK/ELF/license success is claimed.
+- P-006 is now the only `IN_PROGRESS` task. The initial B.9 audit found that CI Guard still lacks the complete spelling/editorconfig/Markdown/link/A.12 quality checks; implementation and real Actions evidence are pending.
