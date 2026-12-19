@@ -6,7 +6,7 @@
 
 ### Outstanding external dependencies
 
-1. Android runtime license-report step fails before downstream Android verification. Latest PR CI run #50447105299 (head `306bc5db38e518863dab9eee2a69afb231489c19`) failed at `Generate and audit Gradle runtime license report`; wrapper verification and API 37.1 SDK setup passed, and tests/lint/APK were skipped. `gh run view --log-failed` still fails with EOF from GitHub's signed Actions results receiver; the failure text cannot be inspected. PLATFORM Issue #77 requests the diagnostic in a GitHub summary/annotation or issue text; no maintainer response is recorded.
+1. Android runtime license-report step fails before downstream Android verification. Latest PR CI run #50447262725 (head `282c968ac5c2c1cfc74789c0bc584862766c6e3b`) failed at `Generate and audit Gradle runtime license report`; wrapper verification and API 37.1 SDK setup passed, and tests/lint/APK were skipped. `gh run view --log-failed` still fails with EOF from GitHub's signed Actions results receiver; the failure text cannot be inspected. PLATFORM Issue #77 requests the diagnostic in a GitHub summary/annotation or issue text; no maintainer response is recorded.
 2. Compose UI 1.13.1 required Android API 37, minor level 1. This is now resolved externally: PLATFORM PR #86 merged as `497e7e07e912f03ba2ff7a3aaa34423337ae304c`, SDK-only run #50439534402 passed installing `platforms;android-37.1`, and Issue #82 is closed. This proves SDK provisioning only; post-merge Android job skipped APP Gradle checks because the APP wrapper/settings were then absent. APP has migrated its owned modules to minor-level SDK DSL in commit `198c539`.
 
 ### Escalation approaches attempted
@@ -19,3 +19,7 @@
 6. **Request PLATFORM-owned diagnostics and SDK changes.** Issue #77 remains open without diagnostic text. Issue #82 is closed after PLATFORM PR #86 provisioned `platforms;android-37.1`; SDK-only verification passed. APP has not edited `.github/**` or `android-app/engine-bridge/**`.
 
 The missing SDK platform has been resolved, but the license-report failure cause remains inaccessible through permitted network paths after more than five documented approaches. Keep A-009 `BLOCKED_EXTERNAL`, revisit Issue #77 and CI at each task boundary, and resume immediately when diagnostics or independent Android task execution become accessible. Do not claim an Android build pass meanwhile.
+
+## A-010 — hosted verification unavailable
+
+**Status:** `BLOCKED_EXTERNAL` for hosted Android test/build verification only; contract source and tests are committed in `661add2`, but A-010 is not complete until CI executes them successfully. PR Android run #50447262725 failed at the same license-report gate before Kotlin compilation/tests, lint or APK assembly. Android run #50439383202 was cancelled when superseded. Attempts to verify independently by CI, inspect logs and annotations, retrieve diagnostics, review the Gradle plugin/configuration, and request PLATFORM-owned independent CI/diagnostics have not made a test path available. Issue #77 remains open without a maintainer response. User requirement forbids local Android SDK/build/test, so no local fallback is permitted. Revisit at every task boundary; resume A-010 as soon as a GitHub-hosted verification path is available.

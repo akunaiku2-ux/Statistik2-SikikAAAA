@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import id.statforge.common.EngineFailureMapper
 import id.statforge.common.EngineRepository
 import id.statforge.common.SampleDataset
+import id.statforge.design.StatForgeTheme
 import id.statforge.engine.api.EngineException
 import id.statforge.engine.api.EngineGateway
 import id.statforge.engine.api.EngineGatewayLoader
@@ -62,7 +63,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun StatForgeApp(gateway: EngineGateway?) {
     var selected by rememberSaveable { mutableStateOf(Workspace.DATA) }
-    MaterialTheme {
+    StatForgeTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Scaffold(
                 modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
