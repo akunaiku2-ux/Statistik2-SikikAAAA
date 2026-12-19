@@ -139,3 +139,40 @@ pub fn solve_ols(design: &[Vec<f64>], response: &[f64]) -> Result<OlsSolution, L
         rank,
     })
 }
+
+/// Factors of a QR decomposition: `q` is orthogonal and `r` is upper
+/// triangular such that `q * r` reconstructs the input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QrFactors {
+    pub q: Vec<Vec<f64>>,
+    pub r: Vec<Vec<f64>>,
+}
+
+/// Singular value decomposition with singular values sorted descending:
+/// `u * diag(singular_values) * v_t` reconstructs the input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SvdFactors {
+    pub u: Vec<Vec<f64>>,
+    pub singular_values: Vec<f64>,
+    pub v_t: Vec<Vec<f64>>,
+}
+
+/// Eigen decomposition of a symmetric matrix. Eigenvalues are sorted
+/// descending; `eigenvectors[k]` is the unit eigenvector for
+/// `eigenvalues[k]`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EigenFactors {
+    pub eigenvalues: Vec<f64>,
+    pub eigenvectors: Vec<Vec<f64>>,
+}
+
+/// Stable least-squares solution computed from the SVD. Unlike
+/// [`solve_ols`], rank-deficient designs are accepted and yield the
+/// minimum-norm solution instead of an error.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeastSquaresSolution {
+    pub coefficients: Vec<f64>,
+    pub residuals: Vec<f64>,
+    pub rank: usize,
+    pub rank_deficient: bool,
+}
