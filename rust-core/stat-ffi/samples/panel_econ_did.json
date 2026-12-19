@@ -1,0 +1,10 @@
+{
+  "id": "sample.panel_econ_did",
+  "name": "Panel ekonomi untuk Difference-in-Differences",
+  "columns": [
+    {"name":"unit","values":[1,1,2,2,3,3,4,4]},
+    {"name":"period","values":[0,1,0,1,0,1,0,1]},
+    {"name":"treated","values":[1,1,1,1,0,0,0,0]},
+    {"name":"outcome","values":[10,15,12,17,9,10,11,12]}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "sample.clinical_experiment",
+  "name": "Eksperimen klinis sintetis",
+  "columns": [
+    {"name":"group","values":[0,0,0,0,1,1,1,1]},
+    {"name":"pre_score","values":[48,51,47,53,49,50,52,48]},
+    {"name":"post_score","values":[52,53,51,55,61,62,60,59]}
+  ]
+}
