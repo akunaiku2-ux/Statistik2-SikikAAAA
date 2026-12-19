@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-004 IN_PROGRESS**
+- Keadaan antrean: **P-004 DONE; P-033 TODO (prioritas A.6); P-005 TODO**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -15,7 +15,7 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-001 | Audit repo, sandbox, dan kapabilitas GitHub | Inventaris tech stack dan `.github/workflows/`; verifikasi visibilitas repo, autentikasi/izin `gh`, dan strategi kuota; perbarui ADR `PLATFORM-0001`. | DONE | PR #79 merged as `5cb2808`; Guard `50437893685` passed on `bacdb9f`; post-merge Guard `50437953084` and Status Monitor `50437953029` passed; ADR `PLATFORM-0001` records the audit. |
 | P-002 | PR optimasi CI/CD | Jalankan B.3: cache hanya untuk teknologi yang ada, tanpa pemicu ganda, concurrency, debug saat PR/release saat main, YAML valid, dan ringkasan teknologi/cache di PR. | DONE | PR #80 merged as `b54597f`; Guard `50438103105` passed on `23eae37`; post-merge Guard `50438189167` and Status Monitor `50438189154` passed; 44 local Python tests passed. |
 | P-003 | Pengaturan repo, label, templat, dan berkas akar | Jalankan B.6 dan B.9, termasuk keputusan lisensi yang terdokumentasi dan berkas akar profesional; jangan menimpa lisensi yang sudah ada tanpa keputusan. | DONE | PR #81 merged as `86f080a`; Guard `50438406345` passed on `f0c482e`; post-merge Guard `50438480722` and Status Monitor `50438480743` passed; 48 local tests passed. Settings 403 fallback is documented in ADR `PLATFORM-0006`/BPLATFORM-0013. |
-| P-004 | Penjaga kepemilikan jalur | Jalankan B.5 dengan ownership A.4 yang tepat, validasi branch/trailer, uji pelanggaran sengaja, dan tutup PR uji. | IN_PROGRESS | Guard v2 and negative tests are implemented; 54 local tests and actual Git trailer inspection passed. Deliberate PR #83 failed at ownership for the intentional PLATFORM-owned test path and was closed unmerged; temporary rule reverted in `a9b8a21`. Final clean PR/CI is pending. |
+| P-004 | Penjaga kepemilikan jalur | Jalankan B.5 dengan ownership A.4 yang tepat, validasi branch/trailer, uji pelanggaran sengaja, dan tutup PR uji. | DONE | PR #84 squash-merged as `2ad283f`; Guard `50438801384` passed on `26779c4`; post-merge Guard `50438866392` and Status Monitor `50438866444` passed. Deliberate PR #83 failed at ownership for the intentional PLATFORM-owned test path and was closed unmerged; temporary rule reverted in `a9b8a21`. 54 local tests and actual Git trailer inspection passed. |
 | P-005 | Workflow `dev-*` untuk rekan | Sediakan `dev-rust`, `dev-oracle`, dan `dev-android` melalui `workflow_dispatch` dengan ringkasan job yang ringkas. | TODO | Menunggu audit v2; tidak ada run dispatch baru yang diklaim. |
 | P-006 | CI kualitas repo | Tambahkan pemeriksaan objektif B.9 ke `ci-guard`, termasuk spelling/editor/Markdown/link bila alat yang diverifikasi tersedia. | TODO | Menunggu; tidak ada alat yang belum diverifikasi diasumsikan tersedia. |
 | P-007 | Charter bersama, README, skrip status, dan STATUS | Jaga `docs/CHARTER.md` persis sama dengan Bagian A, perbarui README/status, dan hasilkan `docs/STATUS.md` dari keadaan agen yang jujur. | TODO | Migrasi Charter v1 bersama memerlukan handoff CORE/APP; lihat request file. |
@@ -44,6 +44,10 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-030 | Completion Audit putaran 1 | Lakukan A.3.5 putaran 1, termasuk audit repo secara menyeluruh. | TODO | Menunggu antrean serial akhir; bootstrap ini bukan audit penyelesaian. |
 | P-031 | Completion Audit putaran 2 | Lakukan A.3.5 putaran 2. | TODO | Menunggu; harus setelah P-030. |
 | P-032 | `FINAL_REPORT.md` | Buat laporan A.3.5 poin 15 dan pesan akhir ke manusia, termasuk tautan rilis bila ada. | TODO | Menunggu; tidak ada klaim penyelesaian akhir. |
+| P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | TODO | Issue #82 terbuka; ditambahkan pada batas P-004 dan diprioritaskan sesuai A.6 karena memblokir verifikasi kompatibilitas Android APP. ID tugas lama tidak diubah. |
+| P-034 | Ekspos diagnostik laporan lisensi Gradle | Tangani Issue #77 melalui workflow PLATFORM dengan diagnostik/artefak yang dapat diperiksa; verifikasi melalui Actions tanpa mengklaim gate lisensi lulus. | TODO | Issue #77 terbuka dan dinyatakan non-blocking oleh pemilik issue; dijadwalkan serial setelah prioritas A.6. |
+
+Catatan prioritas batas P-004: P-033 adalah tugas baru hasil Issue #82 dan didahulukan sesuai A.6 sebelum P-005. Urutan ID lama tetap dipertahankan; status `IN_PROGRESS` diberikan hanya pada satu tugas setelah PR penutupan P-004 digabung.
 
 ## Aturan eksekusi serial
 
