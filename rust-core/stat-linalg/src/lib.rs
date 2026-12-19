@@ -177,6 +177,4 @@ pub struct LeastSquaresSolution {
     pub rank_deficient: bool,
 }
 
-pub fn probe_shape() -> DMatrix {
-    DMatrix::zeros(0, 0)
-}
+pub const PROBE_VALUE: usize = 1;
