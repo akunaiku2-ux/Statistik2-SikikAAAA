@@ -83,4 +83,15 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 
 - Read `https://getartcraft.com/` and the full `/apps` catalog. The root page links to its app catalog; the catalog describes 17 creative apps and states shared principles around familiar workflows, local files, native software, automation and browser builds.
 - Replaced the prior broad, unsupported summary with a website-specific editorial study. Separated website license from app licensing claims, scoped all product assertions as unverified, and marked the GitHub organization study as still pending A-007. No website copy or assets reused.
-- A-006 remains active pending diff review and CI Guard.
+
+## 2026-12-18 — A-006 completed; A-007 started
+
+- Committed website research as `9769713` (`docs(app): audit ArtCraft website reference`); CI Guard #50438067677 passed.
+- Android #50438067643 was in progress when observed. It is not required for this research acceptance; no Android build/test result is claimed.
+- Closed A-006 on the website-source research and advanced A-007 storytold as the sole active serial task.
+
+## 2026-12-18 — A-007 storytold organization source audit (in progress)
+
+- Queried the public `storytold` organization repository API: 97 public repositories returned in the first/only page at the time; page 2 empty. Repository metadata demonstrates varied licenses and missing SPDX metadata, so the old statement that licenses vary by repository is retained but the stale “80+” inventory description is replaced with a dated count.
+- Chose GridCraft as a relevant example for dense data-grid design. Inspected README, LICENSE-APACHE, LICENSE-MIT, NOTICE, grid rendering/viewport/selection source and interaction-test paths at `9bdd8e9f47f5de22da6d41a4e7849948c3914a68`.
+- Added source-based lessons on engine/UI separation, virtualized visible-cell rendering, frozen panes, interaction commands and test scope. Recorded third-party asset/trademark caveats; copied no source/assets. A-007 awaits diff review and CI Guard.
