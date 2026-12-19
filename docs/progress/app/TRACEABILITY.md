@@ -5,9 +5,10 @@ Maps master-prompt requirements to current deliverables and observable evidence.
 | Requirement | Deliverable | Status | Evidence / gap |
 |---|---|---|---|
 | A.0 prompt retained exactly | `docs/agents/app/MASTER_PROMPT.md`; workspace `MASTER_PROMPT_APP.md` | Partial | Byte-identical to current attachment SHA-256 `6d314443…d5a5f`; repo persistence is included in PR #53 pending merge. |
-| B.9 serial ledger, journal, traceability | `docs/progress/app/{LEDGER,JOURNAL,TRACEABILITY}.md` | Partial | Initialized; A-001 only active. Will be tracked through current PR. |
-| A-001 environment/version/ADR | `docs/adr/APP-0001-arsitektur-dan-versi.md`, `docs/progress/app.md` | Partial | A-001 audit has recorded hosted JDK17/SDK/Gradle/wrapper setup success and official AGP/Compose version requirements. The official Compose UI 1.13.1 floor is compileSdk 37.1; current 36 setting is incompatible and is scheduled for A-009. CI report step still fails, so no Android build pass is claimed. |
-| A-002–A-007 design research | `docs/design/references/*.md` | Not re-audited | Existing studies are in the earlier `docs/design` tree; must be checked against the new prompt before marking done. |
+| B.9 serial ledger, journal, traceability | `docs/progress/app/{LEDGER,JOURNAL,TRACEABILITY}.md` | Partial | Initialized; A-001 audit closed and A-002 Orion Store study is the only active task. These files are tracked in PR #53. |
+| A-001 environment/version/ADR | `docs/adr/APP-0001-arsitektur-dan-versi.md`, `docs/progress/app.md` | Done (audit only) | Hosted JDK17/SDK/Gradle/wrapper setup success and official AGP/Compose version requirements recorded. Compose UI 1.13.1 requires compileSdk 37.1; current setting 36 is incompatible and scheduled for A-009. Android license gate still fails, so no app build pass is claimed. |
+| A-002 Orion Store design research | `docs/design/references/orion-store.md` | Pending CI Guard | Re-read README/ARCHITECTURE and inspected Theme/Root/StoreScreen/Activity source at upstream commit `2f6ad989`; verified GPL-3.0 and corrected prior inaccurate proprietary-license claim. No source/assets copied. |
+| A-003–A-007 design research | `docs/design/references/*.md` | Not re-audited | Existing studies remain untouched until their serial tasks. |
 | A-008 synthesized design language | `docs/design/design-language.md` | Partial | File exists, but current status/consistency with all references needs audit. |
 | A-009 Gradle skeleton and build | `android-app/**` | Partial | Project/wrapper are present on PR #53; CI Android has not completed `assembleDebug`. |
 | A-010 engine API and parser | `android-app/engine-api/**`, `core-common/**` | Partial | Interfaces/parser/test sources present; Kotlin execution/build not verified in CI. |

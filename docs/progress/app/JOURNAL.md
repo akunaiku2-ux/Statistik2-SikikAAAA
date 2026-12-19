@@ -28,3 +28,10 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - Current module property and CI provisioning are still `statforge.compileSdk=36` / `platforms;android-36`; this is recorded as incompatible and reserved for A-009 implementation. PLATFORM-owned workflow and engine-bridge changes were requested in #77; APP has not edited those paths. `targetSdk=36` and `minSdk=26` remain unchanged.
 - This audit is not a build verification: Android run #50437021858 passed JDK/SDK/Gradle/wrapper setup but failed later in license reporting; unit tests, lint, AAR metadata, and APK assembly were skipped. CI Guard #50437021842 passed.
 - A-001 is considered complete as an environment/version audit only; A-009/A-036 retain the build/licensing gates. Began A-002 in serial order; no other B.9 task is active.
+
+## 2026-12-18 — A-002 Orion Store source review (in progress)
+
+- Inspected current upstream `RookieEnough/Orion-Store` at commit `2f6ad989af397c4a2e35b23c5997043a2259fe51`: README, `ARCHITECTURE.md`, `LICENSE`, and `Theme.kt`, `Root.kt`, `StoreScreen.kt`, `OrionActivity.kt` via GitHub web/API.
+- Verified GPL-3.0 from the LICENSE text. Corrected the reference: GPL-3.0 is not inherently incompatible with this repository (root LICENSE is GPL-3.0), but this design task copies no code/assets and records future reuse requires a deliberate license review. Also corrected claims about “zero trackers”: README describes an optional Unity rewarded-video SDK component; Orion-specific privacy statements are not adopted.
+- Documented concrete theme/motion, reduced-motion switch, typography, adaptive navigation, density hierarchy, loading/empty states, and edge-to-edge/inset patterns with file paths and limits. StatForge adaptations are design guidance only, not claims of implementation.
+- Remaining A-002 gate: review the staged diff and get GitHub CI Guard evidence for this documentation change; Android compilation is not relevant to this research deliverable and remains unverified globally.
