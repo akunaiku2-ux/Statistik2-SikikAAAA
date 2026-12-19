@@ -195,6 +195,5 @@ fn checked_matrix(
     if matrix.iter().flatten().any(|value| !value.is_finite()) {
         return Err(LinearAlgebraError::NonFiniteInput);
     }
-    let flat: Vec<f64> = matrix.iter().flat_map(|row| row.iter().copied()).collect();
-    Ok(DMatrix::from_row_slice(rows, columns, &flat))
+    Ok(DMatrix::from_row_slice(rows, columns, &[]))
 }
