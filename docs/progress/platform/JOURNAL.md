@@ -23,3 +23,18 @@
 - The branch was synchronized with the new `main` using another non-force merge commit after confirming identical trees.
 - P-001 is `DONE` with the PR, run, and ADR evidence above. Post-merge Guard `50437953084` and Status Monitor `50437953029` both passed for `5cb2808`.
 - P-002 is now the only `IN_PROGRESS` task. The workflow audit found that `release.yml` restores Cargo and Gradle caches, contrary to B.2's release-cache restriction. Official Action documentation is being checked before the fix.
+
+## 2026-12-18 — P-002 complete; P-003 started
+
+- PR #80 was merged squash as `b54597ff021ec8cad74d57b9f47804d6edfda803`; Guard `50438103105` passed on head `23eae37`.
+- Post-merge Guard `50438189167` and Status Monitor `50438189154` passed for `b54597f`. The release workflow itself was not dispatched; no release or APK pass is claimed.
+- P-002 is `DONE` with the PR, run, and local-test evidence. The branch was synchronized with `main` using a non-force merge commit.
+- P-003 is now the only `IN_PROGRESS` task. The audit covers repository settings, labels, issue/PR templates, and root files. Existing GPL-3.0 licensing remains unchanged while Issue #2 and ADR `PLATFORM-0005` await the copyright holder's election.
+
+## 2026-12-18 — P-003 governance files and settings limitation
+
+- Created `blocker`, `contract`, `oracle-failure`, `perf-regression`, and `release` labels; existing agent labels were retained.
+- Added issue/PR templates, `.editorconfig`, `.gitignore`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, governance regression tests, ADR `PLATFORM-0006`, and the v2/root PLATFORM ownership paths.
+- The repository settings PATCH returned HTTP 403 `Resource not accessible by integration`; no settings change is claimed. Branch-protection GET also returned HTTP 403. Issue #3 was updated and BPLATFORM-0013 records the settings limitation.
+- Automatic branch deletion was not enabled because the assigned Arena branch must remain available. The GPL-3.0 license and dependency allowlist were not changed; Issue #2/ADR `PLATFORM-0005` remains the owner-election boundary.
+- P-003 remains `IN_PROGRESS` until its PR passes CI and merges. The settings fallback is documented rather than silently treated as a successful configuration change.

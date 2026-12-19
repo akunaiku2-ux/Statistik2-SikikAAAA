@@ -86,3 +86,10 @@
 - Tracking: APP Issue #68; Issue #22 remains open because the license report has not been generated and validated.
 - Action: APP owner must rerun with the merged PLATFORM `--no-parallel` invocation and the accompanying `--stacktrace`/log-artifact diagnostics, then provide the complete stderr and actual report/validator/test/lint/APK evidence. Do not assume the historical Kotlin error is the current cause. Release now gates Issue #68 in addition to #2/#14/#22/#40.
 - Status: OPEN (APP-owned).
+
+## BPLATFORM-0013: Repository settings update is denied by the integration
+- Evidence: the P-003 repository PATCH requesting Issues, squash-only merges, and auto-merge returned HTTP 403 `Resource not accessible by integration` on 2026-12-18. Branch-protection GET also returned HTTP 403; see BPLATFORM-0007.
+- Impact: no repository settings change, auto-delete setting, or branch-protection enforcement is claimed. Labels, templates, root files, and ownership allowlist updates were delivered separately.
+- Tracking: Issue #3 and ADR `PLATFORM-0006`.
+- Action: retry through an owner-authorized administration path when available. Preserve the assigned Arena branch; do not enable automatic branch deletion as a way to bypass the session constraint.
+- Status: OPEN (external permission).
