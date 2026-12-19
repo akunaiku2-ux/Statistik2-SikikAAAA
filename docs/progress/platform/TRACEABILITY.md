@@ -48,3 +48,10 @@ Saat penyelesaian, bandingkan setiap persyaratan dengan file yang dapat diperiks
 - Implementasi: `ci-android.yml` dan `release.yml` memasang `platforms;android-37.1`; `ci-android-sdk.yml` memverifikasi package listing dan `android.jar` tanpa memanggil Gradle/APK. Desain dicatat di ADR `PLATFORM-0008`.
 - Bukti: 55 tes Python lokal dan YAML parse lulus; PR #86 final Guard `50439534424`, CI Android kondisional `50439534400`, dan SDK-only `50439534402` sukses pada head `156e4cb`. PR #86 digabung sebagai `497e7e0`; post-merge Guard `50439623345`, Android kondisional `50439623342`, dan Status Monitor `50439623382` sukses. Langkah APP pada run kondisional dilewati; raw log tidak tersedia karena `EOF`.
 - Batas: P-033 `DONE` untuk provisioning PLATFORM; Issue #82 ditutup dengan referensi PR #86. Tidak ada klaim build APP, gate lisensi, atau rilis; P-005 adalah tugas serial berikutnya.
+
+## P-005 peer development workflows
+
+- `dev-rust` (`package`, `test_filter`, `features`): `.github/workflows/dev-rust.yml` dan `scripts/dev_rust.sh`; preflight workspace, Cargo test dengan lockfile, ringkasan PASS/FAILED/BLOCKED.
+- `dev-oracle` (`method_id` atau `family`, `profile`): `.github/workflows/dev-oracle.yml`, `scripts/dev_oracle.sh`, `tools/oracle_r/generate_fixtures.R`, dan `scripts/check_contract_schema.py`; filter divalidasi, output runner unik, schema fixture divalidasi, dan kasus tanpa kecocokan gagal.
+- `dev-android` (`variant`, `test_filter`): `.github/workflows/dev-android.yml` dan `scripts/dev_android.sh`; preflight wrapper/settings sebelum JDK/SDK, lalu unit test/lint/assemble sesuai varian.
+- Kontrak dan batas bukti: `scripts/tests/test_dev_workflow_contract.py`, `docs/ci/README.md`, dan `tools/oracle_r/README.md`. 62 tes Python lokal, shell syntax, dan YAML parse lulus; Guard Actions dan dispatch aktual belum diverifikasi pada perubahan ini, sehingga P-005 tetap `IN_PROGRESS` dan tidak ada klaim tes Rust/R/Android.

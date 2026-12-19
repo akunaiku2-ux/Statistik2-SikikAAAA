@@ -15,6 +15,20 @@ Rscript tools/oracle_r/generate_fixtures.R
 
 Diperlukan R dan paket CRAN `jsonlite`. Workflow `ci-oracle.yml` memasang keduanya menggunakan action r-lib dan cache dependensi bawaan action.
 
+### Dispatch terfilter untuk PLATFORM/rekan
+
+`workflow_dispatch` pada `.github/workflows/dev-oracle.yml` menyediakan `method_id` (ID registry persis), `family` (prefix keluarga, misalnya `general.ttest`), dan `profile` (`neutral`, `spss`, `stata`, `eviews`, atau `smartpls`). Gunakan salah satu filter method/family, bukan keduanya secara bersamaan. Filter kosong menghasilkan seluruh fixture; hasil nol kecocokan merupakan kegagalan, bukan keberhasilan kosong.
+
+Untuk penggunaan lokal, output dapat diisolasi tanpa mengubah fixture yang sudah dicek:
+```sh
+ORACLE_FIXTURE_OUT=/tmp/statforge-oracle \
+DEV_METHOD_ID=general.ttest.one_sample \
+Rscript tools/oracle_r/generate_fixtures.R
+python scripts/check_contract_schema.py --fixtures-dir /tmp/statforge-oracle
+```
+
+Variabel `DEV_FAMILY` dan `DEV_PROFILE` memakai aturan yang sama. Generator tetap mengevaluasi generator R yang sudah ada, tetapi hanya menulis kasus yang cocok ke `ORACLE_FIXTURE_OUT`; output default tanpa variabel lingkungan tetap sama.
+
 ## Toleransi dan interpretasi
 Fixture mencatat `abs` dan `rel` untuk perbandingan Rust-vs-R. Longley bersifat sangat multikolinear dan berlevel kesulitan tinggi; nilai NIST tersertifikasi disimpan terpisah sebagai pemeriksaan tambahan. Jangan menyamakan toleransi terhadap NIST dengan toleransi Rust-vs-R. Jika algoritma atau profil berbeda, dokumentasikan perbedaan konvensinya daripada memaksa hasil identik. Logit, Poisson, ARIMA, dan lag selection memakai toleransi `abs=rel=1e-7` karena metode iterative/nonlinear; baseline lainnya memakai `1e-10`.
 

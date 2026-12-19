@@ -11,6 +11,14 @@
 - `.github/workflows/release.yml`: APK hanya ketika proyek Android siap; license report menggunakan `--no-parallel --stacktrace` dan mengunggah log diagnostik 7 hari; gate lisensi/bridge tetap fail-closed. Release tidak memakai cache Cargo dan menjalankan `setup-gradle` dengan `cache-disabled: true` agar dependensi diverifikasi dari state runner yang bersih.
 - `.github/workflows/status-monitor.yml`: mencatat versi `gh`, lalu membuat ringkasan status pada branch `agent-platform/status-report`.
 
+## Workflow development untuk rekan
+
+- `.github/workflows/dev-rust.yml`: dispatch `package`, `test_filter`, dan `features`; menjalankan `cargo test` dengan lockfile, bukan hanya mencatat versi toolchain.
+- `.github/workflows/dev-oracle.yml`: dispatch `method_id`, `family`, dan `profile`; generator menulis hanya fixture yang cocok ke direktori runner sementara, lalu schema memvalidasi semua fixture terpilih. Filter kosong tetap menghasilkan fixture penuh; filter tanpa kecocokan gagal.
+- `.github/workflows/dev-android.yml`: dispatch `variant` (`debug`/`release`) dan `test_filter`; menjalankan unit tests, lint, dan assemble hanya ketika wrapper/settings APP benar-benar ada.
+- Workflow `dev-*` hanya memakai `workflow_dispatch` agar tidak menambah run PR yang sudah ditangani workflow CI utama; CI Guard tetap memvalidasi YAML, shell, dan tes kontrak pada PR. Preflight memeriksa workspace/filter sebelum toolchain mahal dipasang. Ringkasan menulis `PASS` hanya setelah seluruh langkah yang relevan berhasil, sedangkan prerequisite hilang atau kegagalan menulis `FAILED/BLOCKED`. Tidak ada status lulus yang dibuat oleh no-op.
+- Generator oracle menghormati `ORACLE_FIXTURE_OUT`, `DEV_METHOD_ID`, `DEV_FAMILY`, dan `DEV_PROFILE`; perilaku default CI tetap menulis `tools/oracle_r/fixtures` dan tetap membutuhkan minimal 32 kasus pada workflow CI Oracle.
+
 ## Bukti versi toolchain
 
 Diagnostik versi dicatat sebelum perintah yang mengonsumsi toolchain. Ini meningkatkan keterlacakan Issue #3; pencatatan versi Rust/R/`gh` bukan bukti bahwa fmt/test CORE, konformansi numerik, Android NDK/arm64, atau verifikasi ELF 16 KB telah dijalankan. Langkah native Android tetap bersyarat pada kedua modul bridge dan `rust-core/Cargo.lock` yang tersedia.
