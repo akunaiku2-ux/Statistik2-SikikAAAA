@@ -1,0 +1,54 @@
+name: CI Android SDK
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/ci-android-sdk.yml"
+      - "android-app/gradle.properties"
+      - "android-app/**/build.gradle.kts"
+      - "android-app/**/libs.versions.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sdk-platform:
+    name: Android SDK API 37.1 provisioning
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          problem-matcher: true
+      - name: Set up Android SDK API 37.1
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools platforms;android-37.1
+      - name: Verify Android SDK API 37.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          installed="$RUNNER_TEMP/android-sdk-installed.txt"
+          sdkmanager --list_installed | tee "$installed"
+          grep -F 'platforms;android-37.1' "$installed"
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          [[ -n "$sdk_root" ]] || { echo "Android SDK root is not set" >&2; exit 1; }
+          platform_dir="$sdk_root/platforms/android-37.1"
+          test -f "$platform_dir/android.jar"
+          echo "Verified SDK platform: $platform_dir"
+          cat "$platform_dir/source.properties"
+          {
+            echo "### Android SDK API 37.1"
+            echo "- Package: platforms;android-37.1"
+            echo "- android.jar: verified"
+            echo "- Gradle/APK build: not run by this workflow"
+          } >> "$GITHUB_STEP_SUMMARY"
