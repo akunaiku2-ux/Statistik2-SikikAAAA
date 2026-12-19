@@ -1,0 +1,50 @@
+# APP Task Ledger
+
+Master prompt: `docs/agents/app/MASTER_PROMPT.md` (CHARTER v2.0.0). Status vocabulary: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED_EXTERNAL`. Exactly one task may be `IN_PROGRESS`.
+
+| ID | Task | Acceptance / special criteria | Status | Evidence |
+|---|---|---|---|---|
+| A-001 | Audit lingkungan & ADR-0001 | Audit JDK/SDK/Gradle, CI/gh, verify AGP/Kotlin/Compose/Material3 and compileSdk with source evidence and CI. | IN_PROGRESS | Existing `docs/adr/APP-0001-arsitektur-dan-versi.md` and `docs/progress/app.md`; version/build verification is incomplete. Latest available CI run #50242721759 failed in license-report step before tests/lint/APK. |
+| A-002 | Studi desain: Orion-Store | `docs/design/references/orion-store.md` | TODO | — |
+| A-003 | Studi desain: compose-samples | `docs/design/references/compose-samples.md` | TODO | — |
+| A-004 | Studi desain: Material-3-Design-Kit | `docs/design/references/material-3-design-kit.md` | TODO | — |
+| A-005 | Studi desain: Rhythm | `docs/design/references/rhythm.md` | TODO | — |
+| A-006 | Studi desain: getartcraft.com | `docs/design/references/getartcraft.md` | TODO | — |
+| A-007 | Studi desain: storytold | `docs/design/references/storytold.md` | TODO | — |
+| A-008 | Sintesis bahasa desain | `docs/design/design-language.md` (token terpadu + alasan) | TODO | — |
+| A-009 | Kerangka Gradle | Settings auto-include, bridge kondisional, root/wrapper/properties/catalog/modules compile; `assembleDebug` green in CI. | TODO | — |
+| A-010 | `engine-api` | A.7.2 interface, typed JSON parser tolerant of unknown fields, human-readable error mapper, loader, fixture tests. | TODO | — |
+| A-011 | `core-designsystem` | `MaterialExpressiveTheme`, tabular typography, dynamic/academic colors, AMOLED, components. | TODO | — |
+| A-012 | `core-common` | APA number formatting, dispatcher, `values-in`/`values` i18n helpers. | TODO | — |
+| A-013 | Shell aplikasi | Edge-to-edge Activity, adaptive nav, Predictive Back, honest engine-not-installed screen. | TODO | — |
+| A-014 | Walking skeleton E2E | Sample → method → Run → result with fake test; four navigable workspaces with real content. | TODO | — |
+| A-015 | Data Studio: grid | Virtualized windowed paging, pinned headers/columns. | TODO | — |
+| A-016 | Data Studio: inspector | `ModalBottomSheet`, sparkline, missingness, measurement level. | TODO | — |
+| A-017 | Data Studio: operasi | Compute/Recode/Filter/Split/Weight/labels/user-missing + Undo/Redo. | TODO | — |
+| A-018 | Data Studio: I/O | SAF import/export formats and one-tap samples. | TODO | — |
+| A-019 | Analyze: katalog | Search, grouping, disabled `planned`, `priority`. | TODO | — |
+| A-020 | Analyze: pemetaan & opsi | Generic variable sheet, generic options, Guided/Expert. | TODO | — |
+| A-021 | Analyze: Guard, profil, Run | `validate_request`, fix chips, profile ButtonGroup, real progress and cancel. | TODO | — |
+| A-022 | Analyze: Script Console | `.do`/`.sps`/`.prg`, snippets, `runScript`. | TODO | — |
+| A-023 | Output: kartu & tabel | Foldable/comparable editorial cards, APA table with tabular numerals. | TODO | — |
+| A-024 | Output: referensi metode | Method & Journal Reference, `why_id`/`why_en`, DOI. | TODO | — |
+| A-025 | Output: kerangka grafik | line/band/points/bars/step renderers, crosshair tooltip, generic fallback. | TODO | — |
+| A-026 | Output: grafik khusus | Event study, QQ, scree, ROC, KM, IRF, FEVD, volatility, CUSUM, IPMA, forest, funnel, dendrogram, margins, RDD, forecast. | TODO | — |
+| A-027 | Output: ekspor | LaTeX/CSV/HTML via `exportTable`, own SVG and HD PNG renderer. | TODO | — |
+| A-028 | Canvas: dasar | Pan/zoom, dot grid, constructs, arrows. | TODO | — |
+| A-029 | Canvas: konstruk lanjut | Reflective/Formative/Composite, higher-order, Bezier, moderation, auto-layout. | TODO | — |
+| A-030 | Canvas: hasil & persistensi | `model_result`, attention markers, `modelImport`, project save/open, autosave, Undo/Redo. | TODO | — |
+| A-031 | Verifikasi 6 hukum UX | Tests covering all six UX laws, including three-tap path. | TODO | — |
+| A-032 | Haptik, a11y, lokalisasi | Haptics, TalkBack, font scaling, Indonesian/English, AMOLED. | TODO | — |
+| A-033 | Tablet/DeX | Adaptive split-pane, rail, resize. | TODO | — |
+| A-034 | Performa & ukuran | 100k×30 grid, 5k-point chart, APK size and memory profile. | TODO | — |
+| A-035 | Tes UI end-to-end | Compose UI/Robolectric tests; no clipped text. | TODO | — |
+| A-036 | Audit lisensi & kebersihan | Permissive Gradle dependencies, remove dead code, A.12 compliance. | TODO | — |
+| A-037 | Integrasi mesin nyata | If bridge exists on main, run real flow; otherwise evidence and revisit at task boundaries. | TODO | — |
+| A-038 | Completion Audit putaran 1 | First independent completion audit per A.3.5. | TODO | — |
+| A-039 | Completion Audit putaran 2 | Second independent completion audit per A.3.5. | TODO | — |
+| A-040 | `FINAL_REPORT.md` | Final report per A.3.5. | TODO | — |
+
+## Serial execution rule
+
+Work only on the first unfinished task in order. Do not set another task `IN_PROGRESS` until the current task is genuinely complete or documented as `BLOCKED_EXTERNAL` under the charter escalation rule.
