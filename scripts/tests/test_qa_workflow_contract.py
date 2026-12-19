@@ -130,6 +130,12 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("SHA256SUMS", self.release)
         self.assertTrue((ROOT / "docs/release/CHECKLIST.md").is_file())
 
+    def test_release_workflow_disables_cargo_and_gradle_caches(self):
+        self.assertNotIn("Swatinem/rust-cache", self.release)
+        self.assertIn("- name: Set up Gradle without cache", self.release)
+        self.assertIn("cache-disabled: true", self.release)
+        self.assertNotIn("cache: gradle", self.release)
+
     def test_version_tag_release_fails_closed_without_android_project(self):
         self.assertIn("- name: Require Android project for version-tag releases", self.release)
         self.assertIn("if: github.ref_type == 'tag' && steps.detect.outputs.available != 'true'", self.release)
