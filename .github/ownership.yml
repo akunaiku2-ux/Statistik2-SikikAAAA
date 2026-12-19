@@ -7,7 +7,9 @@ agents:
     - "rust-core/**"
     - "docs/literature/**"
     - "docs/adr/CORE-*"
+    - "docs/agents/core/**"
     - "docs/progress/core*.md"
+    - "docs/progress/core/**"
     - "docs/blockers/core.md"
     - "docs/requests/from-core/**"
   agent-app:

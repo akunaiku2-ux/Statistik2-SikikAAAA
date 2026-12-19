@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -42,6 +43,33 @@ class OwnershipGuardTests(unittest.TestCase):
         self.assertEqual(
             guard.path_violations(changed, patterns),
             ["rust-core/Cargo.toml"],
+        )
+
+    def test_core_v2_paths_are_allowed_without_opening_peer_or_legacy_paths(self):
+        policy = (ROOT / ".github/ownership.yml").read_text(encoding="utf-8")
+        match = re.search(
+            r"^  agent-core:\n((?:    - .*\n)+)", policy, re.MULTILINE
+        )
+        self.assertIsNotNone(match, "agent-core ownership policy is missing")
+        patterns = [
+            line.strip().removeprefix("- ").strip('"')
+            for line in match.group(1).splitlines()
+        ]
+        changed = [
+            "rust-core/Cargo.toml",
+            "docs/agents/core/MASTER_PROMPT.md",
+            "docs/progress/core/LEDGER.md",
+            "docs/agent-core/MASTER-PROMPT.md",
+            "docs/agents/app/MASTER_PROMPT.md",
+            "docs/progress/platform/LEDGER.md",
+        ]
+        self.assertEqual(
+            guard.path_violations(changed, patterns),
+            [
+                "docs/agent-core/MASTER-PROMPT.md",
+                "docs/agents/app/MASTER_PROMPT.md",
+                "docs/progress/platform/LEDGER.md",
+            ],
         )
 
     def test_matching_trailer_allows_unlabelled_legacy_commit(self):
