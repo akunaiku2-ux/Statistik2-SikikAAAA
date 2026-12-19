@@ -24,6 +24,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+      - name: Set up Node.js for Markdown quality tools
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
       - name: Install actionlint
         shell: bash
         run: |
@@ -32,6 +36,21 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tar.gz" | sha256sum --check
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
           sudo install /tmp/actionlint /usr/local/bin/actionlint
+      - name: Install and verify B.9 quality tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --target /tmp/statforge-quality-py typos==1.53.0
+          npm install --prefix /tmp/statforge-quality-npm --no-package-lock --no-audit --no-fund markdownlint-cli@0.50.1 markdown-link-check@3.15.0
+          curl -fsSL --retry 2 -o /tmp/editorconfig-checker.tar.gz https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v3.11.3/ec-linux-amd64.tar.gz
+          echo "6a73858f8906e466910fb3b3b525c206b27dacdad138910b0b0513f021ab32c4  /tmp/editorconfig-checker.tar.gz" | sha256sum --check
+          mkdir -p /tmp/statforge-editorconfig
+          tar -xzf /tmp/editorconfig-checker.tar.gz -C /tmp/statforge-editorconfig
+          install -m 0755 /tmp/statforge-editorconfig/bin/ec-linux-amd64 /tmp/statforge-editorconfig/editorconfig-checker
+          /tmp/statforge-quality-py/bin/typos --version
+          /tmp/statforge-quality-npm/node_modules/.bin/markdownlint --version
+          /tmp/statforge-quality-npm/node_modules/.bin/markdown-link-check --version
+          /tmp/statforge-editorconfig/editorconfig-checker -version
       - name: Lint GitHub Actions
         run: actionlint -color
       - name: Validate shell script syntax
@@ -70,3 +89,72 @@ jobs:
           set -euo pipefail
           git diff --name-only "$BASE_SHA...$HEAD_SHA" > /tmp/changed-files
           python scripts/check_repo_hygiene.py /tmp/changed-files
+      - name: Prepare changed-file quality scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            git diff --name-only --diff-filter=ACMR "$BASE_SHA...$HEAD_SHA" > /tmp/changed-files
+            git log --format='%H%x00%B%x00' "$BASE_SHA..$HEAD_SHA" > /tmp/commit-messages
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            git diff --name-only --diff-filter=ACMR HEAD^ HEAD > /tmp/changed-files
+            git log --format='%H%x00%B%x00' -1 HEAD > /tmp/commit-messages
+          else
+            git diff-tree --root --no-commit-id --name-only -r --diff-filter=ACMR HEAD > /tmp/changed-files
+            git log --format='%H%x00%B%x00' -1 HEAD > /tmp/commit-messages
+          fi
+          python - <<'PY'
+          from pathlib import Path
+
+          paths = [line for line in Path("/tmp/changed-files").read_text(encoding="utf-8").splitlines() if line]
+          existing = [path for path in paths if Path(path).is_file()]
+          markdown = [path for path in existing if path.lower().endswith(".md")]
+          for destination, values in (("/tmp/quality-files", existing), ("/tmp/markdown-files", markdown)):
+              Path(destination).write_text("\n".join(values) + ("\n" if values else ""), encoding="utf-8")
+          print(f"Quality scope: {len(existing)} changed file(s), {len(markdown)} Markdown file(s)")
+          PY
+      - name: Check spelling in changed files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -s /tmp/quality-files ]]; then
+            /tmp/statforge-quality-py/bin/typos --hidden --config .github/typos.toml --file-list /tmp/quality-files
+          else
+            echo "No changed files require a spelling check."
+          fi
+      - name: Check EditorConfig rules in changed files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < /tmp/quality-files
+          if ((${#files[@]})); then
+            /tmp/statforge-editorconfig/editorconfig-checker "${files[@]}"
+          else
+            echo "No changed files require an EditorConfig check."
+          fi
+      - name: Lint changed Markdown files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < /tmp/markdown-files
+          if ((${#files[@]})); then
+            /tmp/statforge-quality-npm/node_modules/.bin/markdownlint -c .github/markdownlint.json "${files[@]}"
+          else
+            echo "No changed Markdown files require linting."
+          fi
+      - name: Check links in changed Markdown files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < /tmp/markdown-files
+          if ((${#files[@]})); then
+            /tmp/statforge-quality-npm/node_modules/.bin/markdown-link-check -q -c .github/markdown-link-check.json "${files[@]}"
+          else
+            echo "No changed Markdown files require link checking."
+          fi
+      - name: Scan changed files and commits for prohibited A.12 patterns
+        shell: bash
+        run: python scripts/check_prohibited_patterns.py --files /tmp/changed-files --commits /tmp/commit-messages

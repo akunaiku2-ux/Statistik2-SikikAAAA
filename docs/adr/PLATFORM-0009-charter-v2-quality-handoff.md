@@ -1,0 +1,8 @@
+# PLATFORM-0009 — CHARTER v2 quality and handoff boundary
+
+- Status: Open; P-007 remains `IN_PROGRESS`, 2026-12-19.
+- Context: the uploaded v2 prompt is preserved at `docs/agents/platform/MASTER_PROMPT.md` with SHA-256 `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`. B.9 requires an exact Part A copy in `docs/CHARTER.md` and objective spelling/Markdown quality checks. The existing validated shared copy and legacy prompt are v1.
+- Audit: extracting v2 Part A with line-start section markers produced a `typos` finding for the technical identifier `cips` and Markdownlint MD029/MD031/MD040 findings. The validated v1 `docs/CHARTER.md` and its original test were restored after this read-only audit.
+- Decision: retain the validated v1 fallback and deliver the independent README/status-generator improvements without claiming shared v2 migration. P-007 remains `IN_PROGRESS`; Issue #105 tracks the CORE/APP handoff and `BPLATFORM-0016` tracks the source-quality conflict.
+- Alternatives rejected: changing the preserved prompt or its required digest, disabling spelling/Markdown rules, editing CORE/APP-owned prompts, and adding scoped suppressions to hide the findings. A future migration requires an authorized source decision (including a separately versioned digest if the source changes), peer-owned PRs, and fresh quality verification.
+- Validation boundary: the status generator integration test, actual STATUS generation, 87 Python tests, scoped spelling/Markdown/link/A.12 checks, YAML parsing, workflow shell syntax, and diff checks passed locally. PR #106/`593e0ce` passed Guard `50452282853`, with post-merge Guard `50452336279` and Status Monitor `50452336265` also passing; no peer prompt or runtime result is claimed.

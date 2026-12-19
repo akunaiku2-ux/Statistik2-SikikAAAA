@@ -8,4 +8,4 @@ publish.workspace = true
 
 [dependencies]
 serde_json.workspace = true
-stat-ffi = { path = "../../rust-core/stat-ffi" }
+statforge = { package = "stat-ffi", path = "../../rust-core/stat-ffi" }

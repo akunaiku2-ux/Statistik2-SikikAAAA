@@ -17,6 +17,7 @@
 - `.github/workflows/dev-oracle.yml`: dispatch `method_id`, `family`, dan `profile`; generator menulis hanya fixture yang cocok ke direktori runner sementara, lalu schema memvalidasi semua fixture terpilih. Filter kosong tetap menghasilkan fixture penuh; filter tanpa kecocokan gagal.
 - `.github/workflows/dev-android.yml`: dispatch `variant` (`debug`/`release`) dan `test_filter`; menjalankan unit tests, lint, dan assemble hanya ketika wrapper/settings APP benar-benar ada.
 - Workflow `dev-*` hanya memakai `workflow_dispatch` agar tidak menambah run PR yang sudah ditangani workflow CI utama; CI Guard tetap memvalidasi YAML, shell, dan tes kontrak pada PR. Preflight memeriksa workspace/filter sebelum toolchain mahal dipasang. Ringkasan menulis `PASS` hanya setelah seluruh langkah yang relevan berhasil, sedangkan prerequisite hilang atau kegagalan menulis `FAILED/BLOCKED`. Tidak ada status lulus yang dibuat oleh no-op.
+- `.github/workflows/verify-android-pr.yml` menyediakan verifier Android untuk branch PR melalui dispatch dari ref PLATFORM yang tepercaya. Input `source_ref` harus cocok dengan branch PR terbuka pada repository yang sama dan dicheckout sebagai SHA head yang divalidasi; checkout runner dan source dipisahkan, repository/PR bersifat read-only, permission issue write hanya untuk diagnostik kegagalan, dan tidak ada secret yang dipakai. Skrip verifier, validator lisensi, serta renderer diagnostik berasal dari checkout PLATFORM, bukan dari branch APP. Audit lisensi dan test/lint/assemble dijalankan independen; log dan status diunggah sebagai artefak 7 hari serta dirangkum di job summary. Kegagalan lisensi dan checks dipublikasikan sebagai excerpt ter-redact ke Issue #77. Gate akhir workflow ini maupun CI Android tetap fail-closed: outcome `failure`, `skipped`, atau missing tidak boleh menghasilkan PASS. Renderer mempertahankan konteks `What went wrong`/`Caused by` serta status akhir dalam batas baris/karakter, dan concurrency verifier tidak membatalkan run yang sedang berjalan ketika dispatch rekan datang.
 - Generator oracle menghormati `ORACLE_FIXTURE_OUT`, `DEV_METHOD_ID`, `DEV_FAMILY`, dan `DEV_PROFILE`; perilaku default CI tetap menulis `tools/oracle_r/fixtures` dan tetap membutuhkan minimal 32 kasus pada workflow CI Oracle.
 
 ## Bukti versi toolchain
@@ -30,7 +31,7 @@ Diagnostik versi dicatat sebelum perintah yang mengonsumsi toolchain. Ini mening
 - Setiap job memiliki timeout; permissions default read-only kecuali workflow rilis.
 - Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia. Khusus job rilis, cache Cargo tidak dipasang dan cache Gradle dinonaktifkan dengan `cache-disabled: true`; cache PR/main tetap dipakai sesuai teknologi yang terdeteksi.
 - Android workflow hanya dipicu oleh `android-app/**`, `rust-core/**`, skrip build/alignment Android, dan tes validator lisensi Gradle; tes Python QA umum tidak memicu build Android.
-- Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)).
+- Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)).
 - Artefak Cargo lockfile, QA lockfile, oracle fixtures, native bridge, dan APK memakai retensi pendek (7 hari).
 
 ## Cargo lockfile dan QA runtime
@@ -57,6 +58,8 @@ Dengan demikian, native `.so` dan binding Kotlin dapat dibangun/diunggah sebelum
 
 APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field `licenses` menyimpan seluruh alternatif SPDX yang dideklarasikan; jika lebih dari satu, `selected_license` wajib menyatakan pilihan distribusi APK. Pilihan harus merupakan anggota `licenses` dan masuk allowlist Charter A.9. JNA harus memilih `Apache-2.0` secara eksplisit. Laporan hilang, pilihan tidak dikenal, atau pilihan copyleft menggagalkan gate. Issue #22 melacak tugas laporan milik APP.
 
+Kegagalan license report pada PR dipublikasikan sebagai excerpt terbatas dan ter-redact ke job summary serta Issue #77 untuk PR dari repository yang sama. Test, lint, dan assembleDebug tetap dijalankan secara independen melalui `scripts/verify_android_pr.sh`; gate akhir tetap gagal bila license report atau verifikasi PR tidak lulus. Artefak blob tetap diunggah, tetapi summary/Issue tidak bergantung pada kemampuan sandbox mengunduh blob tersebut. Dispatch `verify-android-pr` juga menjalankan license report pada SHA PR yang divalidasi dengan validator PLATFORM tepercaya agar diagnostics tersedia sebelum PR APP disinkronkan dengan workflow CI terbaru.
+
 `cargo-deny` hanya memeriksa dependency workspace mesin Rust yang masuk ke jalur APK. Workspace QA tidak dimasukkan ke APK dan tidak dipakai untuk melonggarkan allowlist produksi. Root repository masih memiliki konflik GPL di Issue #2; release tetap diblokir.
 
 ## Troubleshooting
@@ -72,3 +75,13 @@ APP harus menyediakan laporan lengkap untuk setiap dependency runtime APK. Field
 
 - Android SDK setup uses `android-actions/setup-android@v4.0.4` with explicit `platform-tools platforms;android-37.1`; v4 no longer requests Google's removed `tools` package. JDK setup uses `actions/setup-java@v6.3.0` (Node 24) with Java 17 and problem matchers. The SDK-only workflow verifies the minor platform without claiming an APP build; APP compile and license-report issues remain tracked separately.
 - CI Android and release also run non-masking SDK diagnostics (`ANDROID_SDK_ROOT`, Java, and `sdkmanager --version`) with `always()` so a future setup failure remains visible without hiding the original error. This does not count as an Android SDK or Gradle pass.
+
+## Repository quality gate (B.9)
+
+`ci-guard` installs and verifies pinned `typos`, `editorconfig-checker`, `markdownlint-cli`, and `markdown-link-check` tools before running them. A missing or incompatible tool fails the installation step; it is not silently treated as a pass. Node 22 is provisioned for the Markdown tools.
+
+Spelling, EditorConfig, Markdown lint, and link checks cover changed files. The Markdown profile disables only legacy line-length, spacing, table-style, and first-heading rules that predate this gate; other lint rules remain enabled. The A.12 scanner also covers commit messages in the PR range and scans artifact paths across the worktree. This changed-file scope prevents PLATFORM from rewriting unrelated legacy findings in peer-owned documents. A finding in a peer-owned path requires an Issue for that owner; it is not an invitation to edit that path.
+
+The objective A.12 scanner covers emoji, actionable `TODO`/`FIXME` markers without an Issue reference, `*.orig`/`*.bak` files, and `temp/`/`misc/`/`old/` directories. Ledger status cells and inline-code references are not actionable source markers. An actionable marker must include an Issue number or an `/issues/<number>` reference.
+
+The pre-existing APP-owned emoji findings in `docs/progress/app-traceability.md` are tracked in Issue #102. PLATFORM has not edited that APP-owned file. The EditorConfig profile includes four-space indentation for Python to match the existing Python sources.

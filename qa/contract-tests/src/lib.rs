@@ -29,12 +29,12 @@ pub const PANIC_MARKER: &str = "panicked at";
 
 /// Raw `engine_info()` string exactly as the bridge would ship it.
 pub fn engine_info_raw() -> String {
-    stat_ffi::engine_info()
+    statforge::engine_info()
 }
 
 /// Raw `list_methods()` string exactly as the bridge would ship it.
 pub fn catalog_raw() -> String {
-    stat_ffi::list_methods()
+    statforge::list_methods()
 }
 
 pub fn engine_info() -> Value {
@@ -46,8 +46,8 @@ pub fn catalog() -> Value {
 }
 
 pub fn session_probe() -> Value {
-    let first = stat_ffi::new_session();
-    let second = stat_ffi::new_session();
+    let first = statforge::new_session();
+    let second = statforge::new_session();
     let id_a = first.session_id();
     let id_b = second.session_id();
     let distinct = id_a != id_b;
@@ -155,7 +155,7 @@ pub fn catalog_violations(catalog: &Value) -> Vec<String> {
                 violations.push(format!("{where_} (`{id}`): `{field}` must be an array"));
             }
         }
-        if !method.get("supports_canvas").is_some_and(Value::is_bool) {
+        if !method.get("supports_canvas").is_some_and(Value::is_boolean) {
             violations.push(format!(
                 "{where_} (`{id}`): `supports_canvas` must be a boolean"
             ));

@@ -1,0 +1,8 @@
+# typos uses an English dictionary. The repository's human documentation is
+# Indonesian, so retain a explicit vocabulary allowlist instead of disabling
+# spelling checks. Hexadecimal commit identifiers are not prose.
+[default]
+extend-ignore-re = [
+  "(?i)\\b(?:mis|tak|modul|lokal|ttest|stard|poin|paket|tabel|jurnal|progres|fase|performa|variabel|standar|implementasi|sav|argumen|blok|sintaks|sistem|tema|templat|maka|skeptis|profesional|analisis|vektor|segmen|rute|varian|tipe|sampel|varians|statis|studi|definit|cips|maks|populer|grup|familier|respons|ortogonal|paralel|periode|simbol|momen|parsial|faktor|vertikal|operasional|persisten|mape|aer)\\b",
+  "\\b[0-9a-f]{7,40}\\b",
+]

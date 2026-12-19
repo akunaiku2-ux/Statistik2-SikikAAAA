@@ -93,3 +93,24 @@
 - Tracking: Issue #3 and ADR `PLATFORM-0006`.
 - Action: retry through an owner-authorized administration path when available. Preserve the assigned Arena branch; do not enable automatic branch deletion as a way to bypass the session constraint.
 - Status: OPEN (external permission).
+
+## BPLATFORM-0014: Gradle SourceSet Provider failure in engine-bridge
+- Evidence: regular PR CI run `50449579191` on APP PR #53 head `8a08172a59a256bc45ee37740ef9c3eae5ca6bb8` uploaded artifact `17293754166` and published bounded diagnostics to Issue #77. The failure at `android-app/engine-bridge/build.gradle.kts:21` is `Error : You cannot add Provider instances to the Android SourceSet API.` The independent `test`, `lint`, and `assemble` sections fail at the same location; the final license/PR gate fails closed. Branch-selectable dispatch `50449471025` also produced artifact `17294470658` and root-cause diagnostics.
+- Impact: the Gradle license audit and Android unit-test/lint/assemble verification have not passed. No Android build, APK, ELF alignment, or license-gate success is claimed.
+- Tracking: Issue #77 and APP PR #53; P-034 records the completed diagnostics/verification delivery separately from this source blocker.
+- Action: the authorized owner of `android-app/engine-bridge/build.gradle.kts` must correct the SourceSet Provider configuration at line 21 and rerun CI/dispatch. This session did not edit `android-app/**`.
+- Status: OPEN (source fix required).
+
+## BPLATFORM-0015: APP-owned A.12 emoji findings
+- Evidence: the full A.12 scan reports 21 emoji code points in APP-owned `docs/progress/app-traceability.md` at lines 3, 9–15, and 21–27. Issue #102 contains the reproduction and requested replacement with explicit text status labels.
+- Impact: the full-repository A.12 scan is not clean. Scoped PLATFORM quality checks passed, and this peer-owned finding does not justify editing an APP path or weakening the scanner.
+- Tracking: Issue #102; P-006 records the handoff separately from the completed B.9 gate.
+- Action: the APP owner must replace the emoji markers while preserving the existing meaning and evidence, then rerun the scanner and relevant documentation checks. PLATFORM has not edited this file or any other APP/CORE-owned path.
+- Status: OPEN (APP-owned).
+
+## BPLATFORM-0016: CHARTER v2 exact-copy and B.9 quality conflict
+- Evidence: the preserved v2 prompt `docs/agents/platform/MASTER_PROMPT.md` has SHA-256 `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`. A byte-exact extraction of its Part A produced a `typos` finding for the technical identifier `cips` and Markdownlint MD029/MD031/MD040 findings. The validated v1 `docs/CHARTER.md` and legacy digest were restored after the audit.
+- Impact: P-007 cannot be marked `DONE` for shared v2 Charter migration. The README/status-generator work is a partial PLATFORM-owned deliverable; the v1 exact-copy fallback remains intact and no quality rule was disabled.
+- Tracking: Issue #105 for the CORE/APP handoff, the existing `docs/requests/from-platform/20261218-charter-v2-handoff.md`, Issue #89, and P-007.
+- Action: the authorized source owner must either retain v1 pending handoff or authorize a separately versioned v2 source/digest with a fresh quality review; CORE and APP must coordinate their own prompt/reference updates through authorized branches and PRs. See ADR `PLATFORM-0009`. PLATFORM will not edit peer paths or hide findings by disabling checks.
+- Status: OPEN (source decision and peer handoff).
