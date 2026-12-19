@@ -118,5 +118,5 @@
 ## 2026-12-18 — P-035 QA import fix started (Issue #93)
 
 - A new PLATFORM request, Issue #93, reported that CI Contract/Oracle could not compile after CORE PR #91 renamed the `stat-ffi` cdylib target to `statforge`. The request correctly identifies `qa/**` as the permitted PLATFORM-owned scope; no CORE file needs to be reverted or edited.
-- Synchronized the assigned branch with `main` `5fbd52c` using a normal merge, incorporating the merged C1 runtime. Replaced all seven `stat_ffi::` call sites in `qa/contract-tests/src/lib.rs` and `qa/oracle-harness/src/lib.rs` with `statforge::`, while preserving the `stat-ffi` dependency keys.
+- Synchronized the assigned branch with `main` `5fbd52c` using a normal merge, incorporating the merged C1 runtime. Replaced all seven `stat_ffi::` call sites in `qa/contract-tests/src/lib.rs` and `qa/oracle-harness/src/lib.rs` with `statforge::`. The QA dependency keys are explicitly renamed to `statforge` with `package = "stat-ffi"` so Cargo's extern name and the source imports agree.
 - Added `test_qa_imports_follow_the_cdylib_library_target_name` to reject stale imports and preserve the dependency contract. The 11 QA workflow contract tests pass locally; real Cargo/Contract/Oracle verification is pending the PR CI runs. P-035 is `IN_PROGRESS`; P-034 remains `TODO`.

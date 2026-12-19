@@ -59,7 +59,7 @@ class QaWorkflowContractTests(unittest.TestCase):
             ROOT / "qa/oracle-harness/Cargo.toml",
         ):
             self.assertIn(
-                'stat-ffi = { path = "../../rust-core/stat-ffi" }',
+                'statforge = { package = "stat-ffi", path = "../../rust-core/stat-ffi" }',
                 manifest.read_text(encoding="utf-8"),
             )
 

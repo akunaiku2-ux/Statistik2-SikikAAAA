@@ -61,5 +61,5 @@ Saat penyelesaian, bandingkan setiap persyaratan dengan file yang dapat diperiks
 ## P-035 QA lib target import (Issue #93)
 
 - `main` `5fbd52c` memuat PR #91 dengan `rust-core/stat-ffi/Cargo.toml` `[lib] name = "statforge"`; Cargo mengikat import berdasarkan nama target lib, bukan package name `stat-ffi`.
-- Perbaikan hanya pada `qa/contract-tests/src/lib.rs` dan `qa/oracle-harness/src/lib.rs`: seluruh pemanggilan `stat_ffi::` diganti menjadi `statforge::`; dependency key `stat-ffi` tetap dipertahankan. Tidak ada file `rust-core/**` yang diubah oleh tugas ini.
+- Perbaikan hanya pada `qa/contract-tests/src/lib.rs`, `qa/oracle-harness/src/lib.rs`, dan manifest QA terkait: seluruh pemanggilan `stat_ffi::` diganti menjadi `statforge::`; dependency diberi key eksplisit `statforge` dengan `package = "stat-ffi"`. Tidak ada file `rust-core/**` yang diubah oleh tugas ini.
 - Regression test `test_qa_imports_follow_the_cdylib_library_target_name` menolak import lama dan memeriksa dependency key. Verifikasi compile/harness aktual melalui CI Contract/Oracle masih menunggu hasil PR; belum ada klaim lulus sampai run selesai.
