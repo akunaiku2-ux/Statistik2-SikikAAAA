@@ -94,4 +94,15 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 
 - Queried the public `storytold` organization repository API: 97 public repositories returned in the first/only page at the time; page 2 empty. Repository metadata demonstrates varied licenses and missing SPDX metadata, so the old statement that licenses vary by repository is retained but the stale “80+” inventory description is replaced with a dated count.
 - Chose GridCraft as a relevant example for dense data-grid design. Inspected README, LICENSE-APACHE, LICENSE-MIT, NOTICE, grid rendering/viewport/selection source and interaction-test paths at `9bdd8e9f47f5de22da6d41a4e7849948c3914a68`.
-- Added source-based lessons on engine/UI separation, virtualized visible-cell rendering, frozen panes, interaction commands and test scope. Recorded third-party asset/trademark caveats; copied no source/assets. A-007 awaits diff review and CI Guard.
+- Added source-based lessons on engine/UI separation, virtualized visible-cell rendering, frozen panes, interaction commands and test scope. Recorded third-party asset/trademark caveats; copied no source/assets.
+
+## 2026-12-18 — A-007 completed; A-008 started
+
+- Committed the organization/GridCraft study as `ab4f8d8` (`docs(app): audit storytold GridCraft patterns`); CI Guard #50438137594 passed.
+- Marked A-007 done for its source-backed study acceptance and began A-008 design-language synthesis as the sole active task. The local Android validation run #50438137623 was still in progress at last observation; no Android result is claimed in this journal entry.
+
+## 2026-12-18 — A-008 design-language synthesis (in progress)
+
+- Re-audited the prior design-language file against the six completed source studies and APP B.3/B.4/B.5/B.6 accessibility/UI requirements.
+- Removed unsupported and potentially misleading rules: Dynamic Color as default, p<0.05=green/0.05–0.10=orange, unqualified 40dp touch grid rows, blanket Dusk mode, unverified expressive API usage, and claims of implemented/verified behavior. Reconciled fixed academic palettes with Dynamic Color as an explicit option, clarified AMOLED surface hierarchy, and made significance cues threshold-aware and non-color-only.
+- Rewrote the synthesis as a normative but explicitly unimplemented design spec, with typography/color/shape/spacing/motion/component tokens, accessibility and quality gates, and source/license boundaries. A-008 awaits diff review and CI Guard.
