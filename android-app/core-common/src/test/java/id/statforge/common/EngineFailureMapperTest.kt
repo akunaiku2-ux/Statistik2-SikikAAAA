@@ -28,6 +28,17 @@ class EngineFailureMapperTest {
     }
 
     @Test
+    fun acceptsLocalizedResourceFallbackForUnknownFailures() {
+        val failure = EngineFailureMapper.map(
+            "{\"code\":\"E_INTERNAL\",\"message_en\":\" \"}",
+            "en-US",
+            fallbackMessage = "Resource-backed fallback.",
+        )
+
+        assertEquals("Resource-backed fallback.", failure.message)
+    }
+
+    @Test
     fun skipsMalformedSuggestedActionsAndFallsBackFromBlankMessages() {
         val failure = EngineFailureMapper.map(
             """{"code":"E_INTERNAL","message_en":"","suggested_actions":[{"label_en":"Broken action"}]}""",

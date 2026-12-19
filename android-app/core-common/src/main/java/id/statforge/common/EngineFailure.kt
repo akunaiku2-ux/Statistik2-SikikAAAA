@@ -13,7 +13,11 @@ data class HumanFailure(
 data class FailureAction(val id: String, val label: String, val payloadJson: String?)
 
 object EngineFailureMapper {
-    fun map(errorJson: String, languageTag: String): HumanFailure {
+    fun map(
+        errorJson: String,
+        languageTag: String,
+        fallbackMessage: String? = null,
+    ): HumanFailure {
         val error = ContractJson.decodeOrNull<EngineErrorPayload>(errorJson)
         val indonesian = languageTag.startsWith("id", ignoreCase = true)
         val code = error?.code.orEmpty().ifBlank { "E_INTERNAL" }
@@ -22,11 +26,13 @@ object EngineFailureMapper {
         } else {
             error?.messageEn?.takeIf { it.isNotBlank() } ?: error?.messageId
         }
-        val message = localizedMessage?.takeIf { it.isNotBlank() } ?: if (indonesian) {
-            "Analisis belum dapat diselesaikan. Periksa pilihan Anda dan coba lagi."
-        } else {
-            "The analysis could not be completed. Review your selections and try again."
-        }
+        val message = localizedMessage?.takeIf { it.isNotBlank() }
+            ?: fallbackMessage?.takeIf { it.isNotBlank() }
+            ?: if (indonesian) {
+                "Analisis belum dapat diselesaikan. Periksa pilihan Anda dan coba lagi."
+            } else {
+                "The analysis could not be completed. Review your selections and try again."
+            }
         val actions = error?.suggestedActions.orEmpty().mapNotNull { action ->
             val label = if (indonesian) {
                 action.labelId?.takeIf { it.isNotBlank() } ?: action.labelEn

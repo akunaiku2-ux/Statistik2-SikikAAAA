@@ -30,17 +30,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import id.statforge.common.EngineFailureMapper
+import id.statforge.common.EngineDispatchers
 import id.statforge.common.EngineRepository
 import id.statforge.common.SampleDataset
+import id.statforge.common.mapEngineFailure
 import id.statforge.design.StatForgeTheme
+import id.statforge.engine.api.ContractJson
 import id.statforge.engine.api.EngineException
 import id.statforge.engine.api.EngineGateway
 import id.statforge.engine.api.EngineGatewayLoader
 import id.statforge.engine.api.EngineSession
-import id.statforge.engine.api.ContractJson
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonPrimitive
@@ -106,6 +107,8 @@ private fun StatForgeApp(gateway: EngineGateway?) {
 @Composable
 private fun DataStudioStarter(gateway: EngineGateway) {
     val languageTag = remember { Locale.getDefault().toLanguageTag() }
+    val context = LocalContext.current
+    val dispatchers = remember { EngineDispatchers() }
     val scope = rememberCoroutineScope()
     var samples by remember(gateway) { mutableStateOf<List<SampleDataset>>(emptyList()) }
     var session by remember(gateway) { mutableStateOf<EngineSession?>(null) }
@@ -116,11 +119,11 @@ private fun DataStudioStarter(gateway: EngineGateway) {
 
     LaunchedEffect(gateway) {
         try {
-            val loadedSession = withContext(Dispatchers.IO) { gateway.newSession() }
+            val loadedSession = withContext(dispatchers.io) { gateway.newSession() }
             session = loadedSession
-            samples = EngineRepository(gateway).samples(languageTag)
+            samples = EngineRepository(gateway, dispatchers).samples(languageTag)
         } catch (failure: EngineException) {
-            notice = EngineFailureMapper.map(failure.errorJson, languageTag).message
+            notice = context.mapEngineFailure(failure.errorJson, languageTag).message
         } catch (_: Exception) {
             notice = if (languageTag.startsWith("id")) {
                 "Katalog dataset belum dapat dimuat. Silakan coba lagi."
@@ -165,7 +168,7 @@ private fun DataStudioStarter(gateway: EngineGateway) {
                             loadedInfo = null
                             scope.launch {
                                 try {
-                                    val rawInfo = withContext(Dispatchers.IO) {
+                                    val rawInfo = withContext(dispatchers.io) {
                                         activeSession.loadSampleDataset(sample.id)
                                     }
                                     val info = ContractJson.objectOrNull(rawInfo)
@@ -177,7 +180,7 @@ private fun DataStudioStarter(gateway: EngineGateway) {
                                         if (languageTag.startsWith("id")) "Dataset berhasil dibuka." else "Dataset opened."
                                     }
                                 } catch (failure: EngineException) {
-                                    notice = EngineFailureMapper.map(failure.errorJson, languageTag).message
+                                    notice = context.mapEngineFailure(failure.errorJson, languageTag).message
                                 } catch (_: Exception) {
                                     notice = if (languageTag.startsWith("id")) {
                                         "Dataset tidak dapat dibuka. Periksa koneksi mesin lalu coba lagi."
