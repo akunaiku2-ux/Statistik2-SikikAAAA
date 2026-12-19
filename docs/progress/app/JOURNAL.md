@@ -71,4 +71,16 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 ## 2026-12-18 — A-005 Rhythm research (in progress)
 
 - Inspected README, root GPL-3.0 LICENSE, and current upstream main `a5d230d5fe7dfb4b056a8158357bed826f0a84ea`; reviewed adaptive two-pane/window sizing, mini-player interactions/haptics, expressive player (partial), artwork-color policy, and root theme.
-- Rewrote `docs/design/references/rhythm.md` with source citations, scoped claims, license boundary, responsive-layout findings and explicit caveats. Did not copy code/assets. No CI/diff acceptance yet; A-005 remains the sole active task.
+- Rewrote `docs/design/references/rhythm.md` with source citations, scoped claims, license boundary, responsive-layout findings and explicit caveats. Did not copy code/assets.
+
+## 2026-12-18 — A-005 completed; A-006 started
+
+- Committed the Rhythm study as `540be0a` (`docs(app): audit Rhythm design reference`); CI Guard #50437867780 passed.
+- Android #50437867773 failed only at the Gradle runtime license-report step; tests, lint and APK assembly did not run. This is not a validation of app compilation.
+- Marked A-005 done for its research acceptance and advanced A-006 getartcraft.com as the sole active task. The existing combined `getartcraft-storytold.md` reference will be audited for the distinct A-006/A-007 sources rather than assuming its prior summary is adequate.
+
+## 2026-12-18 — A-006 getartcraft.com source review (in progress)
+
+- Read `https://getartcraft.com/` and the full `/apps` catalog. The root page links to its app catalog; the catalog describes 17 creative apps and states shared principles around familiar workflows, local files, native software, automation and browser builds.
+- Replaced the prior broad, unsupported summary with a website-specific editorial study. Separated website license from app licensing claims, scoped all product assertions as unverified, and marked the GitHub organization study as still pending A-007. No website copy or assets reused.
+- A-006 remains active pending diff review and CI Guard.
