@@ -178,3 +178,5 @@ pub struct LeastSquaresSolution {
 }
 
 pub const PROBE_VALUE: usize = 1;
+
+pub fn probe() {}
