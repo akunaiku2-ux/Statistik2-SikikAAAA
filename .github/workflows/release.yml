@@ -116,12 +116,6 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-      - name: Cache Cargo for release dependency audit
-        if: steps.detect.outputs.available == 'true'
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: |
-            rust-core -> rust-core/target
       - name: Audit Rust dependency licenses and advisories
         if: steps.detect.outputs.available == 'true'
         run: |
@@ -170,9 +164,12 @@ jobs:
       - name: Build Rust bridge and generate Kotlin bindings
         if: steps.detect.outputs.bridge == 'true'
         run: scripts/build_android_engine.sh
-      - name: Set up Gradle and cache
+      - name: Set up Gradle without cache
         if: steps.detect.outputs.available == 'true'
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          # Release builds must resolve dependencies from a clean runner state.
+          cache-disabled: true
       - name: Verify Gradle wrapper
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
