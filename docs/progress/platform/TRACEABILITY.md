@@ -5,7 +5,7 @@ Snapshot: 2026-12-18 UTC. Matriks ini memisahkan keberadaan file, eksekusi CI, d
 | Persyaratan v2 | Implementasi / bukti | Keadaan |
 |---|---|---|
 | Simpan prompt v2 utuh | `docs/agents/platform/MASTER_PROMPT.md`; SHA-256 `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a` | Tersimpan byte-for-byte di `main` melalui PR #78/`177a045`; penanda akhir dan hash diverifikasi ulang |
-| Memori serial PLATFORM | `docs/progress/platform/LEDGER.md`, `JOURNAL.md`, matriks ini | P-001–P-005, P-033, dan P-035 `DONE`; P-034 `TODO`; tidak ada tugas `IN_PROGRESS` |
+| Memori serial PLATFORM | `docs/progress/platform/LEDGER.md`, `JOURNAL.md`, matriks ini | P-001–P-005, P-033, dan P-035 `DONE`; P-034 `IN_PROGRESS`; satu tugas aktif |
 | Build/test melalui GitHub Actions | Workflow Guard/Rust/Oracle/Contract/Android yang sudah ada | Guard PR/post-merge untuk P-004 terbukti hijau; runtime native, oracle numerik, Android, dan rilis tidak disimpulkan dari run Guard |
 | Penjaga ownership | `.github/ownership.yml`, `scripts/check_ownership.py`, `scripts/tests/test_ownership_guard.py`, dan `.github/workflows/ci-guard.yml` | Aktif dan teruji: PR #84/`2ad283f`, Guard `50438801384`, post-merge `50438866392`; uji negatif PR #83 ditolak dan ditutup |
 | Android SDK API 37.1 | `.github/workflows/ci-android-sdk.yml`, `ci-android.yml`, `release.yml`, dan ADR `PLATFORM-0008` | SDK-only run `50439534402` dan post-merge Guard `50439623345` sukses; tidak ada klaim compile/test/lint/APK APP |

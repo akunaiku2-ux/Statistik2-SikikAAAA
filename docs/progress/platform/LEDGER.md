@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 DONE; P-034 TODO; P-035 DONE**
+- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 DONE; P-034 IN_PROGRESS; P-035 DONE**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -45,7 +45,7 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-031 | Completion Audit putaran 2 | Lakukan A.3.5 putaran 2. | TODO | Menunggu; harus setelah P-030. |
 | P-032 | `FINAL_REPORT.md` | Buat laporan A.3.5 poin 15 dan pesan akhir ke manusia, termasuk tautan rilis bila ada. | TODO | Menunggu; tidak ada klaim penyelesaian akhir. |
 | P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | DONE | PR #86 squash-merged as `497e7e0`; final Guard `50439534424` and SDK-only run `50439534402` passed; post-merge Guard `50439623345`, conditional Android `50439623342`, and Status Monitor `50439623382` passed. 55 local tests passed. Issue #82 was closed with the explicit boundary that APP compile/APK was not tested. |
-| P-034 | Ekspos diagnostik laporan lisensi Gradle | Tangani Issue #77 melalui workflow PLATFORM dengan diagnostik/artefak yang dapat diperiksa; verifikasi melalui Actions tanpa mengklaim gate lisensi lulus. | TODO | Issue #77 terbuka dan dinyatakan non-blocking oleh pemilik issue; dijadwalkan serial setelah prioritas A.6. |
+| P-034 | Ekspos diagnostik laporan lisensi Gradle | Tangani Issue #77 melalui workflow PLATFORM dengan diagnostik/artefak yang dapat diperiksa; verifikasi melalui Actions tanpa mengklaim gate lisensi lulus. | IN_PROGRESS | Issue #77 memiliki permintaan terbaru bahwa verifikasi PR APP terblokir pada license report; memprioritaskan diagnostik summary/Issue, verifikasi test/lint/APK independen, dan dispatch branch PR yang aman. Gate lisensi tetap fail-closed. |
 | P-035 | Perbaiki import QA untuk lib target `statforge` (Issue #93) | Ubah hanya `qa/**` agar `contract-tests` dan `oracle-harness` memakai nama lib target cdylib, tambahkan regression test, dan verifikasi CI Contract/Oracle dengan hasil aktual tanpa mengubah `rust-core/**`. | DONE | PR #97 head `2def860`: Guard `50447249434`, Rust `50447249359`, Contract `50447249357`, dan Oracle `50447249399` lulus. Contract menjalankan live engine invariants, emit JSON, dan schema validation; Oracle menghasilkan serta mengunggah harness report `17293152106`. 64 Python tests lokal lulus; tidak ada `rust-core/**` atau `android-app/**` di diff. |
 
 Catatan prioritas batas P-004: P-033 adalah tugas baru hasil Issue #82 dan didahulukan sesuai A.6 sebelum P-005. P-033 dan P-005 telah selesai untuk batas pekerjaannya masing-masing. P-035 didahulukan karena Issue #93 memblokir CI Contract/Oracle pada runtime CORE; P-034 tetap `TODO` karena request #77 dinyatakan non-blocking. Urutan ID lama tetap dipertahankan dan hanya satu tugas yang boleh `IN_PROGRESS`.
