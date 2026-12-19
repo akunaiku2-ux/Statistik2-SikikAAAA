@@ -199,27 +199,3 @@ fn checked_matrix(
     let flat: Vec<f64> = matrix.iter().flat_map(|row| row.iter().copied()).collect();
     Ok(DMatrix::from_row_slice(rows, columns, &flat))
 }
-
-#[allow(dead_code)]
-fn ensure_symmetric(matrix: &DMatrix) -> Result<(), LinearAlgebraError> {
-    let n = matrix.nrows();
-    let scale = matrix
-        .iter()
-        .fold(0.0_f64, |accumulator, value| accumulator.max(value.abs()));
-    let tolerance = f64::EPSILON * scale.max(1.0) * n as f64;
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if (matrix[(i, j)] - matrix[(j, i)]).abs() > tolerance {
-                return Err(LinearAlgebraError::NotSymmetric);
-            }
-        }
-    }
-    Ok(())
-}
-
-#[allow(dead_code)]
-fn matrix_rows(matrix: &DMatrix) -> Vec<Vec<f64>> {
-    (0..matrix.nrows())
-        .map(|i| matrix.row(i).iter().copied().collect())
-        .collect()
-}
