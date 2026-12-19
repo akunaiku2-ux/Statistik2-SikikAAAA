@@ -1,7 +1,7 @@
 # Status Repositori StatForge
 
-> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-19 06:04 UTC.
-> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (8c4d6a3).
+> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-19 06:06 UTC.
+> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (936e4e5).
 
 ## Ringkasan agen
 
@@ -20,7 +20,9 @@
 
 ## Oracle R terakhir
 
-Run CI Oracle terbaru tidak dapat dibaca dari GitHub.
+- Run: `#50450348083`
+- Status: completed / failure
+- Dibuat: 2026-12-19T05:43:11Z
 
 ## Katalog metode
 
@@ -50,11 +52,11 @@ Katalog runtime CORE belum tersedia sebagai JSON dengan status implemented/plann
 - PR #33: app: kerangka proyek Gradle (root, settings, versi terverifikasi) — ready
 
 Lima PR terakhir yang digabung:
+- PR #106: feat(platform): refresh honest status reporting — 2026-12-19T06:05:23Z
 - PR #104: docs(platform): record P-006 quality gate evidence — 2026-12-19T06:00:54Z
 - PR #103: ci(platform): add objective B.9 repository quality checks — 2026-12-19T05:57:52Z
 - PR #101: docs(platform): record P-034 diagnostics evidence — 2026-12-19T05:38:44Z
 - PR #99: fix(platform): preserve Android failure root cause — 2026-12-19T05:29:42Z
-- PR #98: fix(platform): expose Android verification diagnostics — 2026-12-19T05:25:43Z
 
 ## Sumber dan batas interpretasi
 
