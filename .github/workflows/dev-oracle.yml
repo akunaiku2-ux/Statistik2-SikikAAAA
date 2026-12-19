@@ -35,7 +35,6 @@ jobs:
       DEV_METHOD_ID: ${{ inputs.method_id }}
       DEV_FAMILY: ${{ inputs.family }}
       DEV_PROFILE: ${{ inputs.profile }}
-      ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -57,9 +56,13 @@ jobs:
         run: Rscript -e 'cat(R.version.string, "\n"); cat("jsonlite=", as.character(utils::packageVersion("jsonlite")), "\n", sep = "")'
       - name: Generate selected oracle fixtures
         id: dev
+        env:
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
         run: bash scripts/dev_oracle.sh
       - name: Validate selected fixture JSON
         id: validate
+        env:
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
@@ -81,6 +84,7 @@ jobs:
           DEV_OUTCOME: ${{ steps.dev.outcome }}
           VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
         run: |
           fixture_count=0
           if [[ -d "$ORACLE_FIXTURE_OUT" ]]; then

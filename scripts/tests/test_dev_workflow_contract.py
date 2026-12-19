@@ -41,6 +41,9 @@ class DevWorkflowContractTests(unittest.TestCase):
         self.assertIn("matches_dev_filter", generator)
         self.assertIn("No oracle fixtures matched", generator)
         self.assertIn('if (matches_dev_filter("general.reg.ols", "neutral"))', generator)
+        workflow = (ROOT / ".github/workflows/dev-oracle.yml").read_text(encoding="utf-8")
+        job_env = workflow.split("    env:\n", 1)[1].split("    steps:", 1)[0]
+        self.assertNotIn("runner.", job_env)
         validator = (ROOT / "scripts/check_contract_schema.py").read_text(
             encoding="utf-8"
         )
