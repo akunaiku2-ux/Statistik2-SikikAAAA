@@ -186,14 +186,5 @@ fn checked_matrix(
     }
     let rows = matrix.len();
     let columns = matrix[0].len();
-    if matrix.iter().any(|row| row.len() != columns) {
-        return Err(LinearAlgebraError::DimensionMismatch);
-    }
-    if require_square && rows != columns {
-        return Err(LinearAlgebraError::NotSquare);
-    }
-    if matrix.iter().flatten().any(|value| !value.is_finite()) {
-        return Err(LinearAlgebraError::NonFiniteInput);
-    }
     Ok(DMatrix::from_row_slice(rows, columns, &[]))
 }
