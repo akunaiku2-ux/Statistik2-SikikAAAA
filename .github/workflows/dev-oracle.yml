@@ -32,9 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      DEV_METHOD_ID: ${{ github.event.inputs.method_id }}
-      DEV_FAMILY: ${{ github.event.inputs.family }}
-      DEV_PROFILE: ${{ github.event.inputs.profile }}
+      DEV_METHOD_ID: ${{ inputs.method_id }}
+      DEV_FAMILY: ${{ inputs.family }}
+      DEV_PROFILE: ${{ inputs.profile }}
       ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
     steps:
       - name: Checkout

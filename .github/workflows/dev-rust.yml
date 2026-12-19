@@ -32,9 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      PACKAGE: ${{ github.event.inputs.package }}
-      TEST_FILTER: ${{ github.event.inputs.test_filter }}
-      FEATURES: ${{ github.event.inputs.features }}
+      PACKAGE: ${{ inputs.package }}
+      TEST_FILTER: ${{ inputs.test_filter }}
+      FEATURES: ${{ inputs.features }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
