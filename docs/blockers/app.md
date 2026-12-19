@@ -6,7 +6,7 @@
 
 ### Outstanding external dependencies
 
-1. Android runtime license-report step fails before downstream Android verification. Latest PR CI run #50439435527 (head `b3cc51b141a8c2d99eb5b42cbfd9c45a6898faba`) failed at `Generate and audit Gradle runtime license report`; wrapper verification and SDK setup passed, and tests/lint/APK were skipped. `gh run view --log-failed` still fails with EOF from GitHub's signed Actions results receiver; the failure text cannot be inspected. PLATFORM Issue #77 requests the diagnostic in a GitHub summary/annotation or issue text; no maintainer response is recorded.
+1. Android runtime license-report step fails before downstream Android verification. Latest PR CI run #50446883831 (head `50e814c1d36b330f621422e289a0efa69106b3e9`) failed at `Generate and audit Gradle runtime license report`; wrapper verification and API 37.1 SDK setup passed, and tests/lint/APK were skipped. `gh run view --log-failed` still fails with EOF from GitHub's signed Actions results receiver; the failure text cannot be inspected. PLATFORM Issue #77 requests the diagnostic in a GitHub summary/annotation or issue text; no maintainer response is recorded.
 2. Compose UI 1.13.1 required Android API 37, minor level 1. This is now resolved externally: PLATFORM PR #86 merged as `497e7e07e912f03ba2ff7a3aaa34423337ae304c`, SDK-only run #50439534402 passed installing `platforms;android-37.1`, and Issue #82 is closed. This proves SDK provisioning only; post-merge Android job skipped APP Gradle checks because the APP wrapper/settings were then absent. APP has migrated its owned modules to minor-level SDK DSL in commit `198c539`.
 
 ### Escalation approaches attempted
