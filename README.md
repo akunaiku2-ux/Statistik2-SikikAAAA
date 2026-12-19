@@ -12,7 +12,7 @@ Ketiga agen bekerja pada branch dengan prefix masing-masing dan memiliki kepemil
 
 ## Kondisi pengembangan
 
-Lihat [Status proyek](docs/STATUS.md) dan log tiap agen di `docs/progress/`. Jangan menganggap suatu fitur atau tes selesai kecuali log mencantumkan bukti eksekusi yang dapat diperiksa.
+Lihat [Status proyek](docs/STATUS.md), [antrean serial PLATFORM](docs/progress/platform/LEDGER.md), dan log tiap agen di `docs/progress/`. Jangan menganggap suatu fitur atau tes selesai kecuali log mencantumkan bukti eksekusi yang dapat diperiksa.
 
 ## Membangun proyek
 
@@ -28,7 +28,7 @@ cargo test --manifest-path rust-core/Cargo.toml --workspace
 
 ### Android
 
-Proyek Android belum tersedia di branch `main` pada audit PLATFORM 2026-12-18. Instruksi build Android akan ditambahkan setelah AGEN-2 mengirimkan proyeknya.
+Proyek Android root (`settings.gradle.kts`, build script, dan `gradlew`) belum tersedia di branch `main` pada audit PLATFORM 2026-12-19; modul `engine-bridge` yang ada tetap memerlukan prerequisites APP/CORE. Instruksi build Android akan diverifikasi ketika AGEN-2 mengirimkan proyek root dan prerequisites tersebut tersedia.
 
 ## QA independen
 
@@ -36,7 +36,7 @@ Workspace `qa/` berisi pengujian yang tidak ditulis oleh pembuat mesin: `oracle-
 
 ## CI
 
-- CI Guard memeriksa ownership, YAML/actionlint, secret-pattern, ukuran berkas, dan tes Python.
+- CI Guard memeriksa ownership, YAML/actionlint, secret-pattern, ukuran berkas, tes Python, serta gate B.9 untuk spelling, EditorConfig, Markdown lint/link, dan A.12 pada changed-file scope.
 - CI Rust memeriksa workspace CORE serta workspace QA ketika lockfile CORE tersedia.
 - CI Oracle R menghasilkan fixture referensi dan menjalankan readiness harness bila runtime Rust siap.
 - CI Contract memvalidasi skema dan, bila lockfile tersedia, keluaran FFI nyata.

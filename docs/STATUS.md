@@ -1,28 +1,26 @@
 # Status Repositori StatForge
 
-> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-18 06:40 UTC.
-> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (79205b9).
+> Dihasilkan otomatis oleh scripts/status.sh pada 2026-12-19 06:04 UTC.
+> Snapshot branch: arena/0578af90-statistik2-sikikaaaa (8c4d6a3).
 
 ## Ringkasan agen
 
 ### CORE
-## Status saat ini
-- Fase aktif: C0 — audit awal; persiapan transisi ke C1 menunggu fondasi repo.
+- C-001 — Audit lingkungan & ADR-0001 — BLOCKED_EXTERNAL
+- C-002 — Walking skeleton — BLOCKED_EXTERNAL
+- C-003 — `stat-linalg` — IN_PROGRESS
 
 ### APP
 ## Status saat ini
 - Fase aktif: **A0 selesai → A1 Walking Skeleton dimulai.**
 
 ### PLATFORM
-## Status
-- Active phase: P7 continuous monitoring; P3 bridge remains conditional on CORE's reproducible Cargo.lock/full FFI and APP's Gradle project/engine-api. P4 fixture generation is active, while P5 live QA and P6 APK release remain blocked by CORE/APP prerequisites and Issues #68/#22.
-## Open blockers / peer dependencies
+- Keadaan antrean: **P-004 DONE; P-033 DONE; P-005 DONE; P-034 DONE; P-035 DONE; P-006 DONE; P-007 IN_PROGRESS**
+- P-007 — Charter bersama, README, skrip status, dan STATUS — IN_PROGRESS
 
 ## Oracle R terakhir
 
-- Run: [#50239903677](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/actions/runs/50239903677)
-- Status: completed / success
-- Dibuat: 2026-12-18T06:25:49Z
+Run CI Oracle terbaru tidak dapat dibaca dari GitHub.
 
 ## Katalog metode
 
@@ -32,31 +30,36 @@ Katalog runtime CORE belum tersedia sebagai JSON dengan status implemented/plann
 
 ## Issue terbuka
 
-- [#68](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/68) [APP] Remove obsolete Kotlin Android plugin when using AGP 9 built-in Kotlin — label: bug, for:app
-- [#42](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/42) [APP] Commit executable Gradle wrapper to enable Android CI — label: enhancement, for:app
-- [#40](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/40) [CORE] Implement Charter A.7.1 non-statistical bridge operations without production stubs — label: bug, for:core
-- [#22](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/22) [APP] Expose Gradle dependency license report for release gate — label: enhancement, for:app
-- [#14](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/14) [CORE] Commit reproducible Cargo.lock and verify statforge native artifact — label: bug, for:core
-- [#3](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/3) [PLATFORM] Provision GitHub-hosted Rust, Android NDK, R, and GitHub CLI toolchains — label: for:platform
-- [#2](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/issues/2) [PLATFORM] Review repository GPL-3.0 license against StatForge Charter — label: for:platform
+- Issue #105: [CORE+APP] Coordinate shared CHARTER v2 handoff — label: for:core, for:app
+- Issue #102: [APP] Replace emoji status markers in app traceability (A.12) — label: for:app
+- Issue #100: fix(platform): pass concrete source paths to Android source sets — label: for:platform
+- Issue #89: chore(core): extend agent-core ownership allowlist to CHARTER v2 paths — label: for:platform
+- Issue #77: [PLATFORM] Expose Android license-report failure logs for APP CI — label: for:platform
+- Issue #68: [APP] Remove obsolete Kotlin Android plugin when using AGP 9 built-in Kotlin — label: bug, for:app
+- Issue #42: [APP] Commit executable Gradle wrapper to enable Android CI — label: enhancement, for:app
+- Issue #40: [CORE] Implement Charter A.7.1 non-statistical bridge operations without production stubs — label: bug, for:core
+- Issue #22: [APP] Expose Gradle dependency license report for release gate — label: enhancement, for:app
+- Issue #14: [CORE] Commit reproducible Cargo.lock and verify statforge native artifact — label: bug, for:core
+- Issue #3: [PLATFORM] Provision GitHub-hosted Rust, Android NDK, R, and GitHub CLI toolchains — label: for:platform
+- Issue #2: [PLATFORM] Review repository GPL-3.0 license against StatForge Charter — label: for:platform
 
 ## Pull request
 
-- [#71](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/71) PLATFORM: fix status generator and refresh verification records — ready
-- [#53](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/53) APP: add Android walking skeleton and verified Gradle wrapper — ready
-- [#33](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/33) app: kerangka proyek Gradle (root, settings, versi terverifikasi) — ready
-- [#6](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/6) CORE: C1 session, dataset, and Job runtime — ready
+- PR #96: feat(stat-linalg): add decompositions, rank, and stable least squares — ready
+- PR #53: APP: add Android walking skeleton and verified Gradle wrapper — ready
+- PR #33: app: kerangka proyek Gradle (root, settings, versi terverifikasi) — ready
 
 Lima PR terakhir yang digabung:
-- [#70](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/70) docs: record AGEN-1 audit findings in platform progress — 2026-12-18T06:40:15Z
-- [#69](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/69) PLATFORM: gate releases on unresolved APP Gradle configuration — 2026-12-18T06:37:30Z
-- [#65](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/65) platform: expose Android SDK setup diagnostics — 2026-12-18T06:31:24Z
-- [#60](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/60) PLATFORM: restore exact master prompt source bytes — 2026-12-18T06:35:56Z
-- [#59](https://github.com/akunaiku2-ux/Statistik2-SikikAAAA/pull/59) PLATFORM: fix Android SDK setup for current runners — 2026-12-18T06:29:08Z
+- PR #104: docs(platform): record P-006 quality gate evidence — 2026-12-19T06:00:54Z
+- PR #103: ci(platform): add objective B.9 repository quality checks — 2026-12-19T05:57:52Z
+- PR #101: docs(platform): record P-034 diagnostics evidence — 2026-12-19T05:38:44Z
+- PR #99: fix(platform): preserve Android failure root cause — 2026-12-19T05:29:42Z
+- PR #98: fix(platform): expose Android verification diagnostics — 2026-12-19T05:25:43Z
 
 ## Sumber dan batas interpretasi
 
-- Detail progres: docs/progress/{core,app,platform}.md.
+- Detail progres: log agen di docs/progress/ dan LEDGER v2 di direktori agen masing-masing.
 - Hasil oracle: run CI Oracle terbaru dan artefak run tersebut; fixture tidak dianggap sebagai hasil Rust.
 - Jumlah metode hanya dihitung dari katalog JSON yang benar-benar tersedia.
-- Status issue dibaca dari GitHub; label yang tidak tersedia ditampilkan sebagai kekurangan konfigurasi.
+- Identifier Issue, PR, dan run dapat diverifikasi pada repository GitHub tanpa bergantung pada tautan eksternal saat rate limit.
+- Status issue dibaca dari GitHub; kegagalan baca ditandai eksplisit, bukan diartikan sebagai daftar kosong.
