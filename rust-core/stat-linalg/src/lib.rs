@@ -223,3 +223,88 @@ fn matrix_rows(matrix: &DMatrix<f64>) -> Vec<Vec<f64>> {
         .map(|i| matrix.row(i).iter().copied().collect())
         .collect()
 }
+
+pub fn qr(design: &[Vec<f64>]) -> Result<QrFactors, LinearAlgebraError> {
+    let matrix = checked_matrix(design, false)?;
+    let decomposition = matrix.qr();
+    Ok(QrFactors {
+        q: matrix_rows(&decomposition.q()),
+        r: matrix_rows(&decomposition.r()),
+    })
+}
+
+/// Cholesky factorization `a = l * l'` for symmetric positive definite
+/// matrices, computed with the classic column-by-column recurrence
+/// (no pivoting, backward stable for SPD input).
+///
+/// Fails with [`LinearAlgebraError::NotSymmetric`] when symmetry is
+/// violated and with [`LinearAlgebraError::NotPositiveDefinite`] naming
+/// the first leading minor whose pivot is not positive.
+pub fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, LinearAlgebraError> {
+    let a = checked_matrix(matrix, true)?;
+    ensure_symmetric(&a)?;
+    let n = a.nrows();
+    let mut l = vec![vec![0.0_f64; n]; n];
+    for j in 0..n {
+        let mut diagonal = a[(j, j)];
+        for k in 0..j {
+            diagonal -= l[j][k] * l[j][k];
+        }
+        if !diagonal.is_finite() || diagonal <= 0.0 {
+            return Err(LinearAlgebraError::NotPositiveDefinite {
+                leading_minor: j + 1,
+            });
+        }
+        let root = diagonal.sqrt();
+        l[j][j] = root;
+        for i in (j + 1)..n {
+            let mut value = a[(i, j)];
+            for k in 0..j {
+                value -= l[i][k] * l[j][k];
+            }
+            l[i][j] = value / root;
+        }
+    }
+    Ok(l)
+}
+
+/// Singular value decomposition with extensive left/right vectors.
+///
+/// Singular values are sorted descending and the factors are trimmed to
+/// the thin shape so that `u * diag(s) * v_t` always reconstructs the
+/// input.
+pub fn svd(matrix: &[Vec<f64>]) -> Result<SvdFactors, LinearAlgebraError> {
+    let a = checked_matrix(matrix, false)?;
+    let decomposition = a.clone().svd(true, true);
+    let mut singular_values: Vec<f64> = decomposition.singular_values.iter().copied().collect();
+    let mut order: Vec<usize> = (0..singular_values.len()).collect();
+    order.sort_by(|left, right| {
+        singular_values[*right]
+            .partial_cmp(&singular_values[*left])
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let sorted: Vec<f64> = order.iter().map(|&index| singular_values[index]).collect();
+    let u_full = decomposition.u.ok_or(LinearAlgebraError::SolverFailure)?;
+    let v_t_full = decomposition.v_t.ok_or(LinearAlgebraError::SolverFailure)?;
+    let keep = sorted.len();
+    let mut u = DMatrix::zeros(u_full.nrows(), keep);
+    let mut v_t = DMatrix::zeros(keep, v_t_full.ncols());
+    for (target, &source) in order.iter().enumerate() {
+        for i in 0..u_full.nrows() {
+            u[(i, target)] = u_full[(i, source)];
+        }
+        for j in 0..v_t_full.ncols() {
+            v_t[(target, j)] = v_t_full[(source, j)];
+        }
+    }
+    singular_values = sorted;
+    Ok(SvdFactors {
+        u: matrix_rows(&u),
+        singular_values,
+        v_t: matrix_rows(&v_t),
+    })
+}
+
+/// Eigen decomposition of a symmetric matrix (through nalgebra's
+/// symmetric eigensolver). Eigenvalues are sorted descending and paired
+/// with the corresponding unit eigenvectors.
