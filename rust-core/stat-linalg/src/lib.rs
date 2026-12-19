@@ -186,5 +186,6 @@ fn checked_matrix(
     }
     let rows = matrix.len();
     let columns = matrix[0].len();
+    let _ = require_square;
     Ok(DMatrix::from_row_slice(rows, columns, &[]))
 }
