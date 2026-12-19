@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-004 DONE; P-033 TODO (prioritas A.6); P-005 TODO**
+- Keadaan antrean: **P-004 DONE; P-033 IN_PROGRESS (prioritas A.6); P-034 TODO; P-005 TODO**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -44,7 +44,7 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | P-030 | Completion Audit putaran 1 | Lakukan A.3.5 putaran 1, termasuk audit repo secara menyeluruh. | TODO | Menunggu antrean serial akhir; bootstrap ini bukan audit penyelesaian. |
 | P-031 | Completion Audit putaran 2 | Lakukan A.3.5 putaran 2. | TODO | Menunggu; harus setelah P-030. |
 | P-032 | `FINAL_REPORT.md` | Buat laporan A.3.5 poin 15 dan pesan akhir ke manusia, termasuk tautan rilis bila ada. | TODO | Menunggu; tidak ada klaim penyelesaian akhir. |
-| P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | TODO | Issue #82 terbuka; ditambahkan pada batas P-004 dan diprioritaskan sesuai A.6 karena memblokir verifikasi kompatibilitas Android APP. ID tugas lama tidak diubah. |
+| P-033 | Provision Android API 37.1 untuk verifikasi compile APP | Tangani Issue #82 melalui path `.github/**` milik PLATFORM; sediakan dan laporkan SDK API 37.1 yang dibutuhkan, lalu verifikasi workflow dengan GitHub Actions tanpa mengklaim build APP/APK lulus. | IN_PROGRESS | Issue #82 terbuka; ditambahkan pada batas P-004 dan diprioritaskan sesuai A.6 karena memblokir verifikasi kompatibilitas Android APP. Investigasi workflow dan SDK sedang berjalan. |
 | P-034 | Ekspos diagnostik laporan lisensi Gradle | Tangani Issue #77 melalui workflow PLATFORM dengan diagnostik/artefak yang dapat diperiksa; verifikasi melalui Actions tanpa mengklaim gate lisensi lulus. | TODO | Issue #77 terbuka dan dinyatakan non-blocking oleh pemilik issue; dijadwalkan serial setelah prioritas A.6. |
 
 Catatan prioritas batas P-004: P-033 adalah tugas baru hasil Issue #82 dan didahulukan sesuai A.6 sebelum P-005. Urutan ID lama tetap dipertahankan; status `IN_PROGRESS` diberikan hanya pada satu tugas setelah PR penutupan P-004 digabung.
