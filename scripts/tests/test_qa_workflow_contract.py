@@ -43,6 +43,30 @@ class QaWorkflowContractTests(unittest.TestCase):
         self.assertIn("retention-days: 7", self.oracle)
         self.assertIn("No Rust-vs-R numeric comparison was performed", self.oracle)
 
+    def test_qa_imports_follow_the_cdylib_library_target_name(self):
+        for relative in ("qa/contract-tests/src/lib.rs", "qa/oracle-harness/src/lib.rs"):
+            source = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertNotIn("stat_ffi::", source, relative)
+        contract = (ROOT / "qa/contract-tests/src/lib.rs").read_text(encoding="utf-8")
+        oracle = (ROOT / "qa/oracle-harness/src/lib.rs").read_text(encoding="utf-8")
+        self.assertIn("statforge::engine_info()", contract)
+        self.assertIn("Value::is_boolean", contract)
+        self.assertNotIn("Value::is_bool)", contract)
+        self.assertIn("statforge::list_methods()", contract)
+        self.assertEqual(contract.count("statforge::new_session()"), 2)
+        self.assertIn("statforge::list_methods()", oracle)
+        self.assertEqual(oracle.count("statforge::engine_info()"), 2)
+        self.assertIn('.filter(|(_, status)| status.as_str() == "planned")', oracle)
+        self.assertNotIn('.filter(|(_, status)| status == "planned")', oracle)
+        for manifest in (
+            ROOT / "qa/contract-tests/Cargo.toml",
+            ROOT / "qa/oracle-harness/Cargo.toml",
+        ):
+            self.assertIn(
+                'statforge = { package = "stat-ffi", path = "../../rust-core/stat-ffi" }',
+                manifest.read_text(encoding="utf-8"),
+            )
+
     def test_oracle_generator_targets_expanded_fixture_coverage(self):
         generator = (ROOT / "tools/oracle_r/generate_fixtures.R").read_text(encoding="utf-8")
         additional = (ROOT / "tools/oracle_r/generate_additional_fixtures.R").read_text(
