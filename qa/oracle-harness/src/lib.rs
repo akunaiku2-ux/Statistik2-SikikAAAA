@@ -237,7 +237,7 @@ pub fn collect_fixture_paths(dir: &Path) -> io::Result<Vec<PathBuf>> {
 
 /// Build the catalog map `method_id -> status` from live `stat-ffi` output.
 pub fn load_catalog() -> Result<(BTreeMap<String, String>, Value), String> {
-    let raw = stat_ffi::list_methods();
+    let raw = statforge::list_methods();
     let value: Value =
         serde_json::from_str(&raw).map_err(|e| format!("catalog is not valid JSON: {e}"))?;
     let methods = value
@@ -303,7 +303,7 @@ pub fn run(options: &RunOptions) -> Report {
     let fixtures_dir = options.fixtures_dir.clone();
     let display_dir = fixtures_dir.display().to_string();
 
-    let engine_info = stat_ffi::engine_info();
+    let engine_info = statforge::engine_info();
     let engine_value: Value = serde_json::from_str(&engine_info).unwrap_or(Value::Null);
 
     let mut notes = Vec::new();
@@ -515,7 +515,7 @@ mod tests {
         let (catalog, value) = load_catalog().expect("live catalog must parse");
         assert!(!catalog.is_empty());
         assert_eq!(value["contract"], "1.0");
-        let info: Value = serde_json::from_str(&stat_ffi::engine_info()).expect("engine_info JSON");
+        let info: Value = serde_json::from_str(&statforge::engine_info()).expect("engine_info JSON");
         assert_eq!(info["contract_version"], "1.0");
         for id in info["methods_implemented"].as_array().expect("array") {
             let id = id.as_str().expect("string id");

@@ -114,3 +114,9 @@
 - Post-merge checks on `0f342cc` passed: Guard `50443447723`, Contract `50443447748`, Oracle CI `50443447760`, and Status Monitor `50443447713`. A fresh exact-filter oracle dispatch on `main`, run `50443462254`, also passed and produced `dev-oracle-fixtures-50443462254`.
 - Local verification after the fix: 63 Python tests passed; real `jsonschema` validation passed for a fixture under `/tmp`; shell syntax, YAML/diff, and ownership boundaries were checked. No CORE/APP-owned file or peer PR was changed or merged.
 - P-005 is **DONE for workflow delivery and fail-closed behavior**: all three dispatch entry points, inputs, concise summaries, oracle filtering, and external-fixture validation have real evidence. Rust test success, Android compile/test/APK/ELF success, and numeric Rust-vs-R comparison remain unclaimed because their peer-owned prerequisites are unresolved. P-034 remains `TODO`.
+
+## 2026-12-18 — P-035 QA import fix started (Issue #93)
+
+- A new PLATFORM request, Issue #93, reported that CI Contract/Oracle could not compile after CORE PR #91 renamed the `stat-ffi` cdylib target to `statforge`. The request correctly identifies `qa/**` as the permitted PLATFORM-owned scope; no CORE file needs to be reverted or edited.
+- Synchronized the assigned branch with `main` `5fbd52c` using a normal merge, incorporating the merged C1 runtime. Replaced all seven `stat_ffi::` call sites in `qa/contract-tests/src/lib.rs` and `qa/oracle-harness/src/lib.rs` with `statforge::`, while preserving the `stat-ffi` dependency keys.
+- Added `test_qa_imports_follow_the_cdylib_library_target_name` to reject stale imports and preserve the dependency contract. The 11 QA workflow contract tests pass locally; real Cargo/Contract/Oracle verification is pending the PR CI runs. P-035 is `IN_PROGRESS`; P-034 remains `TODO`.
