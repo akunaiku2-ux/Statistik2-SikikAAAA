@@ -31,9 +31,9 @@ Riset wajib B.2 sebelum menulis kode metode. Pencarian dijalankan 2026-12-19 dar
   2. mpmath DeepWiki, *Linear Algebra Methods* (eigsy: tridiagonalisasi Householder + QR iteration dengan Wilkinson shift) — https://deepwiki.com/mpmath/mpmath/5.2-linear-algebra-methods
   3. Ringkasan sifat Cholesky (A = LLᵀ ada ⇔ simetris positif definit; tanpa pivoting untuk SPD; kegagalan = pivot ≤ 0 pada minor utama pertama; kompleksitas ≈ n³/3) — https://lessonsvault.app/lessons/mathematics/cholesky-decomposition/ dan https://www.learnmathclass.com/linear-algebra/decompositions/cholesky
 - Keputusan yang dipakai:
-  - `cholesky` mengembalikan galat **`NotPositiveDeficient { leading_minor }`** pada minor utama pertama yang gagal (bukti numerik positif-definit), dan `NotSymmetric` bila input tidak simetris dalam toleransi default; tanpa pivoting (sesuai literatur: stabil untuk SPD).
+  - `cholesky` dihitung langsung dengan rekurensi klasik kolom-per-kolom (bukan lewat nalgebra) agar **kegagalan minor pertama tercatat eksplisit**: galat `NotPositiveDeficient { leading_minor }` pada minor utama pertama yang pivotnya tidak positif, dan `NotSymmetric` bila input tidak simetris dalam toleransi default; tanpa pivoting (sesuai literatur: stabil untuk SPD).
   - `symmetric_eigen` untuk matriks simetris: nilai eigen nyata, vektor eigen ortogonal — diuji lewat identitas `A·v = λ·v` dan or normalitas, **bukan** perbandingan langsung tanda vektor (tanda ambigu).
-  - Semua rute memakai `nalgebra` (dependensi workspace yang sudah di-pin, ADR CORE-0002) — nilai tambah crate = API ber-validasi, kebijakan toleransi statistik, dan pengujian identitas/sertifikasi, bukan implementasi LAPACK baru.
+  - Rute QR/SVD/eigen/rank/least-squares memakai `nalgebra` (dependensi workspace yang sudah di-pin, ADR CORE-0002); Cholesky dihitung langsung agar kegagalan minor terekam (lihat keputusan di atas). Nilai tambah crate = API ber-validasi, kebijakan toleransi statistik, dan pengujian identitas/sertifikasi, bukan implementasi LAPACK baru.
 
 ## Kebijakan numerik yang dipegang (ringkasan)
 
