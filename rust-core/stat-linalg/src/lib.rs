@@ -177,6 +177,6 @@ pub struct LeastSquaresSolution {
     pub rank_deficient: bool,
 }
 
-fn probe() -> Result<DMatrix<f64>, LinearAlgebraError> {
-    Ok(DMatrix::zeros(0, 0))
+fn probe() -> Result<(), LinearAlgebraError> {
+    Ok(())
 }
