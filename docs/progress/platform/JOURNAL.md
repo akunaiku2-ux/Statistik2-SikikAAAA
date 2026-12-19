@@ -170,3 +170,9 @@
 - Addressed Issue #89 within the P-007 handoff by adding explicit `agent-core` patterns for `docs/agents/core/**` and `docs/progress/core/**`. The existing legacy `docs/progress/core*.md` pattern remains, and the pre-existing `docs/agent-core/**` copy remains outside the writable policy.
 - Added a regression test that reads the actual ownership policy, allows the CORE v2 paths, and rejects the legacy CORE copy plus APP/PLATFORM paths. No APP policy was added speculatively because APP has no corresponding v2 prompt in the inspected tree.
 - Local validation passed: 88/88 Python tests and YAML parsing for 13 files. This is a PLATFORM-owned prerequisite for Issue #105; P-007 remains `IN_PROGRESS`, and no CORE/APP-owned file or quality rule was edited.
+
+## 2026-12-19 — P-007 CORE ownership prerequisite verified
+
+- PR #108 was squash-merged as `764d7bb194b55c450a783b2b26798c5db1f224c4`. Guard `50453613420`/job `155677142175` passed on head `0a8f95d`; post-merge Guard `50453682906` and Repository Status Monitor `50453682856` passed on `main`.
+- Issue #89 was closed with the PR and run evidence. Issue #105 received a handoff comment stating that the CORE ownership prerequisite is resolved but the shared Charter source decision remains open.
+- Regenerated `docs/STATUS.md` from the observed repository state after the merge and issue update. The generated snapshot removes closed Issue #89 from open issues and lists PR #108/#107 without inventing runtime results. P-007 remains `IN_PROGRESS` because Issue #105/`BPLATFORM-0016` still require the authorized CORE/APP source decision.
