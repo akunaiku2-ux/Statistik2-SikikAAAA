@@ -67,3 +67,8 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 - Pushed the Material 3 Design Kit research as `6a6b460` (`docs(app): audit Material 3 design kit reference`); CI Guard #50437697615 passed.
 - Android run #50437697677 again passed environment setup and Gradle wrapper, then failed the Gradle runtime license-report gate; diagnostic upload ran, but the run was canceled by the higher-priority PR merge-ref request. Unit tests, lint and APK assembly were skipped. Android build verification remains unproven.
 - Closed A-004 for its source-backed documentation acceptance; A-005 Rhythm is now the only active serial research task.
+
+## 2026-12-18 — A-005 Rhythm research (in progress)
+
+- Inspected README, root GPL-3.0 LICENSE, and current upstream main `a5d230d5fe7dfb4b056a8158357bed826f0a84ea`; reviewed adaptive two-pane/window sizing, mini-player interactions/haptics, expressive player (partial), artwork-color policy, and root theme.
+- Rewrote `docs/design/references/rhythm.md` with source citations, scoped claims, license boundary, responsive-layout findings and explicit caveats. Did not copy code/assets. No CI/diff acceptance yet; A-005 remains the sole active task.

@@ -8,8 +8,7 @@ Master prompt: `docs/agents/app/MASTER_PROMPT.md` (CHARTER v2.0.0). Status vocab
 | A-002 | Studi desain: Orion-Store | `docs/design/references/orion-store.md` | DONE | Read README, ARCHITECTURE, LICENSE, Theme.kt, Root.kt, StoreScreen.kt and OrionActivity.kt at upstream commit `2f6ad989`; recorded concrete patterns, GPL-3.0, reuse limits, attribution, and StatForge adaptations. CI Guard #50437528490 passed. No code/assets copied. |
 | A-003 | Studi desain: compose-samples | `docs/design/references/compose-samples.md` | DONE | README/LICENSE and Reply/JetNews implementation/tests reviewed at upstream `924e1b5587f54f1a8b48c39aee0f30c2f503f97d`; concrete adaptation, limits and Apache-2.0 boundary recorded. CI Guard #50437575111 passed. No code/assets copied. |
 | A-004 | Studi desain: Material-3-Design-Kit | `docs/design/references/material3-design-kit.md` | DONE | README/LICENSE and theme/component catalog source reviewed at upstream `4d26a5a`; evidence, caveats and StatForge applicability recorded. CI Guard #50437697615 passed. No code/assets copied. |
-| A-005 | Studi desain: Rhythm | `docs/design/references/rhythm.md` | IN_PROGRESS | Next serial design study; inspect upstream source and license before updating reference. |
-| A-005 | Studi desain: Rhythm | `docs/design/references/rhythm.md` | TODO | — |
+| A-005 | Studi desain: Rhythm | `docs/design/references/rhythm.md` | IN_PROGRESS | README, GPL-3.0 LICENSE and adaptive/player/theme sources inspected at upstream `a5d230d`; source-backed study rewritten; pending diff review and CI Guard. |
 | A-006 | Studi desain: getartcraft.com | `docs/design/references/getartcraft.md` | TODO | — |
 | A-007 | Studi desain: storytold | `docs/design/references/storytold.md` | TODO | — |
 | A-008 | Sintesis bahasa desain | `docs/design/design-language.md` (token terpadu + alasan) | TODO | — |
