@@ -178,5 +178,5 @@ pub struct LeastSquaresSolution {
 }
 
 fn probe() -> Result<(), LinearAlgebraError> {
-    Ok(())
+    Err(LinearAlgebraError::NotSquare)
 }
