@@ -9,6 +9,8 @@ on:
       - "scripts/build_android_engine.sh"
       - "scripts/verify_elf_alignment.sh"
       - "scripts/check_gradle_licenses.py"
+      - "scripts/android_ci_diagnostics.py"
+      - "scripts/verify_android_pr.sh"
       - "scripts/tests/test_check_gradle_licenses.py"
       - ".github/workflows/ci-android.yml"
   push:
@@ -19,11 +21,14 @@ on:
       - "scripts/build_android_engine.sh"
       - "scripts/verify_elf_alignment.sh"
       - "scripts/check_gradle_licenses.py"
+      - "scripts/android_ci_diagnostics.py"
+      - "scripts/verify_android_pr.sh"
       - "scripts/tests/test_check_gradle_licenses.py"
       - ".github/workflows/ci-android.yml"
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -119,11 +124,14 @@ jobs:
         if: steps.detect.outputs.native_ready == 'true' && steps.detect.outputs.available != 'true'
         run: scripts/build_android_engine.sh
       - name: Verify Gradle wrapper
+        id: wrapper
         if: steps.detect.outputs.available == 'true'
         working-directory: android-app
         run: ./gradlew --version
       - name: Generate and audit Gradle runtime license report
+        id: license
         if: steps.detect.outputs.available == 'true'
+        continue-on-error: true
         working-directory: android-app
         run: |
           set -euo pipefail
@@ -137,10 +145,68 @@ jobs:
           path: ${{ runner.temp }}/gradle-license-report.log
           if-no-files-found: warn
           retention-days: 7
+      - name: Publish Gradle license diagnostics
+        if: always() && steps.detect.outputs.available == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
+          PUBLISH_ISSUE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -u
+          log="$RUNNER_TEMP/gradle-license-report.log"
+          python scripts/android_ci_diagnostics.py summary \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --title "Gradle license diagnostics" \
+            --status "License outcome: $LICENSE_OUTCOME" \
+            --log "$log" || echo "::warning::Could not render Gradle license diagnostics."
+          if [[ "$LICENSE_OUTCOME" != "success" && "$LICENSE_OUTCOME" != "skipped" && "$PUBLISH_ISSUE" == "true" ]]; then
+            python scripts/android_ci_diagnostics.py issue \
+              --repo "$GITHUB_REPOSITORY" \
+              --issue 77 \
+              --run-url "$RUN_URL" \
+              --log "$log" || echo "::warning::Could not publish Gradle diagnostics to Issue #77."
+          fi
       - name: Unit tests, lint, and debug APK (pull request)
-        if: steps.detect.outputs.available == 'true' && github.event_name == 'pull_request'
-        working-directory: android-app
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        id: pr_checks
+        if: always() && steps.detect.outputs.available == 'true' && steps.wrapper.outcome == 'success' && github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        env:
+          ANDROID_PROJECT_ROOT: ${{ github.workspace }}
+        run: bash scripts/verify_android_pr.sh
+      - name: Publish Android PR verification summary
+        if: always() && steps.detect.outputs.available == 'true' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_CHECKS_OUTCOME: ${{ steps.pr_checks.outcome }}
+          PUBLISH_ISSUE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -u
+          status="FAILED/BLOCKED; no Android pass is claimed"
+          if [[ "$PR_CHECKS_OUTCOME" == "success" ]]; then
+            status="PASS"
+          fi
+          log="$RUNNER_TEMP/android-pr-combined.log"
+          if [[ ! -f "$log" && -f "$RUNNER_TEMP/android-pr-version.log" ]]; then
+            log="$RUNNER_TEMP/android-pr-version.log"
+          fi
+          python scripts/android_ci_diagnostics.py summary \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --title "Android PR verification" \
+            --status "Checks outcome: $PR_CHECKS_OUTCOME" \
+            --status "Status: $status" \
+            --log "$log" || echo "::warning::Could not render Android PR diagnostics."
+          if [[ "$PR_CHECKS_OUTCOME" == "failure" && "$PUBLISH_ISSUE" == "true" ]]; then
+            python scripts/android_ci_diagnostics.py issue \
+              --repo "$GITHUB_REPOSITORY" \
+              --issue 77 \
+              --run-url "$RUN_URL" \
+              --log "$log" || echo "::warning::Could not publish Android PR diagnostics to Issue #77."
+          fi
       - name: Unit tests and lint (main)
         if: steps.detect.outputs.available == 'true' && github.event_name == 'push'
         working-directory: android-app
@@ -216,3 +282,24 @@ jobs:
             android-app/app/build/outputs/THIRD_PARTY_LICENSES.md
           if-no-files-found: error
           retention-days: 7
+      - name: Enforce Android license and PR verification gates
+        if: always() && steps.detect.outputs.available == 'true'
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          LICENSE_OUTCOME: ${{ steps.license.outcome }}
+          PR_CHECKS_OUTCOME: ${{ steps.pr_checks.outcome }}
+        run: |
+          set -u
+          failed=0
+          if [[ "$LICENSE_OUTCOME" != "success" ]]; then
+            echo "::error::Gradle license report did not pass; the license gate remains closed."
+            failed=1
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" && "$PR_CHECKS_OUTCOME" != "success" ]]; then
+            echo "::error::Independent Android PR checks did not pass."
+            failed=1
+          fi
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
+          fi
