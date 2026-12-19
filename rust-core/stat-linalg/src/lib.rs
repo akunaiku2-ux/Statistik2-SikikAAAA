@@ -181,9 +181,6 @@ fn checked_matrix(
     matrix: &[Vec<f64>],
     require_square: bool,
 ) -> Result<DMatrix, LinearAlgebraError> {
-    if matrix.is_empty() || matrix[0].is_empty() {
-        return Err(LinearAlgebraError::EmptyDesign);
-    }
     let rows = matrix.len();
     let columns = matrix[0].len();
     let _ = require_square;
