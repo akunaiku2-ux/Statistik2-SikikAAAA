@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **P-002 IN_PROGRESS**
+- Keadaan antrean: **P-003 IN_PROGRESS**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -13,8 +13,8 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 | ID | Tugas | Kriteria selesai | Status | Bukti |
 |---|---|---|---|---|
 | P-001 | Audit repo, sandbox, dan kapabilitas GitHub | Inventaris tech stack dan `.github/workflows/`; verifikasi visibilitas repo, autentikasi/izin `gh`, dan strategi kuota; perbarui ADR `PLATFORM-0001`. | DONE | PR #79 merged as `5cb2808`; Guard `50437893685` passed on `bacdb9f`; post-merge Guard `50437953084` and Status Monitor `50437953029` passed; ADR `PLATFORM-0001` records the audit. |
-| P-002 | PR optimasi CI/CD | Jalankan B.3: cache hanya untuk teknologi yang ada, tanpa pemicu ganda, concurrency, debug saat PR/release saat main, YAML valid, dan ringkasan teknologi/cache di PR. | IN_PROGRESS | Audit menemukan release workflow masih memulihkan Cargo/Gradle cache; perbaikan dan pengujian sedang dikerjakan. |
-| P-003 | Pengaturan repo, label, templat, dan berkas akar | Jalankan B.6 dan B.9, termasuk keputusan lisensi yang terdokumentasi dan berkas akar profesional; jangan menimpa lisensi yang sudah ada tanpa keputusan. | TODO | Menunggu; root `LICENSE` masih GPL-3.0 dan Issue #2 terbuka. |
+| P-002 | PR optimasi CI/CD | Jalankan B.3: cache hanya untuk teknologi yang ada, tanpa pemicu ganda, concurrency, debug saat PR/release saat main, YAML valid, dan ringkasan teknologi/cache di PR. | DONE | PR #80 merged as `b54597f`; Guard `50438103105` passed on `23eae37`; post-merge Guard `50438189167` and Status Monitor `50438189154` passed; 44 local Python tests passed. |
+| P-003 | Pengaturan repo, label, templat, dan berkas akar | Jalankan B.6 dan B.9, termasuk keputusan lisensi yang terdokumentasi dan berkas akar profesional; jangan menimpa lisensi yang sudah ada tanpa keputusan. | IN_PROGRESS | Templates/root files/labels and ownership paths are implemented; repository settings PATCH and branch-protection GET returned HTTP 403. License remains unchanged under Issue #2/ADR `PLATFORM-0005`. |
 | P-004 | Penjaga kepemilikan jalur | Jalankan B.5 dengan ownership A.4 yang tepat, validasi branch/trailer, uji pelanggaran sengaja, dan tutup PR uji. | TODO | Guard v1 sudah ada; penerimaan v2 belum diverifikasi. |
 | P-005 | Workflow `dev-*` untuk rekan | Sediakan `dev-rust`, `dev-oracle`, dan `dev-android` melalui `workflow_dispatch` dengan ringkasan job yang ringkas. | TODO | Menunggu audit v2; tidak ada run dispatch baru yang diklaim. |
 | P-006 | CI kualitas repo | Tambahkan pemeriksaan objektif B.9 ke `ci-guard`, termasuk spelling/editor/Markdown/link bila alat yang diverifikasi tersedia. | TODO | Menunggu; tidak ada alat yang belum diverifikasi diasumsikan tersedia. |
