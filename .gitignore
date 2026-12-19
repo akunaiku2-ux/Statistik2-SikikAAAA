@@ -32,3 +32,8 @@ __pycache__/
 *.orig
 *.bak
 *~
+
+# Prohibited generic scratch directories (A.12)
+temp/
+misc/
+old/

@@ -31,7 +31,7 @@ Diagnostik versi dicatat sebelum perintah yang mengonsumsi toolchain. Ini mening
 - Setiap job memiliki timeout; permissions default read-only kecuali workflow rilis.
 - Cache Cargo hanya dipakai pada workspace Rust/QA yang benar-benar berubah; R menggunakan cache bawaan `r-lib/actions/setup-r-dependencies`; Gradle menggunakan `gradle/actions/setup-gradle@v4` ketika wrapper tersedia. Khusus job rilis, cache Cargo tidak dipasang dan cache Gradle dinonaktifkan dengan `cache-disabled: true`; cache PR/main tetap dipakai sesuai teknologi yang terdeteksi.
 - Android workflow hanya dipicu oleh `android-app/**`, `rust-core/**`, skrip build/alignment Android, dan tes validator lisensi Gradle; tes Python QA umum tidak memicu build Android.
-- Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)).
+- Release workflow hanya dipicu perubahan Android/Rust, skrip build/alignment, validator lisensi, dan tes validator tersebut; tes Python QA umum tidak memicu build rilis pada push `main`. Push tag `v*` tetap memicu workflow karena filter path tidak diterapkan pada tag push ([GitHub Actions event filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)).
 - Artefak Cargo lockfile, QA lockfile, oracle fixtures, native bridge, dan APK memakai retensi pendek (7 hari).
 
 ## Cargo lockfile dan QA runtime
@@ -75,3 +75,13 @@ Kegagalan license report pada PR dipublikasikan sebagai excerpt terbatas dan ter
 
 - Android SDK setup uses `android-actions/setup-android@v4.0.4` with explicit `platform-tools platforms;android-37.1`; v4 no longer requests Google's removed `tools` package. JDK setup uses `actions/setup-java@v6.3.0` (Node 24) with Java 17 and problem matchers. The SDK-only workflow verifies the minor platform without claiming an APP build; APP compile and license-report issues remain tracked separately.
 - CI Android and release also run non-masking SDK diagnostics (`ANDROID_SDK_ROOT`, Java, and `sdkmanager --version`) with `always()` so a future setup failure remains visible without hiding the original error. This does not count as an Android SDK or Gradle pass.
+
+## Repository quality gate (B.9)
+
+`ci-guard` installs and verifies pinned `typos`, `editorconfig-checker`, `markdownlint-cli`, and `markdown-link-check` tools before running them. A missing or incompatible tool fails the installation step; it is not silently treated as a pass. Node 22 is provisioned for the Markdown tools.
+
+Spelling, EditorConfig, Markdown lint, and link checks cover changed files. The Markdown profile disables only legacy line-length, spacing, table-style, and first-heading rules that predate this gate; other lint rules remain enabled. The A.12 scanner also covers commit messages in the PR range and scans artifact paths across the worktree. This changed-file scope prevents PLATFORM from rewriting unrelated legacy findings in peer-owned documents. A finding in a peer-owned path requires an Issue for that owner; it is not an invitation to edit that path.
+
+The objective A.12 scanner covers emoji, actionable `TODO`/`FIXME` markers without an Issue reference, `*.orig`/`*.bak` files, and `temp/`/`misc/`/`old/` directories. Ledger status cells and inline-code references are not actionable source markers. An actionable marker must include an Issue number or an `/issues/<number>` reference.
+
+The pre-existing APP-owned emoji findings in `docs/progress/app-traceability.md` are tracked in Issue #102. PLATFORM has not edited that APP-owned file. The EditorConfig profile includes four-space indentation for Python to match the existing Python sources.
