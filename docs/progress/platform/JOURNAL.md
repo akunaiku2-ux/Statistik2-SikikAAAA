@@ -60,3 +60,11 @@
 - Signed log download returned EOF, so a local run of the same guard with PyYAML and identical PR metadata was used to confirm the exact denied path. It exited 1 and named `scripts/tests/test_ownership_guard.py`.
 - PR #83 was closed unmerged. The temporary rule was reverted in `a9b8a21`; no CORE/APP path or peer branch was changed.
 - P-004 remains `IN_PROGRESS` until the final clean PR passes CI and merges. The negative test is evidence of rejection, not a merged implementation.
+
+## 2026-12-18 — P-004 complete and boundary audit
+
+- Final PR #84 passed Guard run `50438801384` on head `26779c4`, including ownership/path enforcement, Agent trailers, Conventional Commit title validation, actionlint, YAML, shell syntax, 54 Python tests, and hygiene scanning.
+- PR #84 was marked ready, evidence was commented, and squash merge succeeded as `2ad283fff35cfb7597325a02921b20f7eb2a8100`. Post-merge Guard `50438866392` and Status Monitor `50438866444` both passed on `main`.
+- The assigned branch was synchronized with `origin/main` using non-force merge commit `8522c0c`; no force push, peer PR merge, or CORE/APP-owned path change occurred.
+- Boundary audit inspected `origin/main` changes since P-003, cross-agent request files, and open `for:platform` Issues. The P-004 squash diff contained only eight PLATFORM-owned paths. Issue #82 (Android API 37.1 verification) and Issue #77 (Gradle license-report diagnostics) were added to LEDGER as P-033 and P-034. P-033 is queued first under A.6 because it blocks APP compile compatibility verification; neither issue is represented as resolved by this documentation commit.
+- P-004 is `DONE`. P-033 and P-034 remain `TODO`; no Android build, numeric Rust-vs-R result, license gate, branch protection, or release success is claimed.
