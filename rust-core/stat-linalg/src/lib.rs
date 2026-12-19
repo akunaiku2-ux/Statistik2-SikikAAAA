@@ -183,5 +183,5 @@ fn checked_matrix(
 ) -> Result<DMatrix, LinearAlgebraError> {
     let rows = matrix.len();
     let columns = matrix[0].len();
-    Ok(DMatrix::from_row_slice(rows, columns, &[]))
+    Ok(DMatrix::zeros(rows, columns))
 }
