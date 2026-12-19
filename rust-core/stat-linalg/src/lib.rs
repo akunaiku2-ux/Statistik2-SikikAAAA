@@ -179,6 +179,6 @@ pub struct LeastSquaresSolution {
 
 pub const PROBE_VALUE: usize = 1;
 
-pub fn probe() -> String {
-    String::new()
+pub fn probe() -> DMatrix<f64> {
+    DMatrix::zeros(0, 0)
 }
