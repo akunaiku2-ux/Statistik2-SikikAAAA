@@ -2,6 +2,7 @@
 """Validate the checked-in StatForge v1 JSON Schema contract definitions."""
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,14 @@ SCHEMA_DIR = ROOT / "contracts/v1"
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=None,
+        help="Validate an explicit oracle fixture directory and require at least one JSON file.",
+    )
+    args = parser.parse_args()
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     schema_paths = sorted(SCHEMA_DIR.glob("*.schema.json"))
     if not schema_paths:
@@ -100,7 +109,10 @@ def main() -> int:
     print(f"Method registry OK: {len(method_registry['methods'])} Charter A.8 IDs")
 
     fixture_schema = json.loads((SCHEMA_DIR / "oracle-fixture.schema.json").read_text(encoding="utf-8"))
-    fixture_paths = sorted((ROOT / "tools/oracle_r/fixtures").rglob("*.json")) if (ROOT / "tools/oracle_r/fixtures").exists() else []
+    fixture_root = args.fixtures_dir if args.fixtures_dir is not None else ROOT / "tools/oracle_r/fixtures"
+    fixture_paths = sorted(fixture_root.rglob("*.json")) if fixture_root.exists() else []
+    if args.fixtures_dir is not None and not fixture_paths:
+        raise AssertionError(f"no oracle fixtures found under explicit directory {fixture_root}")
     fixture_validator = Draft202012Validator(fixture_schema)
     for fixture_path in fixture_paths:
         fixture_validator.validate(json.loads(fixture_path.read_text(encoding="utf-8")))

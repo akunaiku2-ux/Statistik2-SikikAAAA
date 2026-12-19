@@ -3,11 +3,22 @@
 suppressPackageStartupMessages(library(jsonlite))
 
 root <- normalizePath(file.path(dirname(sub("--file=", "", commandArgs(trailingOnly = FALSE)[grep("^--file=", commandArgs(trailingOnly = FALSE))][1])), "..", ".."), mustWork = TRUE)
-out_root <- file.path(root, "tools", "oracle_r", "fixtures")
+out_root <- Sys.getenv("ORACLE_FIXTURE_OUT", unset = file.path(root, "tools", "oracle_r", "fixtures"))
 dir.create(out_root, recursive = TRUE, showWarnings = FALSE)
 generated_cases <- 0L
+dev_method_id <- Sys.getenv("DEV_METHOD_ID", unset = "")
+dev_family <- Sys.getenv("DEV_FAMILY", unset = "")
+dev_profile <- Sys.getenv("DEV_PROFILE", unset = "")
+matches_dev_filter <- function(method_id, profile) {
+  (dev_method_id == "" || identical(method_id, dev_method_id)) &&
+    (dev_family == "" || startsWith(method_id, paste0(dev_family, "."))) &&
+    (dev_profile == "" || identical(profile, dev_profile))
+}
 
 write_fixture <- function(method_id, case_name, request, dataset, expected, source, tolerance = list(abs = 1e-10, rel = 1e-10), extra = list()) {
+  if (!matches_dev_filter(method_id, request$profile)) {
+    return(invisible(NULL))
+  }
   target <- file.path(out_root, method_id, paste0(case_name, ".json"))
   dir.create(dirname(target), recursive = TRUE, showWarnings = FALSE)
   fixture <- c(list(
@@ -31,7 +42,8 @@ write_fixture <- function(method_id, case_name, request, dataset, expected, sour
   cat(sprintf("WROTE %s\n", substring(target, nchar(root) + 2)))
 }
 
-# NIST Longley: download the primary ASCII dataset and parse its documented data block.
+# NIST Longley: download the primary ASCII dataset only when this case is selected.
+if (matches_dev_filter("general.reg.ols", "neutral")) {
 nist_url <- "https://itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Longley.dat"
 nist_file <- tempfile(fileext = ".dat")
 download.file(nist_url, nist_file, mode = "wb", quiet = TRUE)
@@ -66,6 +78,7 @@ write_fixture("general.reg.ols", "nist_longley", longley_request,
   list(name = "NIST/ITL StRD Longley", url = nist_url, certified = nist_certified),
   tolerance = list(abs = 1e-10, rel = 1e-10),
   extra = list(nist_certified_tolerance = list(abs = 1e-5, rel = 1e-8)))
+}
 
 # Descriptive summary: exact implemented CORE method, including missing-value handling.
 descriptive_values <- c(1, 2, 3, 4, NA_real_)
@@ -356,4 +369,7 @@ write_fixture("general.anova.twoway", "r_toothgrowth_twoway", tooth_request,
 
 source(file.path(root, "tools", "oracle_r", "generate_additional_fixtures.R"))
 
-cat(sprintf("Oracle fixture generation complete: %d cases; R=%s\n", generated_cases, R.version.string))
+if (generated_cases == 0L) {
+  stop("No oracle fixtures matched the requested method_id/family/profile filter")
+}
+cat(sprintf("Oracle fixture generation complete: %d cases; R=%s; output=%s\n", generated_cases, R.version.string, out_root))

@@ -1,0 +1,104 @@
+name: dev-oracle
+
+on:
+  workflow_dispatch:
+    inputs:
+      method_id:
+        description: Exact registry method ID (empty selects all)
+        required: false
+        default: ""
+        type: string
+      family:
+        description: Method family prefix (empty selects all; use instead of method_id)
+        required: false
+        default: ""
+        type: string
+      profile:
+        description: Optional neutral, spss, stata, eviews, or smartpls profile
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dev:
+    name: Oracle development fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      DEV_METHOD_ID: ${{ inputs.method_id }}
+      DEV_FAMILY: ${{ inputs.family }}
+      DEV_PROFILE: ${{ inputs.profile }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Preflight oracle filters
+        id: preflight
+        run: bash scripts/dev_oracle.sh --preflight
+      - name: Set up R
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Install R dependencies
+        uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+        with:
+          packages: any::jsonlite
+      - name: Report R toolchain versions
+        run: Rscript -e 'cat(R.version.string, "\n"); cat("jsonlite=", as.character(utils::packageVersion("jsonlite")), "\n", sep = "")'
+      - name: Generate selected oracle fixtures
+        id: dev
+        env:
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
+        run: bash scripts/dev_oracle.sh
+      - name: Validate selected fixture JSON
+        id: validate
+        env:
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
+          python scripts/check_contract_schema.py --fixtures-dir "$ORACLE_FIXTURE_OUT"
+      - name: Upload selected oracle fixtures
+        id: upload
+        if: always() && steps.preflight.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dev-oracle-fixtures-${{ github.run_id }}
+          path: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Write development summary
+        if: always()
+        shell: bash
+        env:
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          DEV_OUTCOME: ${{ steps.dev.outcome }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          ORACLE_FIXTURE_OUT: ${{ runner.temp }}/oracle-fixtures-${{ github.run_id }}
+        run: |
+          fixture_count=0
+          if [[ -d "$ORACLE_FIXTURE_OUT" ]]; then
+            fixture_count=$(find "$ORACLE_FIXTURE_OUT" -type f -name '*.json' | wc -l)
+          fi
+          {
+            echo "### dev-oracle"
+            echo "- Method: ${DEV_METHOD_ID:-<all>}"
+            echo "- Family: ${DEV_FAMILY:-<all>}"
+            echo "- Profile: ${DEV_PROFILE:-<all>}"
+            echo "- Selected fixtures: $fixture_count"
+            if [[ "$PREFLIGHT_OUTCOME" == "success" && "$DEV_OUTCOME" == "success" && "$VALIDATE_OUTCOME" == "success" && "$UPLOAD_OUTCOME" == "success" ]]; then
+              echo "- Status: PASS"
+            else
+              echo "- Status: FAILED/BLOCKED; see job log"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

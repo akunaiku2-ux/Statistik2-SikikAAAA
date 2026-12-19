@@ -1,0 +1,90 @@
+name: dev-rust
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Cargo package (empty selects the workspace)
+        required: false
+        default: ""
+        type: string
+      test_filter:
+        description: Optional cargo test filter
+        required: false
+        default: ""
+        type: string
+      features:
+        description: Optional Cargo features
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dev:
+    name: Rust development tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PACKAGE: ${{ inputs.package }}
+      TEST_FILTER: ${{ inputs.test_filter }}
+      FEATURES: ${{ inputs.features }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Preflight Rust workspace
+        id: preflight
+        run: bash scripts/dev_rust.sh --preflight
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Report Rust toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            rust-core -> rust-core/target
+      - name: Run selected Rust tests
+        id: dev
+        run: bash scripts/dev_rust.sh
+      - name: Upload resolved Cargo lockfile
+        id: lockfile
+        if: always() && steps.preflight.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dev-rust-cargo-lock-${{ github.run_id }}
+          path: rust-core/Cargo.lock
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Write development summary
+        if: always()
+        shell: bash
+        env:
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          DEV_OUTCOME: ${{ steps.dev.outcome }}
+          LOCKFILE_OUTCOME: ${{ steps.lockfile.outcome }}
+        run: |
+          {
+            echo "### dev-rust"
+            echo "- Package: ${PACKAGE:-workspace}"
+            echo "- Test filter: ${TEST_FILTER:-<all>}"
+            echo "- Features: ${FEATURES:-<default>}"
+            if [[ "$PREFLIGHT_OUTCOME" == "success" && "$DEV_OUTCOME" == "success" && "$LOCKFILE_OUTCOME" == "success" ]]; then
+              echo "- Status: PASS"
+            else
+              echo "- Status: FAILED/BLOCKED; see job log"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

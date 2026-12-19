@@ -89,3 +89,11 @@
 - PR #86 was squash-merged as `497e7e07e912f03ba2ff7a3aaa34423337ae304c`. Post-merge Guard `50439623345`, conditional Android `50439623342`, and Status Monitor `50439623382` all report `Status Success` on the Actions pages. The branch was synchronized with `origin/main` using non-force merge commit `a149dbe`.
 - Issue #82 was commented and closed for the completed PLATFORM provisioning only. APP compile, tests, lint, APK, license-gate, and release remain unclaimed; APP PR #53 and other peer PRs were not merged.
 - P-033 is `DONE`. P-005 is the next serial task; P-034 remains `TODO` because Issue #77 is non-blocking.
+
+## 2026-12-18 — P-005 started
+
+- PR #87 was squash-merged as `aab32ed2272ca2e2d6bbb6f4044036941617fe24`; GraphQL check-rollup confirms post-merge Guard `50439746541` and Status Monitor `50439746542` both `SUCCESS`.
+- Boundary audit found only PLATFORM-owned documentation in the latest `main` changeset, the same cross-agent request files, open peer PRs #53/#33/#6 (not merged), and open PLATFORM Issues #77/#3/#2. Issue #82 remains closed with its SDK-only evidence boundary.
+- P-005 is now the only `IN_PROGRESS` task. The workflow audit found existing `workflow_dispatch` triggers in `ci-rust.yml` and `ci-oracle.yml`, but no peer-facing input contract or concise dispatch summary; `ci-android.yml` has no dispatch trigger. P-034 remains `TODO` because Issue #77 is non-blocking.
+- Implemented separate dispatch-only `dev-rust.yml`, `dev-oracle.yml`, and `dev-android.yml` workflows plus executable shell runners. Rust forwards package/test/filter/features to Cargo; oracle supports method/family/profile filters and isolated output; Android supports debug/release variant and test filtering. PRs are covered by CI Guard rather than duplicate dev-workflow runs. Dispatch preflights fail closed, and summaries distinguish PASS from FAILED/BLOCKED.
+- Added opt-in oracle environment filters/output directory and explicit fixture-directory schema validation, with documentation and contract tests. No dispatch or real Rust/R/Android test result has been claimed yet.
