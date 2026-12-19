@@ -2,7 +2,7 @@
 
 - Repository: `akunaiku2-ux/Statistik2-SikikAAAA`
 - Branch: `arena/0578af90-statistik2-sikikaaaa`
-- Keadaan antrean: **bootstrap A.0**
+- Keadaan antrean: **P-001 IN_PROGRESS**
 - Diperbarui: 2026-12-18 (UTC)
 - SHA-256 prompt sumber: `8aca92bf7362b543c7d09e9389831e4488e0fc5a44afe67956acf8e5e8edf69a`
 
@@ -12,7 +12,7 @@ Bukti v1 yang sudah ada tidak otomatis menjadi bukti selesai untuk v2. Setiap pe
 
 | ID | Tugas | Kriteria selesai | Status | Bukti |
 |---|---|---|---|---|
-| P-001 | Audit repo, sandbox, dan kapabilitas GitHub | Inventaris tech stack dan `.github/workflows/`; verifikasi visibilitas repo, autentikasi/izin `gh`, dan strategi kuota; perbarui ADR `PLATFORM-0001`. | TODO | Menunggu bootstrap A.0. |
+| P-001 | Audit repo, sandbox, dan kapabilitas GitHub | Inventaris tech stack dan `.github/workflows/`; verifikasi visibilitas repo, autentikasi/izin `gh`, dan strategi kuota; perbarui ADR `PLATFORM-0001`. | IN_PROGRESS | A.0 PR #78 merged as `177a045`; audit findings are being recorded in ADR `PLATFORM-0001`. |
 | P-002 | PR optimasi CI/CD | Jalankan B.3: cache hanya untuk teknologi yang ada, tanpa pemicu ganda, concurrency, debug saat PR/release saat main, YAML valid, dan ringkasan teknologi/cache di PR. | TODO | Menunggu audit v2 terhadap workflow yang sudah ada. |
 | P-003 | Pengaturan repo, label, templat, dan berkas akar | Jalankan B.6 dan B.9, termasuk keputusan lisensi yang terdokumentasi dan berkas akar profesional; jangan menimpa lisensi yang sudah ada tanpa keputusan. | TODO | Menunggu; root `LICENSE` masih GPL-3.0 dan Issue #2 terbuka. |
 | P-004 | Penjaga kepemilikan jalur | Jalankan B.5 dengan ownership A.4 yang tepat, validasi branch/trailer, uji pelanggaran sengaja, dan tutup PR uji. | TODO | Guard v1 sudah ada; penerimaan v2 belum diverifikasi. |
