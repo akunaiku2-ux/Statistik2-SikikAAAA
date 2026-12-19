@@ -178,9 +178,6 @@ pub struct LeastSquaresSolution {
 }
 
 #[allow(dead_code)]
-fn checked_matrix(
-    _matrix: &[Vec<f64>],
-    _require_square: bool,
-) -> Result<DMatrix, LinearAlgebraError> {
+fn probe_shape(_matrix: &[Vec<f64>], _require_square: bool) -> Result<DMatrix, LinearAlgebraError> {
     Err(LinearAlgebraError::NotSquare)
 }
