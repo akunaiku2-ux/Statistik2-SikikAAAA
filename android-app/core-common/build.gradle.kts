@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "id.statforge.common"
-    compileSdk = providers.gradleProperty("statforge.compileSdk").get().toInt()
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig { minSdk = providers.gradleProperty("statforge.minSdk").get().toInt() }
     buildFeatures { compose = true }
 }

@@ -25,7 +25,7 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 ## 2026-12-18 — A-001 audit closed; A-002 started
 
 - A-001 now has source-checked findings in `docs/adr/APP-0001-arsitektur-dan-versi.md`: official AGP 9.5 compatibility (Gradle minimum 9.6.0, JDK 17, API 37 ceiling), official BOM 2026.12.00 mapping (Compose UI/foundation/runtime 1.13.1; Material3 1.5.0), and official Compose UI release notes raising the compile platform to 37.1.
-- Current module property and CI provisioning are still `statforge.compileSdk=36` / `platforms;android-36`; this is recorded as incompatible and reserved for A-009 implementation. PLATFORM-owned workflow and engine-bridge changes were requested in #77; APP has not edited those paths. `targetSdk=36` and `minSdk=26` remain unchanged.
+- At A-001 close, module property and CI provisioning were `statforge.compileSdk=36` / `platforms;android-36`; this was recorded as incompatible and reserved for A-009. The A-001 journal's old reference to Issue #77 for SDK provisioning was inaccurate: #77 requests license-report diagnostics; A-009 opened distinct PLATFORM provisioning request #82. APP has not edited `.github/**` or `engine-bridge/**`. `targetSdk=36` and `minSdk=26` remain unchanged.
 - This audit is not a build verification: Android run #50437021858 passed JDK/SDK/Gradle/wrapper setup but failed later in license reporting; unit tests, lint, AAR metadata, and APK assembly were skipped. CI Guard #50437021842 passed.
 - A-001 is considered complete as an environment/version audit only; A-009/A-036 retain the build/licensing gates. Began A-002 in serial order; no other B.9 task is active.
 
@@ -105,4 +105,17 @@ Append-only work log. Evidence is reported narrowly; source-level inspection and
 
 - Re-audited the prior design-language file against the six completed source studies and APP B.3/B.4/B.5/B.6 accessibility/UI requirements.
 - Removed unsupported and potentially misleading rules: Dynamic Color as default, p<0.05=green/0.05–0.10=orange, unqualified 40dp touch grid rows, blanket Dusk mode, unverified expressive API usage, and claims of implemented/verified behavior. Reconciled fixed academic palettes with Dynamic Color as an explicit option, clarified AMOLED surface hierarchy, and made significance cues threshold-aware and non-color-only.
-- Rewrote the synthesis as a normative but explicitly unimplemented design spec, with typography/color/shape/spacing/motion/component tokens, accessibility and quality gates, and source/license boundaries. A-008 awaits diff review and CI Guard.
+- Rewrote the synthesis as a normative but explicitly unimplemented design spec, with typography/color/shape/spacing/motion/component tokens, accessibility and quality gates, and source/license boundaries.
+
+## 2026-12-18 — A-008 completed; A-009 started
+
+- Committed the design-language synthesis as `497655a` (`docs(app): reconcile statistical design language`); CI Guard #50438242484 passed.
+- Marked A-008 complete as a design specification only; Android app compilation and UX implementation remain unverified.
+- Advanced A-009 Gradle skeleton/build as the sole active task. Hosted Android run #50437867773 failed in the runtime license-report step before tests/lint/APK; later #50438242487 was canceled at that gate by the higher-priority merge-ref request. Signed logs/artifacts remain inaccessible, with diagnostic request #77 open.
+
+## 2026-12-18 — A-009 Gradle skeleton audit (in progress)
+
+- Re-read APP-owned project settings, root/module build scripts, version catalog, CI Android task order (read-only), ADR and license-report task. No local Android build was run.
+- Found and fixed the known API requirement mismatch in APP-owned Gradle configuration: changed the shared compile SDK major property from 36 to 37 and migrated all eight APP-owned Android modules to AGP 9's `release(37) { minorApiLevel = 1 }` DSL. Left PLATFORM-owned `.github/**` and `android-app/engine-bridge/**` untouched.
+- Opened PLATFORM Issue #82 requesting its Android SDK setup to provision/report the API 37.1 platform. Corrected ADR's previous issue cross-reference: #82 is the SDK package request; #77 is the Gradle license-report diagnostics request.
+- A-009 remains active: cannot claim compilation until the hosted report gate is diagnosed/passes and a GitHub run reaches successful tests, lint and `assembleDebug`.

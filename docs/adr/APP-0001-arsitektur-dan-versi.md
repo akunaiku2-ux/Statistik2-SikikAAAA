@@ -24,12 +24,12 @@
 | Robolectric (tes) | **4.18.1** | metadata (stable terakhir; 4.19-beta-1 diabaikan) |
 | JUnit (tes) | **4.13.2** | metadata |
 | JDK build | **17 (Temurin, hosted CI)** | Workflow pins `actions/setup-java` to Java 17; run #50437021858 reports setup success. Local sandbox JDK is not used as Android build evidence. |
-| Android SDK (current CI) | platform **android-36** + platform-tools | Workflow setup and SDK diagnostics succeeded in run #50437021858. This is not enough for the selected Compose BOM; platform **android-37.1** is now the required compile platform and is requested from PLATFORM in Issue #77. |
+| Android SDK (current CI) | platform **android-36** + platform-tools | Workflow setup and SDK diagnostics succeeded in run #50437021858. This is not enough for the selected Compose BOM; the AGP compile SDK API/minor level 37.1 is required. PLATFORM provisioning is requested separately in Issue #82; Issue #77 concerns access to license-report diagnostics. |
 
 ## 2. Keputusan SDK target
 
 - `statforge.minSdk=26` (Charter A.9 — tetap) dan `statforge.targetSdk=36` (compile SDK tidak mengubah behavior runtime).
-- **Required compile SDK: Android API 37.1.** Compose UI 1.13.1 (resolved by BOM 2026.12.00) release notes explicitly raise Compose libraries' compile SDK to 37.1; `android-36` is insufficient. AGP 9.5.3 supports API 37 and the minor-level DSL form is `compileSdk { version = release(37) { minorApiLevel = 1 } }`. The current `statforge.compileSdk=36` and PLATFORM workflow's `platforms;android-36` are stale and must be migrated in A-009 / requested from PLATFORM before build gates. See https://developer.android.com/build/releases/agp-9-5-0-release-notes and https://developer.android.com/jetpack/androidx/releases/compose-ui.
+- **Required compile SDK: Android API 37, minor API level 1.** Compose UI 1.13.1 (resolved by BOM 2026.12.00) release notes explicitly raise Compose libraries' compile SDK requirement to 37.1; API 36 is insufficient. AGP 9.5.3 supports API 37 and documents the minor-level DSL form `compileSdk { version = release(37) { minorApiLevel = 1 } }`. APP is migrating its owned modules to that DSL and changing the shared major-level property to 37; PLATFORM provisioning of the matching platform is requested in Issue #82. The workflow is owned by PLATFORM and is not edited by APP. See https://developer.android.com/build/releases/agp-9-5-0-release-notes and https://developer.android.com/jetpack/androidx/releases/compose-ui.
 
 ## 3. Keputusan arsitektur modul
 

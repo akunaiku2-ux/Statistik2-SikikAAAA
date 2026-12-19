@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "id.statforge.app"
-    compileSdk = providers.gradleProperty("statforge.compileSdk").get().toInt()
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "id.statforge.app"
         minSdk = providers.gradleProperty("statforge.minSdk").get().toInt()
